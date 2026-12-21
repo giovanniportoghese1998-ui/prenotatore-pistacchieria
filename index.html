@@ -300,7 +300,7 @@ const oggi=()=>iso(new Date());
 const domani=()=>{const d=new Date();d.setDate(d.getDate()+1);return iso(d)};
 const gm=s=>s?s.slice(8)+"/"+s.slice(5,7):"";
 const nomeGiorno=s=>{const [y,m,d]=s.split("-").map(Number);const t=new Date(y,m-1,d).toLocaleDateString("it-IT",{weekday:"long",day:"numeric",month:"long"});return t[0].toUpperCase()+t.slice(1)};
-const num=v=>v===""||v==null||isNaN(Number(v))?null:Number(v);
+const num=v=>{if(v===""||v==null)return null;const n=Number(String(v).replace(",","."));return isNaN(n)?null:n};
 const resta=p=>p.totale==null?null:Math.max(0,r2(p.totale-(p.incassato||0)));
 const testoProd=p=>p.items?.length?p.items.map(i=>i.qta+" "+i.nome).join(", "):(p.qta?p.qta+" ":"")+(p.prodotto||"");
 
@@ -583,5 +583,121 @@ addEventListener("visibilitychange",()=>{if(!document.hidden&&pin)carica()});
 }
 </script>
 
+<style>
+/* ===== Tastiera a schermo ===== */
+:root{--kb:0px}
+body{padding-bottom:var(--kb)}
+#modale form{margin-bottom:var(--kb)}
+#accesso,#dashPwd{overflow-y:auto}
+#accesso form,#dashPwd form{margin-bottom:var(--kb)}
+#dash{padding-bottom:var(--kb)}
+#tast{position:fixed;left:0;right:0;bottom:0;z-index:60;background:light-dark(#e9dfd5,#120c08);border-top:1px solid var(--line);padding:8px 8px calc(8px + env(safe-area-inset-bottom));display:none;user-select:none;-webkit-user-select:none;touch-action:manipulation;box-shadow:0 -8px 24px rgba(0,0,0,.15)}
+#tast.aperto{display:block}
+#tast .in{max-width:1100px;margin:0 auto;display:grid;gap:5px}
+#tast .r{display:flex;gap:6px;justify-content:center}
+#tast button{flex:1 1 0;min-width:0;min-height:50px;padding:0;border-radius:10px;background:var(--card);color:var(--ink);font:500 21px Poppins,sans-serif;box-shadow:0 2px 0 rgba(0,0,0,.18)}
+#tast button:active{background:var(--or);color:#fff;transform:translateY(1px)}
+#tast .f{flex:1.5 1 0;font-size:16px;background:light-dark(#d6c9bc,#2c2017)}
+#tast .sp{flex:6 1 0}
+#tast .ok{flex:2 1 0;background:var(--or);color:#fff;font-weight:600;font-size:17px}
+#tast .on{background:var(--ink)!important;color:var(--bg)!important}
+#tast .campo{font-size:13px;color:var(--mute);text-align:center;min-height:16px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#tast.num .in{max-width:420px}
+#tast.num button{min-height:58px;font-size:24px}
+</style>
+<div id="tast" aria-hidden="true"><div class="in" id="tastIn"></div></div>
+<script>
+{
+const T=document.getElementById("tast"),TI=document.getElementById("tastIn");
+const tipiTesto=/^(text|search|tel|number|password|email|)$/;
+const isCampo=el=>el&&((el.tagName==="INPUT"&&tipiTesto.test(el.type))||el.tagName==="TEXTAREA")&&!el.disabled&&!el.readOnly;
+const isNum=el=>el.dataset.num==="1"||el.type==="number"||el.type==="tel"||(el.type==="password"&&el.inputMode!=="text");
+let campo=null,shift=false,caps=false,simboli=false,modo="";
+// impedisce la tastiera di Windows su tutti i campi di testo (anche quelli creati dopo)
+const blocca=el=>{if(isCampo(el)&&el.getAttribute("inputmode")!=="none"){el.dataset.im=el.inputMode||"";if(el.type==="number"){el.dataset.num="1";el.type="text"}el.setAttribute("inputmode","none")}};
+document.querySelectorAll("input,textarea").forEach(blocca);
+new MutationObserver(m=>m.forEach(x=>x.addedNodes.forEach(n=>{if(n.nodeType!==1)return;if(n.matches?.("input,textarea"))blocca(n);n.querySelectorAll?.("input,textarea").forEach(blocca)}))).observe(document.body,{childList:true,subtree:true});
+const L1=["qwertyuiop","asdfghjkl","zxcvbnm"],ACC="àèéìòù";
+const S1=["1234567890","@#€%&-+()/","*\"':;!?,."];
+function btn(k,cls="",lab){return `<button type="button" data-k="${k}" class="${cls}">${lab??k}</button>`}
+function disegna(){
+  T.classList.toggle("num",modo==="num");
+  const nome=campo?(campo.labels?.[0]?.childNodes[0]?.textContent||campo.getAttribute("aria-label")||campo.placeholder||"").trim():"";
+  let h=`<div class="campo">${nome.replace(/[&<>]/g,"")}</div>`;
+  if(modo==="num"){
+    const dec=campo.dataset.num==="1",tel=campo.type==="tel";
+    h+=["123","456","789"].map(r=>`<div class="r">${[...r].map(c=>btn(c)).join("")}</div>`).join("");
+    h+=`<div class="r">${dec?btn(",","f"):tel?btn("+","f"):btn("canc","f","Cancella")}${btn("0")}${btn("bk","f","⌫")}</div>`;
+    h+=`<div class="r">${btn("chiudi","f","Nascondi")}${btn("invio","ok",campo.form&&prossimo()?"Avanti":"OK")}</div>`;
+  }else{
+    const up=shift||caps,righe=simboli?S1:L1;
+    h+=`<div class="r">${[..."1234567890"].map(c=>btn(c)).join("")}</div>`;
+    righe.forEach((r,i)=>{let x=[...r].map(c=>btn(up&&!simboli?c.toUpperCase():c)).join("");
+      if(i===2&&!simboli)x=btn("shift","f"+(up?" on":""),caps?"⇪":"⇧")+x+btn("bk","f","⌫");
+      if(i===2&&simboli)x=btn("bk","f","⌫")+x;
+      h+=`<div class="r">${x}</div>`});
+    if(!simboli)h+=`<div class="r">${[...ACC].map(c=>btn(up?c.toUpperCase():c)).join("")}${btn("'")}${btn(",")}${btn(".")}</div>`;
+    h+=`<div class="r">${btn("sim","f",simboli?"ABC":"?123")}${btn(" ","sp","spazio")}${btn("chiudi","f","Nascondi")}${btn("invio","ok",campo&&campo.form&&prossimo()?"Avanti":"OK")}</div>`;
+  }
+  TI.innerHTML=h;
+}
+function prossimo(){if(!campo?.form)return null;const c=[...campo.form.elements].filter(e=>isCampo(e)&&e.offsetParent!==null);const i=c.indexOf(campo);return i>=0?c[i+1]||null:null}
+function inserisci(t){
+  const el=campo;if(!el)return;
+  if(el.dataset.num==="1"&&(t===","||t===".")){if(/[.,]/.test(el.value))return;t=","}
+  if(typeof el.selectionStart==="number"&&el.setRangeText){const a=el.selectionStart,b=el.selectionEnd;el.setRangeText(t,a,b,"end")}
+  else el.value+=t;
+  if(el.maxLength>0&&el.value.length>el.maxLength)el.value=el.value.slice(0,el.maxLength);
+  el.dispatchEvent(new Event("input",{bubbles:true}));
+}
+function cancella(){
+  const el=campo;if(!el)return;
+  if(typeof el.selectionStart==="number"&&el.setRangeText){const a=el.selectionStart,b=el.selectionEnd;if(a!==b)el.setRangeText("",a,b,"end");else if(a>0)el.setRangeText("",a-1,a,"end")}
+  else el.value=el.value.slice(0,-1);
+  el.dispatchEvent(new Event("input",{bubbles:true}));
+}
+function autoMaiuscola(){if(caps||modo==="num"||!campo||campo.type==="password"||campo.type==="search")return false;const v=campo.value,p=typeof campo.selectionStart==="number"?campo.selectionStart:v.length;const parole=campo.id==="fCliente"||campo.getAttribute("autocapitalize")==="words";return p===0||(parole?/\s$/:/[.!?]\s$/).test(v.slice(0,p))}
+function apri(el){
+  campo=el;modo=isNum(el)?"num":"testo";simboli=false;caps=false;shift=autoMaiuscola();disegna();
+  T.classList.add("aperto");
+  requestAnimationFrame(()=>{document.documentElement.style.setProperty("--kb",T.offsetHeight+"px");
+    setTimeout(()=>mostra(el),30)});
+}
+// porta il campo a meta' dello spazio libero sopra la tastiera
+function mostra(el){
+  const libero=innerHeight-T.offsetHeight,r=el.getBoundingClientRect(),target=Math.max(12,(libero-r.height)/2),d=r.top-target;
+  if(r.top>=12&&r.bottom<=libero-12)return;
+  let p=el.parentElement;
+  while(p&&p!==document.body){const cs=getComputedStyle(p);if(/(auto|scroll)/.test(cs.overflowY)&&p.scrollHeight>p.clientHeight){p.scrollTop+=d;return}p=p.parentElement}
+  scrollBy(0,d);
+}
+function chiudi(){T.classList.remove("aperto");document.documentElement.style.setProperty("--kb","0px");campo=null}
+document.addEventListener("focusin",e=>{if(isCampo(e.target))apri(e.target)});
+document.addEventListener("focusout",()=>setTimeout(()=>{if(!isCampo(document.activeElement))chiudi()},60));
+// tocchi sui campi gia' attivi riaprono la tastiera nascosta
+document.addEventListener("pointerdown",e=>{if(isCampo(e.target)&&e.target===document.activeElement&&!T.classList.contains("aperto"))apri(e.target)});
+// i tasti non tolgono il fuoco al campo
+T.addEventListener("pointerdown",e=>e.preventDefault());
+T.addEventListener("mousedown",e=>e.preventDefault());
+T.addEventListener("click",e=>{
+  const b=e.target.closest("button[data-k]");if(!b||!campo)return;const k=b.dataset.k;
+  if(k==="shift"){if(shift&&!caps){caps=true;shift=false}else if(caps){caps=false;shift=false}else shift=true;return disegna()}
+  if(k==="sim"){simboli=!simboli;return disegna()}
+  if(k==="bk"){cancella();if(modo!=="num"&&!caps){shift=autoMaiuscola();disegna()}return}
+  if(k==="canc"){campo.value="";campo.dispatchEvent(new Event("input",{bubbles:true}));return}
+  if(k==="chiudi"){const c=campo;chiudi();c.blur();return}
+  if(k==="invio"){
+    const n=prossimo();if(n){n.focus();return}
+    const f=campo.form,c=campo;
+    if(f&&(f.id==="formPin"||f.id==="formDash")){f.requestSubmit?f.requestSubmit():f.querySelector("[type=submit]")?.click();return}
+    chiudi();c.blur();return}
+  inserisci(k);
+  if(shift&&!caps){shift=false;disegna()}
+  else if(k===" "&&!caps&&modo!=="num"&&autoMaiuscola()){shift=true;disegna()}
+});
+// tastiera fisica: nessun conflitto, la si puo' sempre usare
+addEventListener("resize",()=>{if(T.classList.contains("aperto"))document.documentElement.style.setProperty("--kb",T.offsetHeight+"px")});
+}
+</script>
 </body>
 </html>
