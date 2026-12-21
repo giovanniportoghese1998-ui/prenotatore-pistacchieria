@@ -59,6 +59,7 @@ header p{margin:4px 0 0;font-size:15px;opacity:.92}
 <div class="bar">
   <div class="wrap">
     <div class="tabs" id="tabs"></div>
+    <input id="fData" type="date" aria-label="Filtra per giorno di ritiro">
     <input id="cerca" type="search" placeholder="Cerca cliente, prodotto, telefono…" aria-label="Cerca">
   </div>
 </div>
@@ -72,6 +73,14 @@ main{padding:12px 0 60px}
 .lista{display:grid;gap:10px;margin-top:12px}
 .pren{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:4px 14px;align-items:start;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:14px 16px;box-shadow:0 2px 10px rgba(120,60,10,.05)}
 .pren.fatto{opacity:.55}
+.pren.pronto{border-color:var(--pist);box-shadow:inset 4px 0 0 var(--pist)}
+.prep{display:inline-flex;align-items:center;gap:8px;background:var(--card)!important;border:2px solid var(--line)!important}
+.prep span{width:20px;height:20px;border-radius:6px;border:2px solid var(--mute);display:grid;place-items:center;font-size:14px;line-height:1}
+.pren.pronto .prep{border-color:var(--pist)!important;color:var(--pist)!important;font-weight:600}
+.pren.pronto .prep span{background:var(--pist);border-color:var(--pist);color:#fff}
+.badge{display:inline-block;font-size:12px;font-weight:600;color:#fff;background:var(--pist);border-radius:999px;padding:1px 9px;margin-left:6px;vertical-align:2px}
+#fData{min-height:44px;border:1px solid var(--line);border-radius:999px;padding:0 14px;background:var(--card);flex:none}
+#fData.attivo{border-color:var(--or);outline:2px solid var(--or)}
 .ora{font:800 21px/1.2 Fraunces,Georgia,serif;font-variation-settings:"SOFT" 100;color:var(--or2)}
 .nome{font-weight:600;font-size:17px}
 .prod{margin:4px 0 0;padding:0;list-style:none;font-size:15px}
@@ -129,6 +138,10 @@ form input{border:1px solid var(--line);border-radius:14px;padding:10px 14px;bac
 .voce.on .qta button{background:var(--card)}
 .qta output{width:30px;text-align:center;font-weight:600;font-size:17px}
 .sub{width:72px;text-align:right;font-weight:600;color:var(--or2)}
+.sconto{display:flex;gap:6px}.sconto input{flex:1}
+.tipo{display:flex;background:var(--soft);border-radius:999px;padding:3px;flex:none}
+.tipo button{min-height:38px;padding:0 14px;background:transparent;color:var(--ink)}
+.tipo button[aria-pressed=true]{background:var(--or);color:#fff}
 .vecchio{font-size:14px;background:var(--soft);border-radius:14px;padding:10px 14px}
 .calc{background:var(--or);color:#fff;border-radius:18px;padding:12px 16px;display:grid;gap:2px}
 .calc b{font:900 24px/1.1 Fraunces,Georgia,serif;font-variation-settings:"SOFT" 100}
@@ -153,7 +166,10 @@ form input{border:1px solid var(--line);border-radius:14px;padding:10px 14px;bac
       <label>Giorno di ritiro *<input id="fGiorno" type="date" required></label>
       <label>Ora di ritiro<input id="fOra" type="time"></label>
     </div>
-    <label>Acconto / già pagato €<input id="fInc" type="number" step="0.01" min="0" inputmode="decimal" placeholder="0"></label>
+    <div class="riga">
+      <label>Sconto<span class="sconto"><input id="fSconto" type="number" step="0.01" min="0" inputmode="decimal" placeholder="0"><span class="tipo" id="fTipo"><button type="button" data-t="eur" aria-pressed="true">€</button><button type="button" data-t="perc" aria-pressed="false">%</button></span></span></label>
+      <label>Acconto / già pagato €<input id="fInc" type="number" step="0.01" min="0" inputmode="decimal" placeholder="0"></label>
+    </div>
     <div class="calc" id="calc"></div>
     <label>Note<input id="fNote" autocomplete="off"></label>
     <div id="errore"></div>
@@ -192,11 +208,12 @@ const resta=p=>p.totale==null?null:Math.max(0,r2(p.totale-(p.incassato||0)));
 const testoProd=p=>p.items?.length?p.items.map(i=>i.qta+" "+i.nome).join(", "):(p.qta?p.qta+" ":"")+(p.prodotto||"");
 
 let righe=[],filtro="aperti",modifica=null,daEliminare=null,scelta={};
-try{const f=localStorage.getItem("pist-filtro");if(f)filtro=f}catch(e){}
+try{const f=localStorage.getItem("pist-filtro");if(f&&f!=="data")filtro=f}catch(e){}
 
 $("tabs").innerHTML=FILTRI.map(([k,t])=>`<button type="button" data-f="${k}" aria-pressed="${k===filtro}">${t}</button>`).join("");
-$("tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;filtro=b.dataset.f;try{localStorage.setItem("pist-filtro",filtro)}catch(e){}for(const x of $("tabs").children)x.setAttribute("aria-pressed",x===b);disegna()});
+$("tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;filtro=b.dataset.f;$("fData").value="";$("fData").classList.remove("attivo");try{localStorage.setItem("pist-filtro",filtro)}catch(e){}for(const x of $("tabs").children)x.setAttribute("aria-pressed",x===b);disegna()});
 $("cerca").addEventListener("input",disegna);
+$("fData").addEventListener("change",()=>{const v=$("fData").value;filtro=v?"data":"aperti";for(const x of $("tabs").children)x.setAttribute("aria-pressed",x.dataset.f===filtro);$("fData").classList.toggle("attivo",!!v);disegna()});
 
 $("listino").innerHTML=LISTINO.map(p=>`<div class="voce" data-id="${p.id}"><div class="n">${esc(p.nome)}<small>${eur(p.prezzo)}</small></div>
   <div class="qta"><button type="button" data-d="-1" aria-label="Togli un ${esc(p.nome)}">−</button><output>0</output><button type="button" data-d="1" aria-label="Aggiungi un ${esc(p.nome)}">+</button></div>
@@ -208,16 +225,22 @@ function aggiornaListino(){
     v.classList.toggle("on",q>0);v.querySelector("output").textContent=q;v.querySelector(".sub").textContent=q?eur(q*p.prezzo):""}
   calc();
 }
-function totaleForm(){const it=items();if(it.length)return r2(it.reduce((s,i)=>s+i.qta*i.prezzo,0));return modifica&&!modifica.items?.length?modifica.totale??null:0}
+let tipoSconto="eur";
+function lordoForm(){const it=items();if(it.length)return r2(it.reduce((s,i)=>s+i.qta*i.prezzo,0));if(modifica&&!modifica.items?.length)return modifica.totale==null?null:r2(modifica.totale+(modifica.sconto||0));return 0}
+function scontoForm(){const l=lordoForm(),v=num($("fSconto").value)||0;if(l==null||v<=0)return 0;return Math.min(l,r2(tipoSconto==="perc"?l*Math.min(v,100)/100:v))}
+function totaleForm(){const l=lordoForm();return l==null?null:r2(l-scontoForm())}
+$("fTipo").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;tipoSconto=b.dataset.t;for(const x of $("fTipo").children)x.setAttribute("aria-pressed",x===b);calc()});
+$("fSconto").addEventListener("input",calc);
 function calc(){
   const t=totaleForm(),i=num($("fInc").value)||0,n=items().reduce((s,x)=>s+x.qta,0);
   $("vecchio").hidden=!(modifica&&!modifica.items?.length&&!items().length);
-  $("calc").innerHTML=t==null?`<span>Totale</span><b>Prezzo da definire</b>`:`<span>Totale${n?" · "+n+(n===1?" pezzo":" pezzi"):""}</span><b>${eur(t)}</b><span>${t-i<=0&&t>0?"Pagato per intero":"Resta da pagare: "+eur(Math.max(0,t-i))}</span>`;
+  const sc=scontoForm();
+  $("calc").innerHTML=t==null?`<span>Totale</span><b>Prezzo da definire</b>`:`<span>Totale${n?" · "+n+(n===1?" pezzo":" pezzi"):""}${sc?" · sconto −"+eur(sc)+" su "+eur(lordoForm()):""}</span><b>${eur(t)}</b><span>${t-i<=0&&t>0?"Pagato per intero":"Resta da pagare: "+eur(Math.max(0,t-i))}</span>`;
 }
 
 function disegna(){
   const q=$("cerca").value.trim().toLowerCase(),o=oggi(),dm=domani();
-  let v=righe.filter(p=>filtro==="oggi"?p.ritiro===o:filtro==="domani"?p.ritiro===dm:filtro==="aperti"?!p.ritirato:filtro==="ritirati"?p.ritirato:true);
+  let v=righe.filter(p=>filtro==="data"?p.ritiro===$("fData").value:filtro==="oggi"?p.ritiro===o:filtro==="domani"?p.ritiro===dm:filtro==="aperti"?!p.ritirato:filtro==="ritirati"?p.ritirato:true);
   if(q)v=v.filter(p=>[p.cliente,testoProd(p),p.telefono,p.note].join(" ").toLowerCase().includes(q));
   v.sort((a,b)=>(a.ritiro||"9").localeCompare(b.ritiro||"9")||(a.ora||"99").localeCompare(b.ora||"99")||String(a.cliente).localeCompare(b.cliente));
   if(filtro==="ritirati")v.reverse();
@@ -230,17 +253,18 @@ function disegna(){
 }
 function card(p){
   const r=resta(p);
-  const soldi=p.totale==null?`<div class="soldi">Prezzo da definire</div>`:r>0?`<div class="soldi resta">Resta ${eur(r)}<small>${p.incassato?"acconto "+eur(p.incassato)+" · ":""}tot. ${eur(p.totale)}</small></div>`:`<div class="soldi ok">Pagato<small>${eur(p.totale)}</small></div>`;
+  const soldi=p.totale==null?`<div class="soldi">Prezzo da definire</div>`:r>0?`<div class="soldi resta">Resta ${eur(r)}<small>${p.incassato?"acconto "+eur(p.incassato)+" · ":""}tot. ${eur(p.totale)}${p.sconto?" · sconto "+eur(p.sconto):""}</small></div>`:`<div class="soldi ok">Pagato<small>${eur(p.totale)}${p.sconto?" · sconto "+eur(p.sconto):""}</small></div>`;
   const prod=p.items?.length?`<ul class="prod">${p.items.map(i=>`<li><b>${esc(i.qta)}×</b> ${esc(i.nome)}</li>`).join("")}</ul>`:`<ul class="prod"><li>${esc(testoProd(p))}</li></ul>`;
   const tel=p.telefono?`<a href="tel:${esc(String(p.telefono).replace(/[^\d+]/g,""))}">${esc(p.telefono)}</a>`:"";
   const conf=daEliminare===p.id;
-  return `<article class="pren${p.ritirato?" fatto":""}" data-id="${esc(p.id)}">
+  return `<article class="pren${p.ritirato?" fatto":""}${p.preparato?" pronto":""}" data-id="${esc(p.id)}">
     <div class="ora">${esc(p.ora||"—")}</div>
-    <div><div class="nome">${esc(p.cliente)}</div>${prod}
+    <div><div class="nome">${esc(p.cliente)}${p.preparato&&!p.ritirato?`<span class="badge">Preparato</span>`:""}</div>${prod}
       <div class="meta">${tel?`<span>${tel}</span>`:""}${p.prenotato?`<span>prenotato il ${esc(gm(p.prenotato))}</span>`:""}${p.modificato?`<span>modificato il ${esc(gm(p.modificato))}</span>`:""}</div>
       ${p.note?`<div class="nota">${esc(p.note)}</div>`:""}</div>
     ${soldi}
     <div class="azioni">
+      <button type="button" class="prep" data-a="prep" aria-pressed="${!!p.preparato}"><span>${p.preparato?"✓":""}</span>Preparato</button>
       <button type="button" class="rit" data-a="rit">${p.ritirato?"↺ Non ritirato":"✓ Ritirato"}</button>
       ${r>0?`<button type="button" data-a="salda">Incassa ${eur(r)}</button>`:""}
       <button type="button" data-a="mod">Modifica</button>
@@ -256,6 +280,7 @@ $("lista").addEventListener("click",async e=>{
   if(a==="nodel"){daEliminare=null;return disegna()}
   b.disabled=true;
   try{
+    if(a==="prep")await rpc("segna_preparato",{p_id:id,p_valore:!p.preparato});
     if(a==="rit")await rpc("segna_ritirato",{p_id:id,p_valore:!p.ritirato});
     if(a==="salda")await rpc("salda_prenotazione",{p_id:id});
     if(a==="del2"){daEliminare=null;await rpc("elimina_prenotazione",{p_id:id})}
@@ -269,6 +294,7 @@ function apri(p){
   $("ftitolo").textContent=p?"Modifica prenotazione":"Nuova prenotazione";
   $("fCliente").value=p?.cliente||"";$("fTel").value=p?.telefono||"";
   $("fGiorno").value=p?.ritiro||"";$("fOra").value=p?.ora||"";$("fInc").value=p?.incassato||"";$("fNote").value=p?.note||"";
+  tipoSconto=p?.sconto_perc?"perc":"eur";$("fSconto").value=p?.sconto_perc||p?.sconto||"";for(const x of $("fTipo").children)x.setAttribute("aria-pressed",x.dataset.t===tipoSconto);
   $("vecchio").textContent=p&&!p.items?.length?`Ordine scritto a mano: «${testoProd(p)}»${p.totale!=null?" · "+eur(p.totale):""}. Se scegli i prodotti dal listino qui sotto, lo sostituiscono.`:"";
   $("errore").textContent="";aggiornaListino();$("modale").classList.add("aperto");$("fCliente").focus();
 }
@@ -286,7 +312,7 @@ $("form").addEventListener("submit",async e=>{
   if(!d.cliente||!d.ritiro||(!it.length&&!legacy)){$("errore").textContent="Servono cliente, almeno un prodotto e giorno di ritiro.";return}
   $("salva").disabled=true;
   try{
-    const p={...d,id:modifica?.id||"",items:it,totale:it.length?totaleForm():(modifica?.totale??null),ritirato:modifica?!!modifica.ritirato:false};
+    const p={...d,id:modifica?.id||"",items:it,totale:totaleForm(),sconto:scontoForm(),sconto_perc:tipoSconto==="perc"&&scontoForm()?num($("fSconto").value):null,ritirato:modifica?!!modifica.ritirato:false};
     await rpc("salva_prenotazione",{p});
     chiudi();await carica();
   }catch(err){$("errore").textContent=msgErr(err)}
@@ -308,7 +334,7 @@ async function rpc(fn,args={}){
 async function carica(){
   try{
     const data=await rpc("lista_prenotazioni");
-    righe=(data||[]).map(p=>({...p,totale:p.totale==null?null:Number(p.totale),incassato:Number(p.incassato||0),ora:p.ora||""}));
+    righe=(data||[]).map(p=>({...p,totale:p.totale==null?null:Number(p.totale),sconto:Number(p.sconto||0),sconto_perc:p.sconto_perc==null?null:Number(p.sconto_perc),incassato:Number(p.incassato||0),ora:p.ora||""}));
     avviso("Aggiornato alle "+new Date().toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit"}));
     disegna();
   }catch(err){if(err?.message!=="PIN")avviso("Non riesco a raggiungere i dati: controlla la connessione.")}
