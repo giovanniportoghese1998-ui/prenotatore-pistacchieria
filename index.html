@@ -116,6 +116,40 @@ main{padding:12px 0 60px}
     <button type="submit" class="ok" style="background:var(--or);color:#fff;font-weight:600">Entra</button>
   </form>
 </div>
+<style>
+.codice{display:inline-block;font:700 13px/1 Poppins,sans-serif;letter-spacing:.04em;background:var(--ink);color:var(--bg);border-radius:6px;padding:4px 7px;margin-right:8px;vertical-align:2px}
+.azioni .stampa{background:var(--card);border:2px solid var(--line)}
+#avvisoSalvato{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:25;width:min(560px,calc(100% - 24px));background:var(--ink);color:var(--bg);border-radius:22px;padding:14px 16px;display:none;gap:10px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+#avvisoSalvato.aperto{display:grid}
+#avvisoSalvato b{font:800 20px Fraunces,Georgia,serif}
+#avvisoSalvato div{display:flex;flex-wrap:wrap;gap:8px}
+#avvisoSalvato button{background:var(--or);color:#fff;font-weight:600}
+#avvisoSalvato .chiudi{background:transparent;color:var(--bg);border:1px solid currentColor}
+#stampa{display:none}
+@media print{
+  @page{size:80mm auto;margin:0}
+  body{background:#fff!important;color:#000!important}
+  body>*:not(#stampa){display:none!important}
+  #stampa{display:block!important}
+  .ric{width:72mm;margin:0 auto;padding:3mm 0 6mm;font:12px/1.35 Poppins,Arial,sans-serif;color:#000}
+  .ric+.ric{break-before:page;page-break-before:always}
+  .ric h1{font:900 18px/1.1 Fraunces,Georgia,serif;text-align:center;margin:0}
+  .ric .r-sub{text-align:center;font-size:11px}
+  .ric .r-tipo{text-align:center;font-weight:700;letter-spacing:.08em;margin:4px 0;border-top:1px dashed #000;border-bottom:1px dashed #000;padding:3px 0}
+  .ric .cod{text-align:center;font:800 34px/1.1 Poppins,Arial,sans-serif;margin:4px 0}
+  .ric .rit{text-align:center;font-weight:700;font-size:15px}
+  .ric table{width:100%;border-collapse:collapse;margin:6px 0}
+  .ric td{padding:2px 0;vertical-align:top}
+  .ric td:last-child{text-align:right;white-space:nowrap}
+  .ric .big td{font-size:17px;font-weight:700;padding:4px 0;border-bottom:1px dotted #000}
+  .ric .big td:first-child{width:14mm}
+  .ric .tot td{font-weight:700;font-size:14px;border-top:1px solid #000}
+  .ric .nota{background:none!important;border-radius:0;border:1px solid #000;padding:4px;margin:6px 0;font-weight:600}
+  .ric .piede{text-align:center;font-size:10px;margin-top:8px;border-top:1px dashed #000;padding-top:4px}
+}
+</style>
+<div id="avvisoSalvato" role="status"><span>Ordine salvato · <b id="asCod"></b></span><div><button type="button" data-s="cliente">Stampa ritiro</button><button type="button" data-s="prep">Stampa preparazione</button><button type="button" data-s="entrambe">Stampa entrambe</button><button type="button" class="chiudi" data-s="chiudi">Chiudi</button></div></div>
+<div id="stampa"></div>
 <main class="wrap" id="lista"></main>
 
 <style>
@@ -241,7 +275,7 @@ function calc(){
 function disegna(){
   const q=$("cerca").value.trim().toLowerCase(),o=oggi(),dm=domani();
   let v=righe.filter(p=>filtro==="data"?p.ritiro===$("fData").value:filtro==="oggi"?p.ritiro===o:filtro==="domani"?p.ritiro===dm:filtro==="aperti"?!p.ritirato:filtro==="ritirati"?p.ritirato:true);
-  if(q)v=v.filter(p=>[p.cliente,testoProd(p),p.telefono,p.note].join(" ").toLowerCase().includes(q));
+  if(q)v=v.filter(p=>[p.codice,p.cliente,testoProd(p),p.telefono,p.note].join(" ").toLowerCase().includes(q));
   v.sort((a,b)=>(a.ritiro||"9").localeCompare(b.ritiro||"9")||(a.ora||"99").localeCompare(b.ora||"99")||String(a.cliente).localeCompare(b.cliente));
   if(filtro==="ritirati")v.reverse();
   const gruppi={};for(const p of v)(gruppi[p.ritiro||"senza data"]??=[]).push(p);
@@ -259,7 +293,7 @@ function card(p){
   const conf=daEliminare===p.id;
   return `<article class="pren${p.ritirato?" fatto":""}${p.preparato?" pronto":""}" data-id="${esc(p.id)}">
     <div class="ora">${esc(p.ora||"—")}</div>
-    <div><div class="nome">${esc(p.cliente)}${p.preparato&&!p.ritirato?`<span class="badge">Preparato</span>`:""}</div>${prod}
+    <div><div class="nome">${p.codice?`<span class="codice">${esc(p.codice)}</span>`:""}${esc(p.cliente)}${p.preparato&&!p.ritirato?`<span class="badge">Preparato</span>`:""}</div>${prod}
       <div class="meta">${tel?`<span>${tel}</span>`:""}${p.prenotato?`<span>prenotato il ${esc(gm(p.prenotato))}</span>`:""}${p.modificato?`<span>modificato il ${esc(gm(p.modificato))}</span>`:""}</div>
       ${p.note?`<div class="nota">${esc(p.note)}</div>`:""}</div>
     ${soldi}
@@ -267,6 +301,8 @@ function card(p){
       <button type="button" class="prep" data-a="prep" aria-pressed="${!!p.preparato}"><span>${p.preparato?"✓":""}</span>Preparato</button>
       <button type="button" class="rit" data-a="rit">${p.ritirato?"↺ Non ritirato":"✓ Ritirato"}</button>
       ${r>0?`<button type="button" data-a="salda">Incassa ${eur(r)}</button>`:""}
+      <button type="button" class="stampa" data-a="st-cliente">Stampa ritiro</button>
+      <button type="button" class="stampa" data-a="st-prep">Stampa preparazione</button>
       <button type="button" data-a="mod">Modifica</button>
       ${conf?`<button type="button" class="conferma" data-a="del2">Conferma eliminazione</button><button type="button" data-a="nodel">No</button>`:`<button type="button" data-a="del">Elimina</button>`}
     </div></article>`;
@@ -276,6 +312,8 @@ $("lista").addEventListener("click",async e=>{
   const id=b.closest(".pren").dataset.id,p=righe.find(x=>x.id===id);if(!p)return;
   const a=b.dataset.a;
   if(a==="mod")return apri(p);
+  if(a==="st-cliente")return stampa(p,["cliente"]);
+  if(a==="st-prep")return stampa(p,["prep"]);
   if(a==="del"){daEliminare=id;return disegna()}
   if(a==="nodel"){daEliminare=null;return disegna()}
   b.disabled=true;
@@ -313,14 +351,51 @@ $("form").addEventListener("submit",async e=>{
   $("salva").disabled=true;
   try{
     const p={...d,id:modifica?.id||"",items:it,totale:totaleForm(),sconto:scontoForm(),sconto_perc:tipoSconto==="perc"&&scontoForm()?num($("fSconto").value):null,ritirato:modifica?!!modifica.ritirato:false};
-    await rpc("salva_prenotazione",{p});
+    const salvato=await rpc("salva_prenotazione",{p});
     chiudi();await carica();
+    if(salvato?.id)mostraSalvato(salvato.id);
   }catch(err){$("errore").textContent=msgErr(err)}
   $("salva").disabled=false;
 });
 function msgErr(e){return e?.message==="PIN"?"PIN non valido: rientra.":"Operazione non riuscita: controlla la connessione e riprova."}
 function avviso(t){$("stato").textContent=t}
 
+let ultimo=null;
+function mostraSalvato(id){ultimo=id;const p=righe.find(x=>x.id===id);$("asCod").textContent=p?.codice||"";$("avvisoSalvato").classList.add("aperto")}
+$("avvisoSalvato").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const p=righe.find(x=>x.id===ultimo);
+  if(b.dataset.s==="chiudi"||!p){$("avvisoSalvato").classList.remove("aperto");return}
+  stampa(p,b.dataset.s==="entrambe"?["prep","cliente"]:[b.dataset.s])});
+function dataLunga(s){return s?nomeGiorno(s):"da definire"}
+function righeProd(p,prezzi){
+  if(!p.items?.length)return `<tr${prezzi?"":' class="big"'}><td colspan="2">${esc(testoProd(p))}</td></tr>`;
+  return p.items.map(i=>prezzi?`<tr><td>${esc(i.qta)} × ${esc(i.nome)}</td><td>${eur(i.qta*i.prezzo)}</td></tr>`:`<tr class="big"><td>${esc(i.qta)}×</td><td style="text-align:left">${esc(i.nome)}</td></tr>`).join("");
+}
+function ricevuta(p,tipo){
+  const testa=`<h1>La Pistacchieria</h1><div class="r-sub">Napoli · Vomero</div>`;
+  const rit=`<div class="rit">Ritiro: ${esc(dataLunga(p.ritiro))}${p.ora?" · ore "+esc(p.ora):""}</div>`;
+  if(tipo==="prep")return `<section class="ric">${testa}<div class="r-tipo">PREPARAZIONE · COPIA NEGOZIO</div>
+    <div class="cod">${esc(p.codice||"—")}</div>${rit}
+    <div style="text-align:center;margin-top:4px">${esc(p.cliente)}${p.telefono?" · "+esc(p.telefono):""}</div>
+    <table>${righeProd(p,false)}</table>
+    ${p.note?`<div class="nota">Note: ${esc(p.note)}</div>`:""}
+    <div>${p.totale==null?"Prezzo da definire":resta(p)>0?"DA INCASSARE AL RITIRO: "+eur(resta(p)):"GIÀ PAGATO"}</div>
+    <div class="piede">Stampato il ${new Date().toLocaleString("it-IT",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})}</div></section>`;
+  const lordo=p.items?.length?r2(p.items.reduce((s,i)=>s+i.qta*i.prezzo,0)):null;
+  return `<section class="ric">${testa}<div class="r-tipo">RICEVUTA DI PRENOTAZIONE</div>
+    <div class="cod">${esc(p.codice||"—")}</div>${rit}
+    <div style="text-align:center;margin-top:4px">Cliente: ${esc(p.cliente)}</div>
+    <table>${righeProd(p,true)}
+      ${p.sconto&&lordo!=null?`<tr><td>Subtotale</td><td>${eur(lordo)}</td></tr><tr><td>Sconto${p.sconto_perc?" "+esc(p.sconto_perc)+"%":""}</td><td>−${eur(p.sconto)}</td></tr>`:""}
+      ${p.totale!=null?`<tr class="tot"><td>Totale</td><td>${eur(p.totale)}</td></tr>`:""}
+      ${p.incassato?`<tr><td>Pagato / acconto</td><td>${eur(p.incassato)}</td></tr>`:""}
+      ${p.totale!=null?`<tr class="tot"><td>${resta(p)>0?"Da pagare al ritiro":"Saldato"}</td><td>${eur(resta(p))}</td></tr>`:""}
+    </table>
+    <div class="piede">Presenta questa ricevuta al ritiro.<br>Prenotato il ${esc(gm(p.prenotato))||"—"} · Grazie!<br>Documento non fiscale</div></section>`;
+}
+function stampa(p,tipi){
+  $("stampa").innerHTML=tipi.map(t=>ricevuta(p,t)).join("");
+  setTimeout(()=>{try{window.print()}catch(e){avviso("Stampa non disponibile su questo dispositivo")}},50);
+}
 const CFG=window.CONFIG||{};
 let pin="";try{pin=localStorage.getItem("pist-pin")||""}catch(e){}
 async function rpc(fn,args={}){
