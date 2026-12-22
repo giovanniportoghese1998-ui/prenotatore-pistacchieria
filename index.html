@@ -265,7 +265,7 @@ main{padding:12px 0 60px}
       <button type="button" class="tile prima" data-vai="dashboard"><h3>Dashboard</h3><span>Vendite di oggi, fasce orarie, prodotti, incassi. Serve la password.</span><b>🔒 Area riservata</b></button>
       <button type="button" class="tile arancio" data-vai="prenotazioni"><h3>Prenotazioni</h3><span id="hPren">Ritiri, preparazione, stampa ricevute.</span><b id="hPrenN"></b></button>
       <button type="button" class="tile" disabled><h3>Ricette e food cost</h3><span>Costo e margine di ogni prodotto.</span><b>Prossimamente</b></button>
-      <button type="button" class="tile arancio" data-vai="magazzino"><h3>Magazzino</h3><span>Quantità in negozio, prenotate e disponibili da vendere.</span><b>🔒 Area riservata</b></button>
+      <button type="button" class="tile arancio" data-vai="magazzino"><h3>Magazzino</h3><span>Quantità in negozio e da vendere, carichi e scarti.</span><b>🔒 Area riservata</b></button>
     </div>
     <div class="piede">La Pistacchieria · Napoli Vomero · <button type="button" id="hEsci">Esci da questo dispositivo</button></div>
   </div>
@@ -370,7 +370,7 @@ main{padding:12px 0 60px}
     <div class="kpi" id="mKpi" style="margin-top:16px"></div>
     <div class="mbar"><input id="mCerca" type="search" placeholder="Cerca un prodotto" aria-label="Cerca un prodotto"><div class="dtabs" id="mFil"></div></div>
     <div id="mLista" class="mlista"></div>
-    <p class="nota-d">Accendi «Conta quantità» solo sui prodotti che riesci a contare: inserisci quanti ne hai e da quel momento ogni vendita in cassa li scala da sola (anche i preconti). Le prenotazioni non ancora ritirate vengono tolte dai disponibili. Perché funzioni, in cassa il prodotto va battuto col suo tasto, non come vendita generica a reparto.</p>
+    <p class="nota-d">Accendi «Conta quantità» solo sui prodotti che riesci a contare: inserisci quanti ne hai e da quel momento ogni vendita in cassa li scala da sola (anche i preconti). Perché funzioni, in cassa il prodotto va battuto col suo tasto, non come vendita generica a reparto.</p>
   </div>
 </div>
 <div id="magDlg" role="dialog" aria-modal="true" aria-labelledby="mgTit">
@@ -494,8 +494,8 @@ function aggiornaListino(){
   for(const v of $("listino").children){const p=LISTINO.find(x=>x.id===v.dataset.id),q=scelta[p.id]||0;
     v.classList.toggle("on",q>0);v.querySelector("output").textContent=q;
     const d=magDisp?.[p.id];let txt=q?eur(q*p.prezzo):"",dl="";
-    if(d&&d.disponibili!=null){const mio=modifica&&!modifica.ritirato&&(!modifica.ritiro||modifica.ritiro>=oggi())?(modifica.items||[]).filter(i=>i.id===p.id).reduce((s,i)=>s+Number(i.qta||0),0):0;
-      const lib=Number(d.disponibili)+mio,rest=lib-q;dl=rest<0?`<span class="dsp no">${lib<=0?"non disponibili: già tutte prenotate":`ne mancano ${qn(-rest)} (disponibili ${qn(lib)})`}</span>`:`<span class="dsp">${q?"ne restano ":"disponibili "}${qn(q?rest:lib)}</span>`}
+    if(d&&d.disponibili!=null){const mio=0;
+      const lib=Number(d.disponibili)+mio,rest=lib-q;dl=`<span class="dsp${rest<0?" no":""}">in negozio ${qn(Math.max(0,lib))}${rest<0?` · ne mancano ${qn(-rest)}`:""}</span>`}
     v.querySelector(".sub").textContent=txt;v.querySelector(".dspw").innerHTML=dl}
   calc();
 }
@@ -770,7 +770,7 @@ async function caricaMag(){
 }
 function disegnaMag(){
   const tr=magA.filter(a=>a.tracciato),bas=tr.filter(a=>statoArt(a)==="basso"),fin=tr.filter(a=>statoArt(a)==="fin");
-  $("mKpi").innerHTML=`<div><b>${tr.length}</b><small>prodotti contati</small></div><div><b>${bas.length}</b><small>sotto scorta</small></div><div><b>${fin.length}</b><small>esauriti o tutti prenotati</small></div><div><b>${magA.length-tr.length}</b><small>non contati</small></div>`;
+  $("mKpi").innerHTML=`<div><b>${tr.length}</b><small>prodotti contati</small></div><div><b>${bas.length}</b><small>sotto scorta</small></div><div><b>${fin.length}</b><small>esauriti</small></div><div><b>${magA.length-tr.length}</b><small>non contati</small></div>`;
   $("mFil").innerHTML=MFIL.map(([k,t])=>`<button type="button" data-f="${k}" aria-pressed="${k===magFil}">${t}</button>`).join("");
   const q=$("mCerca").value.trim().toLowerCase();
   let v=magA.filter(a=>(!q||(a.nome||"").toLowerCase().includes(q)||(a.reparto||"").toLowerCase().includes(q)));
@@ -781,15 +781,15 @@ function disegnaMag(){
 function cardArt(a){
   const st=statoArt(a),L=LISTINO.find(x=>x.id===a.listino),u=a.unita&&a.unita!=="pz"?" "+esc(a.unita):"";
   const sub=[a.reparto?esc(a.reparto.charAt(0)+a.reparto.slice(1).toLowerCase()):"",a.prezzo!=null?eur(a.prezzo):"",!a.in_cassa?"non in cassa":"",L?"prenotazioni: "+esc(L.nome):""].filter(Boolean).join(" · ");
-  const badge=st==="fin"?`<span class="stato fin">${a.in_negozio>0?"tutto prenotato":"esaurito"}</span>`:st==="basso"?`<span class="stato basso">sotto scorta</span>`:"";
+  const badge=st==="fin"?`<span class="stato fin">esaurito</span>`:st==="basso"?`<span class="stato basso">sotto scorta</span>`:"";
   const key=a.id!=null?`data-id="${a.id}"`:`data-hr="${a.hr}"`;
   let h=`<article class="art ${a.tracciato?"on":"off"} ${st}" ${key}><div class="at"><div><h4>${esc(nomeArt(a))}${badge}</h4><small>${sub}</small></div>
     <button type="button" class="sw" role="switch" aria-checked="${!!a.tracciato}" data-a="sw" aria-label="Conta quantità di ${esc(nomeArt(a))}"><span>Conta</span><i></i></button></div>`;
   const media=a.media_giorno>0?`vendite medie <b>${qn(a.media_giorno)}${u} al giorno</b> (ultimi 14 giorni)`:"";
   if(a.tracciato){
     const gg=a.media_giorno>0&&a.disponibili>0?` · bastano circa <b>${Math.floor(a.disponibili/a.media_giorno)} giorni</b>`:"";
-    h+=`<div class="num3"><div><b>${qn(a.in_negozio)}</b><small>in negozio</small></div><div><b>${qn(a.prenotate)}</b><small>prenotate</small></div><div class="disp"><b>${qn(Math.abs(a.disponibili))}</b><small>${a.disponibili<0?"prenotate in più":"da vendere"}</small></div></div>
-      <div class="info">Contati <b>${qn(a.conteggio)}</b> il ${dataOra(a.contato)}${a.venduti?` · venduti in cassa ${qn(a.venduti)}`:""}${a.carichi?` · caricati ${qn(a.carichi)}`:""}${a.scarti?` · scartati ${qn(a.scarti)}`:""}${a.in_negozio<0?` · <b style="color:var(--red)">il conto è sotto zero: riconta</b>`:""}${media?"<br>"+media+gg:""}${!a.in_cassa?"<br>Non è in cassa: si aggiorna solo con carichi, scarti e conteggi.":""}</div>
+    h+=`<div class="num3" style="grid-template-columns:2fr 1fr"><div class="disp"><b>${qn(a.in_negozio)}</b><small>in negozio, da vendere</small></div><div><b>${qn(a.venduti||0)}</b><small>venduti dal conteggio</small></div></div>
+      <div class="info">Contati <b>${qn(a.conteggio)}</b> il ${dataOra(a.contato)}${a.carichi?` · caricati ${qn(a.carichi)}`:""}${a.scarti?` · scartati ${qn(a.scarti)}`:""}${a.in_negozio<0?` · <b style="color:var(--red)">il conto è sotto zero: riconta</b>`:""}${media?"<br>"+media+gg:""}${!a.in_cassa?"<br>Non è in cassa: si aggiorna solo con carichi, scarti e conteggi.":""}</div>
       <div class="az"><button type="button" class="pri" data-a="carico">+ Carico</button><button type="button" data-a="scarto">− Scarto</button><button type="button" data-a="conta">Riconta</button><button type="button" data-a="set">Impostazioni</button><button type="button" data-a="sto">Storico</button></div>`;
   }else h+=`<div class="info">Quantità non contata${media?" · "+media:""}${a.id!=null&&!a.in_cassa?`</div><div class="az"><button type="button" data-a="set">Impostazioni</button></div>`:"</div>"}`;
   return h+`</article>`;
@@ -843,8 +843,8 @@ function apriMag(az,a){
 }
 function calcMag(){const el=$("mgCalc");if(!el||!magAz)return;const {az,a}=magAz,q=num($("mgQ")?.value);
   if(q==null){el.textContent=az==="accendi"&&a.listino!==undefined?"":"";el.hidden=true;return}el.hidden=false;
-  const pre=a.prenotate||0;
-  if(az==="accendi"){const L=$("mgList")?.value;el.innerHTML=L?`${qn(q)} in negozio, meno le prenotazioni non ancora ritirate = <b>da vendere</b> (lo vedi appena salvi).`:`${qn(q)} in negozio. Senza collegamento alle prenotazioni risultano tutti da vendere.`;return}
+  const pre=0;
+  if(az==="accendi"){const L=$("mgList")?.value;el.innerHTML=`<b>${qn(q)}</b> in negozio da vendere${L?". Nel modulo prenotazioni vedrai quanti ne hai.":"."}`;return}
   const nuovo=az==="conta"?q:az==="carico"?(a.in_negozio||0)+q:(a.in_negozio||0)-q;
   el.innerHTML=`Dopo: <b>${qn(nuovo)}</b> in negozio${pre?` · ${qn(pre)} prenotate · <b>${qn(nuovo-pre)}</b> da vendere`:""}`}
 $("mgCorpo").addEventListener("input",calcMag);$("mgCorpo").addEventListener("change",calcMag);
