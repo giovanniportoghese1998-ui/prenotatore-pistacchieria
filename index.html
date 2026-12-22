@@ -248,7 +248,8 @@ main{padding:12px 0 60px}
 .mg b{font-size:14px}.mg .tm{font-weight:600;font-size:15px}.mg .pp{color:var(--mute);font-size:12px}
 .mg.pioggia{background:#e4eef7}
 .mg .st{width:60%;height:60px;display:flex;align-items:flex-end;background:rgba(0,83,51,.07);border-radius:6px;margin-top:6px}.mg .st i{display:block;width:100%;background:var(--or);border-radius:6px}
-.mg .sv{font-weight:600;font-size:12px}.mg .pr{font-size:11px;color:#e8590c}
+.mg .sv{font-weight:600;font-size:12px}
+.fest{display:inline-block;font:600 11px/1.3 Poppins,sans-serif;border-radius:999px;padding:2px 8px;background:#ffe2c7;color:#9a3d00}.fest.vigilia{background:#fff1b8;color:#6b5200}.fest.ponte{background:#e7e3f6;color:#4b3d8f}.mg .pr{font-size:11px;color:#e8590c}
 @media(max-width:760px){.meteo{grid-template-columns:repeat(4,minmax(0,1fr))}.sw{grid-template-columns:minmax(0,1fr) auto 60px}.sw .t{grid-column:1/-1;grid-row:2}}
 .cmp.su{color:var(--pist)}.cmp.giu{color:var(--red)}
 .pren-oggi{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
@@ -708,9 +709,36 @@ function iconaMeteo(t){
   const c={sole:sole(24,24,8),poco:sole(17,16,6)+nu,nuvole:nu,pioggia:nu+goc,temporale:nu+'<path d="M24 36l-4 7h5l-3 6 8-9h-5l3-4z" fill="#f2b705"/>',neve:nu+'<g fill="#8bb"><circle cx="18" cy="41" r="2"/><circle cx="25" cy="43" r="2"/><circle cx="32" cy="41" r="2"/></g>',nebbia:'<g stroke="#9aa" stroke-width="3" stroke-linecap="round"><line x1="8" y1="20" x2="40" y2="20"/><line x1="12" y1="28" x2="36" y2="28"/><line x1="8" y1="36" x2="40" y2="36"/></g>'}[t]||nu;
   return `<svg viewBox="0 0 48 48" width="40" height="40" aria-hidden="true">${c}</svg>`}
 // media degli ultimi n giorni uguali (stesso giorno della settimana) prima di g
-function mediaTipo(perGiorno,g,n){const v=[];for(let k=1;k<=n;k++){const x=perGiorno[addG(g,-7*k)];if(x!=null)v.push(x)}return v.length?v.reduce((a,b)=>a+b,0)/v.length:null}
+// ---------- CALENDARIO: festivi, vigilie, ponti ----------
+function pasqua(y){const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),mese=Math.floor((h+l-7*m+114)/31),giorno=(h+l-7*m+114)%31+1;return iso(new Date(y,mese-1,giorno))}
+const calCache={};
+function calendario(y){if(calCache[y])return calCache[y];const c={},f=(md,nome,tipo="festivo")=>{c[y+"-"+md]={nome,tipo}};
+  f("01-01","Capodanno");f("01-06","Epifania");f("04-25","Festa della Liberazione");f("05-01","Festa dei lavoratori");f("06-02","Festa della Repubblica");
+  f("08-15","Ferragosto");f("09-19","San Gennaro (patrono di Napoli)");f("11-01","Ognissanti");f("12-08","Immacolata");f("12-25","Natale");f("12-26","Santo Stefano");
+  const pq=pasqua(y);c[pq]={nome:"Pasqua",tipo:"festivo"};c[addG(pq,1)]={nome:"Pasquetta",tipo:"festivo"};
+  f("12-24","Vigilia di Natale","vigilia");f("12-31","San Silvestro","vigilia");f("08-14","Vigilia di Ferragosto","vigilia");
+  for(const [g,v] of Object.entries({...c}))if(v.tipo==="festivo"){const dw=new Date(g+"T12:00").getDay();
+    if(dw===2&&!c[addG(g,-1)])c[addG(g,-1)]={nome:"Ponte di "+v.nome,tipo:"ponte"};if(dw===4&&!c[addG(g,1)])c[addG(g,1)]={nome:"Ponte di "+v.nome,tipo:"ponte"}}
+  return calCache[y]=c}
+const speciale=g=>calendario(+g.slice(0,4))[g]||null;
+// media degli ultimi n giorni uguali NORMALI (salta festivi, vigilie e ponti) prima di g
+function mediaTipo(perGiorno,g,n){const v=[];for(let k=1;k<=n+4&&v.length<n;k++){const d=addG(g,-7*k);if(speciale(d))continue;const x=perGiorno[d];if(x!=null)v.push(x)}return v.length?v.reduce((a,b)=>a+b,0)/v.length:null}
+// effetto di un giorno speciale: stessa festa nello storico, altrimenti media dei giorni dello stesso tipo
+function effettoSpeciale(perGiorno,g){const sp=speciale(g);if(!sp)return null;const oss=[];
+  for(const d of Object.keys(perGiorno)){if(d>=oggi())continue;const s2=speciale(d);if(!s2)continue;const t=mediaTipo(perGiorno,d,4);if(t)oss.push({d,nome:s2.nome,tipo:s2.tipo,r:perGiorno[d]/t})}
+  const stessa=oss.filter(o=>o.nome===sp.nome).sort((a,b)=>b.d.localeCompare(a.d))[0];
+  if(stessa)return{...sp,fattore:stessa.r,base:"come "+stessa.nome+" "+stessa.d.slice(0,4)};
+  const tipo=oss.filter(o=>o.tipo===sp.tipo);if(tipo.length)return{...sp,fattore:tipo.reduce((a,o)=>a+o.r,0)/tipo.length,base:"media di "+tipo.length+(sp.tipo==="festivo"?" festivi":sp.tipo==="vigilia"?" vigilie":" ponti")+" passati"};
+  return{...sp,fattore:null,base:"nessun dato storico: stima da giorno normale"}}
+// temperatura: quanto cambiano le vendite per ogni grado in piu' rispetto alle settimane di riferimento
+function effettoTemperatura(perGiorno,met){const xs=[],ys=[];const lim=addG(oggi(),-56);
+  for(const [g,m] of Object.entries(met)){if(g>=oggi()||g<lim||perGiorno[g]==null||m.max==null||speciale(g)||(m.mm||0)>=1)continue;const t=mediaTipo(perGiorno,g,4);if(!t)continue;
+    const rif=[];for(let k=1;k<=4;k++){const r=met[addG(g,-7*k)];if(r&&r.max!=null)rif.push(r.max)}if(!rif.length)continue;
+    xs.push(m.max-rif.reduce((a,b)=>a+b,0)/rif.length);ys.push(perGiorno[g]/t-1)}
+  const n=xs.length;if(n<20)return{pendenza:null,n};const mx=xs.reduce((a,b)=>a+b,0)/n,my=ys.reduce((a,b)=>a+b,0)/n;let sxy=0,sxx=0;for(let i=0;i<n;i++){sxy+=(xs[i]-mx)*(ys[i]-my);sxx+=(xs[i]-mx)**2}
+  if(sxx/n<4)return{pendenza:null,n,poca:1};const b=sxy/sxx;return Math.abs(b)>.12?{pendenza:null,n}:{pendenza:b,n}}
 function effettoPioggia(perGiorno,met){
-  const piov=[],asci=[];for(const [g,m] of Object.entries(met)){if(g>=oggi()||perGiorno[g]==null||m.mm==null)continue;const t=mediaTipo(perGiorno,g,4);if(!t)continue;(m.mm>=1?piov:asci).push(perGiorno[g]/t)}
+  const piov=[],asci=[],lim=addG(oggi(),-56);for(const [g,m] of Object.entries(met)){if(g>=oggi()||g<lim||perGiorno[g]==null||m.mm==null||speciale(g))continue;const t=mediaTipo(perGiorno,g,4);if(!t)continue;(m.mm>=1?piov:asci).push(perGiorno[g]/t)}
   const med=a=>a.reduce((x,y)=>x+y,0)/a.length;
   if(piov.length<3||asci.length<5)return{fattore:null,np:piov.length};
   return{fattore:Math.max(.3,Math.min(1.3,med(piov)/med(asci))),np:piov.length};
@@ -762,22 +790,27 @@ async function disegnaOggi(){
   $("dAgg").textContent=d.aggiornato?"Cassa aggiornata alle "+d.aggiornato.slice(11):"";
   // meteo e stime 7 giorni
   let meteoHtml="";
-  if(met){const ef=effettoPioggia(perGiorno,met),giorni=[];for(let k=0;k<7;k++)giorni.push(addG(oggi(),k));
-    const card=giorni.map(gg=>{const m=met[gg]||{},[tp,desc]=tipoMeteo(m.code),typ=mediaTipo(perGiorno,gg,nSett),pr=(m.prob??0)/100;
-      const stima=typ==null?null:typ*(ef.fattore?1-pr*(1-ef.fattore):1),pren=righe.filter(p=>p.ritiro===gg&&!p.ritirato);
-      return {gg,m,tp,desc,stima,pren}});
+  if(met){const ef=effettoPioggia(perGiorno,met),et=effettoTemperatura(perGiorno,met),giorni=[];for(let k=0;k<7;k++)giorni.push(addG(oggi(),k));
+    const card=giorni.map(gg=>{const m=met[gg]||{},[tp,desc]=tipoMeteo(m.code),typ=mediaTipo(perGiorno,gg,nSett),pr=(m.prob??0)/100,sp=effettoSpeciale(perGiorno,gg);
+      let dt=null;if(et.pendenza!=null&&m.max!=null){const rif=[];for(let k=1;k<=nSett;k++){const r=met[addG(gg,-7*k)];if(r&&r.max!=null)rif.push(r.max)}if(rif.length)dt=m.max-rif.reduce((a,b)=>a+b,0)/rif.length}
+      let stima=typ==null?null:typ*(ef.fattore?1-pr*(1-ef.fattore):1);
+      if(stima!=null&&dt!=null)stima*=Math.max(.6,Math.min(1.5,1+et.pendenza*dt));
+      if(stima!=null&&sp&&sp.fattore!=null)stima*=Math.max(.2,Math.min(4,sp.fattore));
+      const pren=righe.filter(p=>p.ritiro===gg&&!p.ritirato);
+      return {gg,m,tp,desc,stima,pren,sp}});
     const maxS=Math.max(1,...card.map(c=>c.stima||0));
     meteoHtml=`<div class="blocco"><h3>Meteo e previsione dei prossimi 7 giorni</h3><div class="meteo">${card.map(c=>`<div class="mg${c.m.prob>=60?" pioggia":""}">
-        <b>${c.gg===oggi()?"Oggi":ae(nomeGiorno(c.gg).split(" ").slice(0,2).join(" "))}</b>${iconaMeteo(c.tp)}<span>${ae(c.desc)}</span>
+        <b>${c.gg===oggi()?"Oggi":ae(nomeGiorno(c.gg).split(" ").slice(0,2).join(" "))}</b>${c.sp?`<span class="fest ${c.sp.tipo}" title="${ae(c.sp.base)}">${ae(c.sp.nome)}</span>`:""}${iconaMeteo(c.tp)}<span>${ae(c.desc)}</span>
         <span class="tm">${c.m.max!=null?Math.round(c.m.max)+"° / "+Math.round(c.m.min)+"°":""}</span>
         <span class="pp">Pioggia ${c.m.prob??"–"}%${c.m.mm?" · "+c.m.mm+" mm":""}</span>
         <span class="st"><i style="height:${c.stima?c.stima/maxS*100:0}%"></i></span>
         <span class="sv">${c.stima!=null?"stima "+eur(c.stima):"stima n.d."}</span>
         ${c.pren.length?`<span class="pr">${c.pren.length} prenotaz. · ${eur(c.pren.reduce((a,p)=>a+(+p.totale||0),0))}</span>`:""}</div>`).join("")}</div>
-      <p class="nota-d">Stima = media degli ultimi ${nSett} giorni uguali${ef.fattore?`, corretta per la pioggia: nei ${ef.np} giorni di pioggia degli ultimi 3 mesi avete venduto in media il ${Math.round((1-ef.fattore)*100)}% ${ef.fattore<1?"in meno":"in più"} del solito.`:`. L'effetto pioggia si attiva quando ci sono almeno 3 giorni di pioggia nello storico (ora ${ef.np}).`} Le prenotazioni sono indicate a parte. Meteo: Open-Meteo, Napoli Vomero.</p></div>`;}
+      <p class="nota-d">Stima = media degli ultimi ${nSett} giorni uguali normali (festivi, vigilie e ponti esclusi)${ef.fattore?`, corretta per la pioggia: nei ${ef.np} giorni di pioggia delle ultime 8 settimane avete venduto in media il ${Math.abs(Math.round((1-ef.fattore)*100))}% ${ef.fattore<1?"in meno":"in più"} del solito`:`; l'effetto pioggia si attiva con almeno 3 giorni di pioggia nelle ultime 8 settimane (ora ${ef.np})`}${et.pendenza!=null?`, e per la temperatura: ogni grado in più rispetto alle settimane di riferimento vale circa ${et.pendenza>=0?"+":""}${(et.pendenza*100).toFixed(1)}% di vendite`:`; l'effetto temperatura si attiva quando lo storico ha abbastanza giorni con temperature diverse`}.
+        ${card.some(c=>c.sp)?"<br>Giorni speciali: "+card.filter(c=>c.sp).map(c=>`<b>${ae(c.sp.nome)}</b> (${ae(c.sp.fattore!=null?(c.sp.fattore>=1?"+":"")+Math.round((c.sp.fattore-1)*100)+"%, "+c.sp.base:c.sp.base)})`).join(" · ")+".":""} Le prenotazioni sono indicate a parte. Meteo: Open-Meteo, Napoli Vomero.</p></div>`;}
   else meteoHtml=`<div class="blocco"><h3>Meteo</h3><p>Previsioni meteo non disponibili in questo momento.</p></div>`;
   $("dCorpo").innerHTML=`<div class="kpi">
-      <div><b>${eur(tot)}</b><small>vendite ${eOggi?"di oggi":"del "+ae(gm(o))}</small>${cmp(tot,totC,lab)}</div>
+      <div><b>${eur(tot)}</b><small>vendite ${eOggi?"di oggi":"del "+ae(gm(o))}${speciale(o)?` · <span class="fest ${speciale(o).tipo}">${ae(speciale(o).nome)}</span>`:""}</small>${cmp(tot,totC,lab)}</div>
       ${eOggi&&valProiez!=null?`<div class="proi"><b>${eur(valProiez)}</b><small>proiezione a fine giornata</small><span class="cmp">su ${ae(etTipo)}</span></div>`:""}
       <div><b>${t.n_scontrini||0}</b><small>scontrini</small>${cmp(t.n_scontrini||0,nC,lab)}</div>
       <div><b>${eur(med)}</b><small>scontrino medio</small>${cmp(med,medC,lab)}</div>
