@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT@9..144,700..900,100&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#FCFBE3,#0f1a14);--ink:light-dark(#10291d,#eef2df);--mute:light-dark(#5d6b59,#a9b8a3);--line:light-dark(#e4e3c4,#263a2e);--card:light-dark(#fffff5,#15241b);--or:light-dark(#005333,#2f9a63);--or2:light-dark(#00703f,#7fd1a1);--soft:light-dark(#f1f1d2,#1c2e23);--pist:light-dark(#2f8a4f,#8fd6a4);--red:light-dark(#c4361a,#ff9b7b)}
+:root{color-scheme:light dark;--bg:light-dark(#FCFBE3,#1a120c);--ink:light-dark(#2a1a10,#f7ece2);--mute:light-dark(#86705f,#bfa995);--line:light-dark(#f0e2d4,#3a2a1e);--card:light-dark(#fffff8,#241911);--or:#ff7a1a;--or2:light-dark(#e8590c,#ffa064);--soft:light-dark(#fff0e3,#33231a);--pist:light-dark(#2f8a4f,#8fd6a4);--red:light-dark(#c4361a,#ff9b7b);--verde:light-dark(#005333,#6fcf97)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Poppins,system-ui,sans-serif;overflow-x:clip}
@@ -29,7 +29,7 @@ header{background:linear-gradient(160deg,#ff9a3d,#ff7a1a 55%,#f05a0a);color:#fff
 header .top{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between}
 header h1{font-size:clamp(30px,5vw,46px);font-weight:900}
 header p{margin:4px 0 0;font-size:15px;opacity:.92}
-#nuova{background:#fff;color:var(--or2);font-weight:600;font-size:17px;padding:0 24px;box-shadow:0 6px 18px rgba(0,50,30,.18)}
+#nuova{background:#fff;color:var(--or2);font-weight:600;font-size:17px;padding:0 24px;box-shadow:0 6px 18px rgba(120,40,0,.18)}
 .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:20px}
 .stat{background:rgba(255,255,255,.18);border-radius:20px;padding:12px 16px}
 .stat b{display:block;font:900 clamp(22px,4vw,32px)/1.1 Fraunces,Georgia,serif;font-variation-settings:"SOFT" 100}
@@ -74,7 +74,7 @@ main{padding:12px 0 60px}
 .giorno h2 small{font:500 14px Poppins,sans-serif;color:var(--mute)}
 .giorno h2 .oggi{font:600 13px Poppins,sans-serif;background:var(--or);color:#fff;border-radius:999px;padding:2px 10px}
 .lista{display:grid;gap:10px;margin-top:12px}
-.pren{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:4px 14px;align-items:start;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:14px 16px;box-shadow:0 2px 10px rgba(0,60,30,.05)}
+.pren{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:4px 14px;align-items:start;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:14px 16px;box-shadow:0 2px 10px rgba(120,60,10,.05)}
 .pren.fatto{opacity:.55}
 .pren.pronto{border-color:var(--pist);box-shadow:inset 4px 0 0 var(--pist)}
 .prep{display:inline-flex;align-items:center;gap:8px;background:var(--card)!important;border:2px solid var(--line)!important}
@@ -122,13 +122,13 @@ main{padding:12px 0 60px}
 <style>
 .codice{display:inline-block;font:700 13px/1 Poppins,sans-serif;letter-spacing:.04em;background:var(--ink);color:var(--bg);border-radius:6px;padding:4px 7px;margin-right:8px;vertical-align:2px}
 .azioni .stampa{background:var(--card);border:2px solid var(--line)}
-#avvisoSalvato{position:fixed;inset:0;z-index:25;background:rgba(8,30,18,.5);display:none;place-items:center;padding:16px}
+#avvisoSalvato{position:fixed;inset:0;z-index:25;background:rgba(40,20,5,.5);display:none;place-items:center;padding:16px}
 #avvisoSalvato .box{width:min(520px,100%);background:var(--ink);color:var(--bg);border-radius:24px;padding:22px;display:grid;gap:14px;box-shadow:0 10px 30px rgba(0,0,0,.3)}
 #avvisoSalvato button{min-height:56px;font-size:17px;flex:1 1 140px}
 #avvisoSalvato.aperto{display:grid}
 #avvisoSalvato b{font:800 20px Fraunces,Georgia,serif}
 #avvisoSalvato .box>div{display:flex;flex-wrap:wrap;gap:8px}
-#avvisoSalvato button{background:#FCFBE3;color:#005333;font-weight:600}
+#avvisoSalvato button{background:var(--or);color:#fff;font-weight:600}
 #avvisoSalvato .chiudi{background:transparent;color:var(--bg);border:1px solid currentColor}
 #stampa{display:none}
 @media print{
@@ -160,14 +160,15 @@ main{padding:12px 0 60px}
 <template id="logoT"><svg xmlns="http://www.w3.org/2000/svg" class="r-logo" role="img" aria-label="La Pistacchieria Napoli" viewBox="0 0 375.52 131.61"><defs><style>.cls-1,.cls-2,.cls-3,.cls-6,.cls-7{fill:#000}.cls-4,.cls-5{fill:none}.cls-8{fill:#fff}</style></defs><g><g><path class="cls-1" d="M295,19.94h0Z"/><path class="cls-2" d="M107.32,116.34s-5.53-2.18-6.9-6.87a7.45,7.45,0,0,0-3.13-4.11S94,114.16,107.32,116.34Z"/><path class="cls-2" d="M94.87,119.54a4.69,4.69,0,0,0,3.06-1c2.39-1.89,6-1,6-1C96.37,113.93,94.87,119.54,94.87,119.54Z"/><path class="cls-2" d="M91.31,116.7a4.93,4.93,0,0,0,3.32-.76c2.69-1.78,6.4-.57,6.4-.57C93.41,110.91,91.31,116.7,91.31,116.7Z"/><path class="cls-2" d="M266.8,116.34s5.53-2.18,6.9-6.87a7.45,7.45,0,0,1,3.13-4.11S280.14,114.16,266.8,116.34Z"/><path class="cls-2" d="M279.25,119.54a4.69,4.69,0,0,1-3.06-1c-2.39-1.89-6-1-6-1C277.75,113.93,279.25,119.54,279.25,119.54Z"/><path class="cls-2" d="M282.81,116.7a4.93,4.93,0,0,1-3.32-.76c-2.69-1.78-6.4-.57-6.4-.57C280.71,110.91,282.81,116.7,282.81,116.7Z"/><path class="cls-3" d="M367.44,62.77a5.8,5.8,0,1,1-5.79-5.58A5.65,5.65,0,0,1,367.44,62.77Zm-10.16,0a4.35,4.35,0,0,0,4.41,4.46,4.29,4.29,0,0,0,4.3-4.42,4.36,4.36,0,1,0-8.71,0Zm3.48,2.93h-1.31V60.12a10.83,10.83,0,0,1,2.17-.18,3.62,3.62,0,0,1,2,.41,1.56,1.56,0,0,1,.55,1.23A1.43,1.43,0,0,1,363,62.87v.07a1.65,1.65,0,0,1,1,1.36,4.23,4.23,0,0,0,.42,1.4H363a4.7,4.7,0,0,1-.44-1.36c-.1-.61-.45-.89-1.17-.89h-.62Zm0-3.17h.62c.72,0,1.31-.23,1.31-.81s-.38-.86-1.21-.86a3.41,3.41,0,0,0-.72.07Z"/><path class="cls-6" d="M11.71,84.56v4.09a6.28,6.28,0,0,1-5.37,3,6.16,6.16,0,1,1,0-12.31,6.1,6.1,0,0,1,4,1.46L8.76,82.52A3.88,3.88,0,1,0,6.34,89.4a4,4,0,0,0,2.95-1.32V86.86H6.82v-2.3h4.89Z"/><path class="cls-6" d="M23.41,89.26v2.41H14.84V79.39H23v2.42H17.28v3.74h3.63V88H17.28v1.3Z"/><path class="cls-6" d="M34,89.26v2.41H25.54V79.39H28v9.87Z"/><path class="cls-6" d="M49,91.67H46.52l-.4-1a6.19,6.19,0,0,1-3.37,1,6,6,0,0,1-3.35-1l-.4,1H36.55l5-12.28H44Zm-3.73-3.12-1.76-4.32-.73-1.81-2.47,6.13a3.89,3.89,0,0,0,2.47.87A3.94,3.94,0,0,0,45.24,88.55Z"/><path class="cls-6" d="M60.57,81.79H56.94v9.88H54.5V81.79H50.87V79.37h9.7Z"/><path class="cls-6" d="M75.62,85.52a6.21,6.21,0,1,1-6.19-6.15A6.19,6.19,0,0,1,75.62,85.52Zm-2.23,0a4,4,0,1,0-4,3.92A3.94,3.94,0,0,0,73.39,85.52Z"/><path class="cls-6" d="M95.13,89.26v2.41H86.56V79.39h8.16v2.42H89v3.74h3.64V88H89v1.3Z"/><path class="cls-6" d="M117.58,88.6a6.18,6.18,0,1,1,0-6.22l-1.9,1.29a3.89,3.89,0,1,0,0,3.75Z"/><path class="cls-6" d="M131.73,91.67h-2.45l-.4-1a6.19,6.19,0,0,1-3.37,1,6,6,0,0,1-3.35-1l-.4,1h-2.45l5-12.28h2.44ZM128,88.55l-1.76-4.32-.73-1.81L123,88.55a3.89,3.89,0,0,0,2.47.87A3.94,3.94,0,0,0,128,88.55Z"/><path class="cls-6" d="M144,79.39V91.67H141.5v-1.1l-5.39-7.14v8.24h-2.44V79.39h2.44l5.39,7.14V79.39Z"/><path class="cls-6" d="M156.6,79.39V91.67h-2.45v-1.1l-5.39-7.14v8.24h-2.44V79.39h2.44l5.39,7.14V79.39Z"/><path class="cls-6" d="M171.34,85.52a6.21,6.21,0,1,1-6.2-6.15A6.19,6.19,0,0,1,171.34,85.52Zm-2.23,0a4,4,0,1,0-4,3.92A3.94,3.94,0,0,0,169.11,85.52Z"/><path class="cls-6" d="M182,89.26v2.41h-8.43V79.39H176v9.87Z"/><path class="cls-6" d="M184.58,91.67V79.39H187V91.67Z"/><path class="cls-6" d="M206.29,89.26v2.41h-8.56V79.39h8.16v2.42h-5.72v3.74h3.63V88h-3.63v1.3Z"/><path class="cls-6" d="M216.74,88.22c0,2.23-1.78,3.45-4.13,3.45a4.87,4.87,0,0,1-4.18-1.92l1.85-1.48a2.6,2.6,0,0,0,2.26,1.22c1,0,1.7-.52,1.7-1.22s-.68-1.15-1.82-1.64l-.62-.26c-1.8-.78-3-1.72-3-3.74,0-1.85,1.42-3.26,3.65-3.26a3.68,3.68,0,0,1,3.26,1.55l-1.78,1.46a1.6,1.6,0,0,0-1.48-.85,1.1,1.1,0,0,0-1.21,1.06c0,.75.48,1,1.55,1.5l.61.26C215.55,85.24,216.74,86.16,216.74,88.22Z"/><path class="cls-6" d="M227.84,85a5.69,5.69,0,0,1-5.69,5.66H221v1h-2.44V79.39h3.61A5.68,5.68,0,0,1,227.84,85Zm-2.23,0a3.46,3.46,0,0,0-3.46-3.43H221v6.88h1.17A3.47,3.47,0,0,0,225.61,85Z"/><path class="cls-6" d="M239.5,91.67H237l-1-1.59a5.51,5.51,0,0,1-2.57.61h-.83v1h-2.44V79.39h3.27a5.63,5.63,0,0,1,4.32,9.35Zm-6.06-3.19a3.44,3.44,0,1,0,0-6.88h-.83v6.88Z"/><path class="cls-6" d="M250.41,89.26v2.41h-8.56V79.39H250v2.42h-5.72v3.74h3.63V88h-3.63v1.3Z"/><path class="cls-6" d="M260.86,88.22c0,2.23-1.78,3.45-4.13,3.45a4.87,4.87,0,0,1-4.18-1.92l1.85-1.48a2.6,2.6,0,0,0,2.26,1.22c1,0,1.7-.52,1.7-1.22s-.68-1.15-1.82-1.64l-.62-.26c-1.8-.78-3-1.72-3-3.74,0-1.85,1.42-3.26,3.65-3.26a3.68,3.68,0,0,1,3.26,1.55l-1.78,1.46a1.6,1.6,0,0,0-1.48-.85,1.1,1.1,0,0,0-1.21,1.06c0,.75.48,1,1.55,1.5l.61.26C259.67,85.24,260.86,86.16,260.86,88.22Z"/><path class="cls-6" d="M270.9,88.22c0,2.23-1.78,3.45-4.13,3.45a4.86,4.86,0,0,1-4.18-1.92l1.85-1.48a2.6,2.6,0,0,0,2.25,1.22c1.05,0,1.71-.52,1.71-1.22s-.69-1.15-1.82-1.64l-.62-.26c-1.81-.78-3-1.72-3-3.74,0-1.85,1.42-3.26,3.65-3.26a3.69,3.69,0,0,1,3.26,1.55l-1.78,1.46a1.61,1.61,0,0,0-1.48-.85,1.1,1.1,0,0,0-1.21,1.06c0,.75.48,1,1.55,1.5l.61.26C269.71,85.24,270.9,86.16,270.9,88.22Z"/><path class="cls-6" d="M272.63,91.67V79.39h2.44V91.67Z"/><path class="cls-6" d="M294.08,88.22c0,2.23-1.78,3.45-4.13,3.45a4.85,4.85,0,0,1-4.17-1.92l1.85-1.48a2.6,2.6,0,0,0,2.25,1.22c1.05,0,1.71-.52,1.71-1.22s-.69-1.15-1.83-1.64l-.61-.26c-1.81-.78-3-1.72-3-3.74,0-1.85,1.42-3.26,3.65-3.26a3.67,3.67,0,0,1,3.25,1.55l-1.78,1.46a1.58,1.58,0,0,0-1.47-.85,1.1,1.1,0,0,0-1.21,1.06c0,.75.48,1,1.54,1.5l.62.26C292.9,85.24,294.08,86.16,294.08,88.22Z"/><path class="cls-6" d="M295.81,91.67V79.39h2.45V91.67Z"/><path class="cls-6" d="M311.86,88.6a6.18,6.18,0,1,1-.05-6.22l-1.9,1.29a3.89,3.89,0,1,0,0,3.75Z"/><path class="cls-6" d="M313.59,91.67V79.39H316V91.67Z"/><path class="cls-6" d="M326.46,89.26v2.41H318V79.39h2.44v9.87Z"/><path class="cls-6" d="M329,91.67V79.39h2.44V91.67Z"/><path class="cls-6" d="M345.89,91.67h-2.44l-.4-1a6.22,6.22,0,0,1-3.38,1,6,6,0,0,1-3.34-1l-.41,1h-2.44l5-12.28h2.45Zm-3.72-3.12-1.76-4.32-.74-1.81-2.46,6.13a3.86,3.86,0,0,0,2.46.87A4,4,0,0,0,342.17,88.55Z"/><path class="cls-6" d="M358.12,79.39V91.67h-2.45v-1.1l-5.39-7.14v8.24h-2.44V79.39h2.44l5.39,7.14V79.39Z"/><path class="cls-6" d="M360.44,91.67V79.39h2.44V91.67Z"/><path class="cls-7" d="M256.14,61c-.05-3.09,0-6.2-.06-9.29.17,0-.17,0,0,0-.08-3.29.1-2.88.12-6.19,0-2.37,2.72-4.56,5-4.44,2.62.15,3.24-.38,3-2.84-.45-4.84-1-4.44-4.54-3.54-2.71.69-3.87.19-3.6-2.34,0-.42.06-4.59.11-5,.21-1.8.74-2.22,2.69-2.38a36.42,36.42,0,0,1,8.78.5c.61.1,1.14.14,1.49-.5a4.84,4.84,0,0,0,.18-4.4c-.46-1.07-1.74-1.08-3-1a62.53,62.53,0,0,1-6.26.13,68.14,68.14,0,0,0-9.72.66c-1.6.2-2,.77-1.47,2a8.89,8.89,0,0,1,.67,2.91c.14,3,.08,9.84.1,12.88.05,9,.33,14.17.13,23.2,0,.73,0,1.46,0,2.19a7.1,7.1,0,0,1-.63,3.4,5.46,5.46,0,0,0-.36.88s0,0,0,.06c-.45,1.49.34,2,2.47,1.42a14,14,0,0,1,2.49-.41,55.64,55.64,0,0,0,6.3.28c2.07,0,4.15,0,6.26.12,1.24.1,2.52.09,3-1a4.66,4.66,0,0,0-.18-4.31c-.35-.63-.88-.6-1.49-.5a36.94,36.94,0,0,1-8.78.49l-.63-.06c-1.44-.2-1.88-.71-2.06-2.27Z"/><path class="cls-7" d="M157.64,56c-.11-1.5-.21-3-.32-4.52.26-3.33,0-6.71,0-10.06,0-4.71-.27-9.41.8-14,.95-4.11,5.3-7.54,9.68-7.91a14.63,14.63,0,0,1,7.28,1.1c4.78,2.08,7.09,7.63,4.64,11.49-1,1.5-3.18,2.26-5.83,1.79a4.18,4.18,0,0,1-2.93-3.19c-.23-.89-.05-1.38,1-1.62,2.34-.53,2.94-1.2,2.57-2.48s-1.77-2-3.94-2c-3.43,0-5.13,2-6.33,4.4-1.56,3.19-1.1,6.77-1,10.28.1,3,.3,5.94.16,8.87-.12,2.41.21,4.82.25,7.22a11.13,11.13,0,0,0,1.93,5.39,6.59,6.59,0,0,0,9.5,2.33c2.52-1.74,4.67-1,5.6,2-.64,2.12-2.37,3.22-4.53,3.82a14.64,14.64,0,0,1-10.43-.75,13.46,13.46,0,0,1-6.81-7.77c-.38-1-.68-2.08-1-3.12A1.68,1.68,0,0,0,157.64,56Z"/><path class="cls-7" d="M187.56,56a11.21,11.21,0,0,0,1.35,5.18c1.54,3.47,6.42,4.92,10.23,2.11,1.55-1.14,2.4-1.14,3.85,0s1.08,3.15-.76,4.12a15.56,15.56,0,0,1-13.22.74,10.59,10.59,0,0,1-6.25-6.55c-1.54-3.87-1-7.74-1.2-11.6a32.43,32.43,0,0,1,.91-10.44c1.21-4.35,6.92-7.26,11.5-7.28,3.11,0,6,.67,8.09,2.78s2.72,4.21,1.77,6.6c-.8,2-2.54,3-5.14,3.07-2.09.08-4-1.35-4.06-3.06,0-.72.53-1,1.23-1.11,1.36-.31,2.75-.66,2.4-2.19-.27-1.17-1.69-1.72-3.72-1.59a7.61,7.61,0,0,0-6.7,5.29,16.65,16.65,0,0,0-.61,5.84C187.35,50.53,187.45,53.22,187.56,56Z"/><path class="cls-7" d="M152.12,68.81c-3.07-.21-3-.2-3.05-2.91a46,46,0,0,0-.86-7.33c-.61-3.6-.87-7.2-1.64-10.81-1.27-6.39-.3-5.68-2.9-6.18-2.34-.65-3-.72-4.21-.48a2.09,2.09,0,0,0-1.68,2c-1.08,7.46-2.19,14.91-3.28,22.36a4,4,0,0,0,0,.6c0,2.88-.9,3.59-4.28,3.1a12,12,0,0,0-1.33,0c-1.54-.08-2-.65-1.52-1.89a57.47,57.47,0,0,0,2.3-10.13c.72-4.44,1.78-8.79,2.2-13.3.51-5.51,2.21-10.69,3.22-16.06.24-1.23.39-2.49.59-3.73a2.89,2.89,0,0,0-.9-3.11c-.66-.55-.38-1.06.42-1.15a22.88,22.88,0,0,1,5.27-.34,16.37,16.37,0,0,0,3.5-.15,18.58,18.58,0,0,1,5.42.65c.83.17,1.22.63.5,1.27-1.71,1.51-1.85,3.54-1.27,5.7a102.51,102.51,0,0,1,2.27,13.61c.85,6.39,1.94,12.78,3.16,19.16a34.2,34.2,0,0,0,1.86,7c.61,1.49,0,2.14-1.74,2.18C153.48,68.88,152.8,68.83,152.12,68.81ZM145.58,35a64,64,0,0,0-2-7.8c-.19-.66-.29-1.44-1.24-1.51-.79-.05-1.18.49-1.35,1.17-.37,1.54-.78,3.08-1.21,4.6-1.12,4-1.05,4.12,3.7,5.05C145.23,36.86,145.7,36.52,145.58,35Z"/><path class="cls-7" d="M27.6,57.88c-1.76-.11-1.73-.11-1.74-1.63a26.34,26.34,0,0,0-.49-4.1c-.35-2-.49-4-.93-6-.72-3.57-.17-3.17-1.66-3.45a4.58,4.58,0,0,0-2.41-.27,1.2,1.2,0,0,0-1,1.14c-.62,4.17-1.27,8.34-1.9,12.51a1.93,1.93,0,0,0,0,.34c0,1.61-.52,2-2.46,1.74a6.54,6.54,0,0,0-.76,0c-.88,0-1.12-.36-.87-1.06a31.81,31.81,0,0,0,1.33-5.67c.41-2.48,1-4.92,1.27-7.45.3-3.08,1.28-6,1.87-9,.13-.69.22-1.39.34-2.08a1.58,1.58,0,0,0-.52-1.74c-.37-.31-.21-.59.24-.65a13.75,13.75,0,0,1,3-.2,8.89,8.89,0,0,0,2-.08,10.63,10.63,0,0,1,3.11.36c.48.09.7.35.29.71a2.87,2.87,0,0,0-.74,3.19,56.19,56.19,0,0,1,1.3,7.62c.47,3.57,1.09,7.14,1.78,10.72a20,20,0,0,0,1.06,3.92c.36.83,0,1.2-1,1.22C28.38,57.92,28,57.89,27.6,57.88ZM23.89,39a35.87,35.87,0,0,0-1.11-4.37c-.12-.37-.17-.8-.71-.84a.73.73,0,0,0-.78.65c-.22.87-.45,1.73-.7,2.58-.65,2.25-.61,2.31,2.12,2.82C23.68,40,24,39.82,23.89,39Z"/><path class="cls-7" d="M.64,48.06a34.63,34.63,0,0,1,.08-4.88c0-3.68-.16-4.38,0-8a6.79,6.79,0,0,0-.53-3.58c-.33-.63-.07-1.07.75-1.11s1.69-.13,2.55-.12c1.13,0,1.51.45,1.2,1.33-.79,2.28-.37,4.79-.37,7.21,0,4.81.09,6.65.05,11.45,0,1.07,0,2.14,0,3.22s.38,1.24,1.5,1.35a8.74,8.74,0,0,0,4.93-.54c.28-.15.82-.21.94.35a5.76,5.76,0,0,1,0,2.48c-.1.44-.61.56-1.05.7-.23,0-.49-.06-.66.1l-.31,0a63,63,0,0,0-7.26-.14l-.19,0C.28,57.86,0,57.58.4,56c0-.16,0-.33.08-.49.6-1,.24-2.09.22-3.17Z"/><path class="cls-7" d="M114.25,19.2c4,0,8,.11,11.94-.12,1.33-.07,2.88,0,3.76,1.26a4.89,4.89,0,0,1,.36,4.18c-.18.73-.88.71-1.51.52a18,18,0,0,0-3.56-.37c-1.62-.15-2.26.61-2.38,1.91a55.25,55.25,0,0,0-.38,6.56c.44,11.74-.16,15.94.31,27.68.09,2.32-.44.83,0,3.19.17,1,.41,2,.6,3a1.19,1.19,0,0,1-1,1.5,15.71,15.71,0,0,1-5.45.47c-1.46-.18-2.44-1.26-1.93-2.34,1.88-3.92,1.31-4.55,1.38-8.8.12-7.82.18-15.65,0-23.5,0-2.19,0,3,0,.87,0-2.4,0-4.82.24-7.2.16-2.07-.56-3.11-2.8-3.26-2-.14-22.4-.06-24.44-.09-1.65,0-1.93-.33-1.66-1.84A15.33,15.33,0,0,1,88,21.17a2.4,2.4,0,0,1,2.65-1.93Z"/><path class="cls-7" d="M240.65,19.91c3.65.3,3.77.51,2.69,3.33-.75,2-.64,4.16-.69,6.3-.13,5.94.08,11.93.29,17.92.16,4.19-.11,9.56-.28,13.68a19.38,19.38,0,0,0,1.17,6.51c.4,1.24,0,1.72-1.42,1.69a19.39,19.39,0,0,0-5.23.19c-.92.23-2-.7-1.61-1.47,2.06-4.28,1-9.25,1.21-13.92.2-4.17.05-9.66,0-13.87-.1-4.91-.16-9.8,0-14.66a9,9,0,0,0-.95-3.84c-.55-1.3-.21-2,1.37-2A18.26,18.26,0,0,1,240.65,19.91Z"/><path class="cls-7" d="M78.52,19.91c3.65.3,3.77.51,2.69,3.33-.75,2-.64,4.16-.69,6.3-.13,5.94.08,11.93.3,17.92.15,4.19-.12,9.56-.28,13.68a19.12,19.12,0,0,0,1.16,6.51c.4,1.24,0,1.72-1.42,1.69a19.39,19.39,0,0,0-5.23.19c-.91.23-2-.7-1.61-1.47,2.06-4.28,1-9.25,1.21-13.92.2-4.17,0-9.66,0-13.87-.11-4.91-.16-9.8,0-14.66a8.9,8.9,0,0,0-1-3.84c-.55-1.3-.21-2,1.37-2A18.26,18.26,0,0,1,78.52,19.91Z"/><path class="cls-7" d="M311.41,29.54c0-2.14-.05-4.34.7-6.3,1.09-2.82,1-3-2.68-3.33a18.26,18.26,0,0,0-3.47-.13c-1.58,0-1.93.69-1.37,2a8.87,8.87,0,0,1,.94,3.84c-.19,4.86-.14,9.44,0,14.34V40c-.19,4.61.81,6.24-1.23,10.46-.37.77.69,1.7,1.6,1.47a19.46,19.46,0,0,1,5.24-.19c1.4,0,1.82-.46,1.42-1.7a15.69,15.69,0,0,1-1.15-5.88Z"/><path class="cls-7" d="M224.08,54.33c.08,4.4.86,8.91-.42,13.14-.49,1.63.17,2.39,2.07,2.27,1.45-.08,2.86-.34,4.29-.52s1.8-1,1.22-2.11c-1.11-2.14-1-4.3-1-6.42.07-6.66-.28-2.27-.42-8.95l-.24-9.92c0-.26,0-.53-.05-.8s0-.75,0-1.12c0-.85-.05-1.7-.07-2.55,0-1.52-.06-3.05-.06-4.57,0-.21,0-.43,0-.64a18.67,18.67,0,0,1,.56-6.12,6,6,0,0,0,.52-2.48c-.08-.43-.43-.64-1.12-.74a16.64,16.64,0,0,0-2.16-.11,16.94,16.94,0,0,0-3.48.15c-1.58.14-1.91.88-1.32,2.23.2.46.39.92.55,1.39a7.56,7.56,0,0,1,.49,2.62c0,1.11,0,2.22,0,3.34-2.94.24-6.55.36-9.54.31v-.21a31.29,31.29,0,0,1,.21-5.4,8.89,8.89,0,0,1,.34-1.35c1-3.1.89-3.31-2.76-3.33a21.12,21.12,0,0,0-4.7.52c-3.55.95-15.81.19-19.53-3.31h0S185,17.29,184,18.9c-1.21,1.92.86,4.22.86,4.23s6.72,7.55,23,5.3c0,.13,0,.26,0,.39-.07,5.19.09,10.39.3,15.61.18,4.48.45,2.23.34,6.68-.12,5,1.06,12.35-.9,17.08-.35.85.73,1.76,1.64,1.43a18.64,18.64,0,0,1,5.23-.62c1.4-.08,1.81-.63,1.38-1.92a31,31,0,0,1-1.31-8.4c.07-4.41.23-9.41,0-13.84s-.47-2-.6-6.37a13,13,0,0,1,3.11-.59c.48,0,1-.06,1.45-.07s1.79,0,2.37,0a4.68,4.68,0,0,1,1.31.17c.85.25,1.17.83,1.24,2.11.06,1,.09,1.93.11,2.9s0,2,0,2.94Z"/><path class="cls-7" d="M42.48,14.2a2.88,2.88,0,0,1,.74,2.59c-.18,2.38-.27,5.7-.23,8.1q0,1.88,0,3.75c0,.48,0,1,0,1.45s0,.9,0,1.35c0,.66,0,1.32,0,2l0,1.48c.09,6.68,0,13.36-.07,20-.07,4.24.5,8.62-1.37,12.55-.52,1.09.47,2.16,1.93,2.33A15.68,15.68,0,0,0,49,69.28a1.19,1.19,0,0,0,1-1.5c-.19-1-.42-2-.6-3-.4-2.35.14-4.62,0-6.94-.3-7.68-.15-15.31-.14-23,1-.08,2.06-.18,3.08-.25,4.25-.29,9.59-1.56,12-3.86A13.18,13.18,0,0,0,68,25.62a26.17,26.17,0,0,0,.76-6.74,11.76,11.76,0,0,0-.49-3.35C66.5,11.45,62.87,9.1,57.29,8.65h-.08a37.35,37.35,0,0,0-5.49-.1A21,21,0,0,1,37.51,5.71C34.1,3.24,27.91,1,27.91,1a17.2,17.2,0,0,0-9.84-.5C12.94,1.86,9.81,6.25,9.66,9.13c-.31,5.7,1.8,10.08,6.62,12.8a16.66,16.66,0,0,0,4.65,1.95c.78.16,1.66.39,2.4-.54,1.83-2.29,1-5.46-1.59-5.74s-5.25-1.05-6.24-3.21c-1.22-3.9,1.05-5.92,1.05-5.92S20.48,2.64,29,7.79c1.75,1.06,3.36,2,4.81,2.74a57.68,57.68,0,0,0,8.68,3.67m18,12.3c-1.87,1.75-5.87,2.79-9.37,2.73a2.22,2.22,0,0,1-1.78-.61c0-1.95-.07-3.9-.14-5.85v0a17.71,17.71,0,0,0,.15-3.21c0-.23,0-.53,0-.91s0-.62,0-1,0-.51,0-.71.14-.66.31-1.7a1.37,1.37,0,0,1,.81-1.12h0a3.42,3.42,0,0,1,1.21-.23c.78,0,1.54-.13,2.33-.15a24.74,24.74,0,0,1,4.75.37,4.6,4.6,0,0,1,3.38,3c.23.84.4,1.69.58,2.56C62.69,19.57,63.16,24,60.48,26.5Z"/><path class="cls-7" d="M295,58c-1.07-6.83-5.32-15.32-5.32-15.32a7.09,7.09,0,0,0-1-1.8A14.76,14.76,0,0,0,295,38.28a10.61,10.61,0,0,0,3.55-4.18,17.74,17.74,0,0,0,.76-5.53,8,8,0,0,0-.48-2.76c-1.74-3.41-5.39-5.4-11-5.84a82.08,82.08,0,0,0-10.29.05c-1.41,0-1.21,0-2.61-.05h-.36a2.17,2.17,0,0,0-2.2,1.55,18.82,18.82,0,0,0-.42,2c-.28,1.24,0,1.49,1.65,1.53,2,0-1.24,0,.8.12,2.23.14,1.34,1,1.18,2.71a44.4,44.4,0,0,0-.24,5.29c0,1,0,2.05,0,3.08v1.2c0,.19,0,.39,0,.58h0c0,.18,0,.35,0,.53l0,1.63a1.62,1.62,0,0,1,0,.22c0,.33,0,.66,0,1,.09,5.5,0,11-.08,16.47-.07,3.49.49,7.1-1.38,10.3-.51.89.47,1.79,1.93,2a19.17,19.17,0,0,0,5.43-.34c.78-.14,1.18-.55,1-1.22-.18-.83-.42-1.65-.59-2.48-.4-1.94.14-3.8,0-5.71-.28-6-.16-12-.13-18,3.58,2.76,4.74,7.68,5.21,10.16a57.16,57.16,0,0,0,3.6,10.25,18.47,18.47,0,0,0,6.29,7.44c4.26,2.74,9,1.89,10.83,0a13.24,13.24,0,0,0,3.5-13s-.4-3.48-3.66-2.6-.8,4.46-.8,4.46a5.17,5.17,0,0,1,.21,3.19C304.78,69.4,296,64.85,295,58ZM283.48,36.84a2.48,2.48,0,0,1-1.78-.53c0-1.6-.06-3.2-.13-4.81v0a12.25,12.25,0,0,0,.16-2.63c0-.19,0-.44,0-.75s0-.51,0-.83,0-.42,0-.59.14-.53.32-1.39c.13-.66.64-1.07,2-1.08.78,0,1.54-.09,2.32-.09a11.73,11.73,0,0,1,3,.35c1.75.46,3,1.33,3.37,2.48.24.7.4,1.4.58,2.11,0,0,.47,3.66-2.21,5.68A11.31,11.31,0,0,1,283.48,36.84Z"/><path class="cls-7" d="M104,28.43a8.36,8.36,0,0,1,3.49,2.14c1.89,2,2.51,4.17,1.45,6.54a5.68,5.68,0,0,1-.43.77c-1,1.49-2.62,2.19-4.87,2.27-2.09.07-3.94-1.34-3.91-3,0-.72.58-.94,1.29-1.11,1.37-.3,2.78-.65,2.5-2.17a1.67,1.67,0,0,0-1.06-1.23,5.5,5.5,0,0,0-2.58-.34s-3.84.06-5.59,2.36a4.71,4.71,0,0,0-.83,1.64l0,.13a12,12,0,0,0-.24,1.88,5.74,5.74,0,0,0,.45,2.26c.18.3.39.62.57.89a7.1,7.1,0,0,0,4.3,2.2c.53.06,1.07.13,1.61.23s1,.2,1.54.33c.28.07.57.14.86.23l.67.2,1.16.39a13.81,13.81,0,0,1,2.38,1.14l.2.13.15.1.27.18,0,0,.31.23a15.09,15.09,0,0,1,3.76,4.57,10.12,10.12,0,0,1,.84,4.62v.32a13.27,13.27,0,0,1-3.54,9.23c-2.62,2.66-6.51,4-11.56,4h-.13a13.22,13.22,0,0,1-8.49-2.91s-3.74-3.48-1.07-9.06c0,0,1.33-3.06,4-2.34a2.47,2.47,0,0,1,1.92,1.46,3.48,3.48,0,0,1-.69,2.75A2.8,2.8,0,0,0,93,63a7.63,7.63,0,0,0,4.92,1.59h.15c4,0,5.54-2,5.93-2.59a9.33,9.33,0,0,0-.14-10.93A12.63,12.63,0,0,0,97,47.84l-.41-.09a15.36,15.36,0,0,1-3-.94c-3.82-1.1-5.88-4.32-5.92-9.32a9.88,9.88,0,0,1,.25-2.36h0a7.27,7.27,0,0,1,.68-1.93,12.31,12.31,0,0,1,5.16-4.07S99.07,26.82,104,28.43Z"/><path class="cls-7" d="M374.06,24s-.18-3.94-2.91-3.76S369,24,369,24s1.38,4.45-2.84,5.85c0-7.15-.83-13.22-3.22-13.22-4,0-3.46,6.12-3.09,15.86.07,2,.05,3.66,0,5.07h-.05c-6.09-1.31-4.29-10.16-4.29-10.16s.54-3.39-2.19-3.56-2.91,3.56-2.91,3.56c-.88,12.33,4.92,14.56,8.54,14.78h.1l-.1,1a4.09,4.09,0,0,1-.6,1.26s-3.93,5.52-12.43-.34a97.22,97.22,0,0,0-9.45-5.78,84.57,84.57,0,0,0-2-11.42c-.59-2.16-.45-4.19,1.26-5.7.73-.64.34-1.1-.49-1.27a18.65,18.65,0,0,0-5.43-.65,16.28,16.28,0,0,1-3.49.15,23,23,0,0,0-5.28.34c-.79.09-1.07.6-.41,1.15a2.86,2.86,0,0,1,.89,3.11c-.2,1.24-.35,2.5-.58,3.73-1,5.37-2.71,10.55-3.22,16.06-.42,4.51-1.49,8.86-2.2,13.3a57.49,57.49,0,0,1-2.31,10.13c-.43,1.24,0,1.81,1.53,1.89a11.85,11.85,0,0,1,1.32,0c3.38.49,4.32-.22,4.28-3.1a5.91,5.91,0,0,1,0-.6c1.1-7.45,2.21-14.9,3.28-22.36a2.63,2.63,0,0,1,.67-1.51,1.87,1.87,0,0,1,1-.51,3.65,3.65,0,0,1,1.91.14,32.35,32.35,0,0,1,4.22,1.61s.51,2.68,1,4.91c.76,3.61,1,7.21,1.64,10.81a48.47,48.47,0,0,1,.86,7.33c0,2.71,0,2.7,3.05,2.91.68,0,1.36.07,2,.06,1.75,0,2.35-.69,1.73-2.18a34.85,34.85,0,0,1-1.86-7c-.9-4.71-1.73-9.42-2.44-14.13A54.76,54.76,0,0,0,346.93,51c3,1.18,6.21,2,9.84,1.3,5.88-1.16,8.05-5.08,8.42-7.93s.65-6.13.81-9.44C369.6,34.64,374.72,32.75,374.06,24Zm-42.7,11.93c-.16.72-.74.85-2,.6a22,22,0,0,1-3.07-.73c-1.62-.6-1.43-1.48-.64-4.32.43-1.52.84-3.06,1.22-4.6.17-.68.56-1.22,1.35-1.17,1,.07,1,.85,1.24,1.51A64,64,0,0,1,331.4,35,2.86,2.86,0,0,1,331.36,35.93Z"/><polygon class="cls-8" points="363.46 20.09 362.35 22.69 364.23 20.76 363.46 20.09"/><polygon class="cls-8" points="359.49 39.43 361.18 38.4 361.64 39.26 359.49 39.43"/><polygon class="cls-8" points="352.87 25.56 352.05 28.22 352.87 28.22 352.87 25.56"/><polygon class="cls-8" points="354.44 34.1 352.29 33.5 352.29 34.47 354.44 34.1"/><polygon class="cls-8" points="363.46 27.68 361.18 26.37 362.8 28.53 363.46 27.68"/><polygon class="cls-8" points="362.13 34.02 363.79 32.34 363.03 34.66 362.13 34.02"/><path class="cls-7" d="M137.27,103.73v27.88h-5.49V129.1l-12.1-16.2v18.71h-5.49V103.73h5.49l12.1,16.2v-16.2Z"/><path class="cls-7" d="M169.31,131.61h-5.49l-.91-2.24a13.67,13.67,0,0,1-7.56,2.24,13.4,13.4,0,0,1-7.52-2.24l-.91,2.24h-5.49l11.2-27.88h5.49Zm-8.37-7.09L157,114.71l-1.65-4.11-5.55,13.92a8.73,8.73,0,0,0,5.55,2A8.84,8.84,0,0,0,160.94,124.52Z"/><path class="cls-7" d="M193.57,116.52a12.85,12.85,0,0,1-12.79,12.85h-2.62v2.24h-5.49V103.73h8.11A12.83,12.83,0,0,1,193.57,116.52Zm-5,0a7.83,7.83,0,0,0-7.78-7.78h-2.62v15.62h2.62A7.84,7.84,0,0,0,188.56,116.52Z"/><path class="cls-7" d="M225.61,117.64a13.94,13.94,0,1,1-13.91-14A14,14,0,0,1,225.61,117.64Zm-5,0a8.93,8.93,0,1,0-8.9,8.9A8.88,8.88,0,0,0,220.6,117.64Z"/><path class="cls-7" d="M248.48,126.12v5.49H229.56V103.73h5.49v22.39Z"/><path class="cls-7" d="M253.23,131.61V103.73h5.49v27.88Z"/></g></g></svg><div class="r-sub">Vomero</div></template>
 <div id="stampa"></div>
 <style>
-#dashPwd{position:fixed;inset:0;z-index:40;background:rgba(8,30,18,.5);display:none;place-items:center;padding:16px}
+#dashPwd{position:fixed;inset:0;z-index:40;background:rgba(40,20,5,.5);display:none;place-items:center;padding:16px}
 #dashPwd.aperto,#dash.aperto{display:grid}
 #dashPwd form{max-width:380px;text-align:center}
 #dash{position:fixed;inset:0;z-index:35;background:var(--bg);overflow-y:auto;display:none;align-content:start}
-#dash .testa{background:var(--ink);color:var(--bg);padding:16px 0;position:sticky;top:0;z-index:2}
+#dash .testa{background:linear-gradient(160deg,#ff9a3d,#ff7a1a 55%,#f05a0a);color:#fff;padding:16px 0;position:sticky;top:0;z-index:2}
 #dash .testa .wrap{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
 #dash .testa h2{font-size:28px;font-weight:900}
-#dash .testa button{background:#FCFBE3;color:#005333;font-weight:600}
+#dash .testa button{background:#fff;color:#c2410c;font-weight:600}
+#dash .testa .rot{background:rgba(255,255,255,.22);color:#fff;width:44px;padding:0;display:grid;place-items:center}
 .dtabs{display:flex;gap:6px;margin:16px 0 8px}
 .dtabs button,.periodi button{background:var(--soft);color:var(--ink)}
 .dtabs button[aria-pressed=true],.periodi button[aria-pressed=true]{background:var(--or);color:#fff}
@@ -204,7 +205,7 @@ main{padding:12px 0 60px}
 #home .hero p{margin:0;font-size:18px;text-align:right}
 #home .hero p b{display:block;font:900 clamp(26px,4vw,38px)/1.1 Fraunces,Georgia,serif;font-variation-settings:"SOFT" 100}
 .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin:-24px auto 30px}
-.tile{display:grid;gap:6px;align-content:start;text-align:left;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:26px;padding:22px;min-height:150px;box-shadow:0 8px 24px rgba(0,60,30,.08);font:inherit;cursor:pointer}
+.tile{display:grid;gap:6px;align-content:start;text-align:left;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:26px;padding:22px;min-height:150px;box-shadow:0 8px 24px rgba(120,60,10,.08);font:inherit;cursor:pointer}
 .tile:hover{border-color:var(--or)}
 .tile h3{font-size:28px;font-weight:900}
 .tile span{color:var(--mute);font-size:15px}
@@ -219,7 +220,7 @@ main{padding:12px 0 60px}
 #home .piede{text-align:center;color:var(--mute);font-size:13px;padding-bottom:30px}
 #home .piede button{background:none;color:inherit;text-decoration:underline;min-height:32px;padding:0 6px}
 .cmp{font:500 13px Poppins,sans-serif;display:block;margin-top:2px}
-.kpi .proi{background:#fff4e8;border-color:#ffd2ad}.kpi .proi b{color:#e8590c}
+.kpi .proi{background:light-dark(#eaf4ee,#14271c);border-color:light-dark(#b9dcc6,#2c4a37)}.kpi .proi b{color:var(--verde)}
 .graf{width:100%;min-width:0;overflow:hidden;min-height:190px;color:var(--ink)}
 .graf svg{display:block}
 .leg{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--mute);margin:-4px 0 8px}
@@ -247,7 +248,7 @@ main{padding:12px 0 60px}
 .mg{display:grid;justify-items:center;gap:2px;text-align:center;background:var(--soft);border-radius:18px;padding:10px 6px;font-size:13px}
 .mg b{font-size:14px}.mg .tm{font-weight:600;font-size:15px}.mg .pp{color:var(--mute);font-size:12px}
 .mg.pioggia{background:#e4eef7}
-.mg .st{width:60%;height:60px;display:flex;align-items:flex-end;background:rgba(0,83,51,.07);border-radius:6px;margin-top:6px}.mg .st i{display:block;width:100%;background:var(--or);border-radius:6px}
+.mg .st{width:60%;height:60px;display:flex;align-items:flex-end;background:rgba(242,107,15,.08);border-radius:6px;margin-top:6px}.mg .st i{display:block;width:100%;background:var(--or);border-radius:6px}
 .mg .sv{font-weight:600;font-size:12px}
 .fest{display:inline-block;font:600 11px/1.3 Poppins,sans-serif;border-radius:999px;padding:2px 8px;background:#ffe2c7;color:#9a3d00}.fest.vigilia{background:#fff1b8;color:#6b5200}.fest.ponte{background:#e7e3f6;color:#4b3d8f}.mg .pr{font-size:11px;color:#e8590c}
 @media(max-width:760px){.meteo{grid-template-columns:repeat(4,minmax(0,1fr))}.sw{grid-template-columns:minmax(0,1fr) auto 60px}.sw .t{grid-column:1/-1;grid-row:2}}
@@ -277,8 +278,40 @@ main{padding:12px 0 60px}
     <div class="pie" style="justify-content:center"><button type="button" class="no" id="dAnnulla">Annulla</button><button type="submit" class="ok">Entra</button></div>
   </form>
 </div>
+<style>
+#impost{position:fixed;inset:0;z-index:45;background:rgba(40,20,5,.5);display:none;align-items:flex-start;justify-content:center;padding:20px 12px;overflow-y:auto}
+#impost.aperto{display:flex}
+#impost form{max-width:720px}
+.orari{display:grid;gap:6px}
+.orario{display:grid;grid-template-columns:110px auto minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:center;background:var(--soft);border-radius:14px;padding:6px 10px}
+.orario input[type=time],.ecc input{min-height:40px;padding:4px 8px}
+.orario label,.ecc label{display:flex;gap:6px;align-items:center;font-weight:500}
+.orario.chiuso input[type=time]{opacity:.35}
+.ecc{display:grid;grid-template-columns:minmax(0,160px) minmax(0,170px) minmax(0,1fr) auto;gap:6px 8px;align-items:center;background:var(--soft);border-radius:14px;padding:8px 10px}
+.ecc .eN{grid-column:3}.ecc label{grid-row:2}.ecc label:first-of-type{grid-column:1}.ecc label:last-of-type{grid-column:2}
+.ecc .eD,.ecc .eN{width:100%}
+.ecc button.del{background:transparent;color:var(--red);min-height:40px;padding:0 8px}
+.ecc select{min-height:40px;border:1px solid var(--line);border-radius:10px;background:var(--card);font:inherit;padding:0 6px}
+@media(max-width:640px){.orario{grid-template-columns:1fr auto}.ecc{grid-template-columns:1fr 1fr}.ecc .eN{grid-column:1/-1}.ecc label{grid-row:auto}}
+.badge-ch{display:inline-block;font:600 11px Poppins,sans-serif;border-radius:999px;padding:2px 8px;background:#3a2a1e;color:#fff}
+.allarme{font-size:11px;color:#c4361a;font-weight:600}
+</style>
+<div id="impost" role="dialog" aria-modal="true" aria-labelledby="iTit">
+  <form id="formImp" novalidate>
+    <h2 id="iTit">Impostazioni</h2>
+    <p class="nota-d" style="margin:0">Servono alle stime e alla curva della giornata: nei giorni chiusi la stima è zero, con orari diversi la stima si adatta alle ore di apertura.</p>
+    <div class="sez">Orari di apertura settimanali</div>
+    <div class="orari" id="iOrari"></div>
+    <p class="nota-d" style="margin:0">Se chiudete dopo mezzanotte scrivete l'orario normalmente (es. 00:30): viene letto come notte.</p>
+    <div class="sez">Giorni con orari diversi o chiusure</div>
+    <div class="orari" id="iEcc"></div>
+    <div><button type="button" class="no" id="iAggEcc" style="background:var(--soft);color:var(--ink)">+ Aggiungi un giorno</button></div>
+    <div id="iErr" style="color:var(--red);min-height:1em;font-size:14px"></div>
+    <div class="pie"><button type="button" class="no" id="iAnnulla">Annulla</button><button type="submit" class="ok">Salva impostazioni</button></div>
+  </form>
+</div>
 <div id="dash" role="dialog" aria-modal="true" aria-label="Dashboard">
-  <div class="testa"><div class="wrap"><div><h2>Dashboard</h2><small id="dAgg" style="opacity:.75"></small></div><button type="button" id="chiudiDash">← Home</button></div></div>
+  <div class="testa"><div class="wrap"><div><h2>Dashboard</h2><small id="dAgg" style="opacity:.75"></small></div><span style="display:flex;gap:8px"><button type="button" class="rot" id="apriImp" aria-label="Impostazioni" title="Impostazioni"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button><button type="button" id="chiudiDash">← Home</button></span></div></div>
   <div class="wrap" style="padding-bottom:40px">
     <div class="dtabs" id="dTabs" style="flex-wrap:wrap"><button type="button" data-v="oggi" aria-pressed="true">Panoramica</button><button type="button" data-v="cassa" aria-pressed="false">Vendite cassa</button><button type="button" data-v="vendite" aria-pressed="false">Prenotazioni</button><button type="button" data-v="forn" aria-pressed="false">Ordine fornitore</button></div>
     <div class="periodi" id="dPer"></div>
@@ -288,7 +321,7 @@ main{padding:12px 0 60px}
 <main class="wrap" id="lista"></main>
 
 <style>
-#modale{position:fixed;inset:0;z-index:20;background:rgba(8,30,18,.5);display:none;align-items:flex-start;justify-content:center;padding:20px 12px;overflow-y:auto}
+#modale{position:fixed;inset:0;z-index:20;background:rgba(40,20,5,.5);display:none;align-items:flex-start;justify-content:center;padding:20px 12px;overflow-y:auto}
 #modale.aperto{display:flex}
 form{background:var(--bg);border-radius:28px;padding:22px;width:100%;max-width:640px;display:grid;gap:14px}
 form h2{font-size:28px;font-weight:900}
@@ -624,7 +657,7 @@ $("chiudiDash").addEventListener("click",()=>vai("home"));
 $("formDash").addEventListener("submit",async e=>{e.preventDefault();$("dErr").textContent="Verifica…";
   try{const pw=$("dPwd").value.trim();const ok=await rpc("verifica_admin",{p_pwd:pw});
     if(!ok){$("dErr").textContent="Password errata";return}
-    pwdD=pw;
+    pwdD=pw;await caricaConfig();
     $("dashPwd").classList.remove("aperto");$("dPwd").value="";await carica();mostraVista();
   }catch(err){$("dErr").textContent="Errore di collegamento"}});
 // ---------- NAVIGAZIONE ----------
@@ -651,9 +684,54 @@ function aggiornaHome(){
   const og=righe.filter(p=>p.ritiro===o&&!p.ritirato);
   $("hPrenN").textContent=righe.length?`${og.length} ritiri oggi · ${og.filter(p=>!p.preparato).length} da preparare`:"";
 }
+// ---------- IMPOSTAZIONI (orari, chiusure) ----------
+let cfgD=null;
+const NOMIG=["","Lunedì","Martedì","Mercoledì","Giovedì","Venerdì","Sabato","Domenica"];
+const dowDi=g=>((new Date(g+"T12:00").getDay()+6)%7)+1;
+const minuti=t=>{if(!t)return null;const [h,m]=t.split(":").map(Number);return h*60+m};
+// orari di un giorno: {chiuso, da, a (minuti, a>da anche dopo mezzanotte), nota, eccezione}
+function orariDi(g){if(!cfgD||!cfgD.settimana)return null;
+  const e=(cfgD.eccezioni||[]).find(x=>x.data===g);
+  const base=e?e:cfgD.settimana[dowDi(g)];if(!base)return null;
+  if(base.chiuso)return{chiuso:true,nota:e?.nota||"",eccezione:!!e};
+  let da=minuti(base.da),a=minuti(base.a);if(da==null||a==null)return null;if(a<=da)a+=1440;
+  return{chiuso:false,da,a,nota:e?.nota||"",eccezione:!!e,testo:base.da+"–"+base.a}}
+async function caricaConfig(){try{cfgD=await rpc("leggi_config",{p_pwd:pwdD});if(!cfgD||!cfgD.settimana)cfgD=null}catch(e){cfgD=null}}
+function apriImpostazioni(){
+  const st=cfgD?.settimana||{};
+  $("iOrari").innerHTML=[1,2,3,4,5,6,7].map(d=>{const x=st[d]||{da:"11:00",a:"23:00"};return `<div class="orario${x.chiuso?" chiuso":""}" data-d="${d}"><b>${NOMIG[d]}</b>
+    <label><input type="checkbox" class="iCh" ${x.chiuso?"checked":""}> chiuso</label>
+    <label>dalle <input type="time" class="iDa" value="${ae(x.da||"11:00")}"></label><label>alle <input type="time" class="iA" value="${ae(x.a||"23:00")}"></label></div>`}).join("");
+  const ecc=cfgD?.eccezioni||(cfgD?[]:[{data:"2026-12-25",chiuso:true,nota:"Natale"},{data:"2026-12-26",da:"09:30",a:"00:00",nota:"Santo Stefano"}]);
+  $("iEcc").innerHTML="";ecc.filter(x=>x.data>=addG(oggi(),-1)).forEach(rigaEcc);
+  $("iErr").textContent=cfgD?"":"Prima configurazione: controlla gli orari proposti e premi Salva.";
+  $("impost").classList.add("aperto");
+}
+function rigaEcc(x={}){const r=document.createElement("div");r.className="ecc";
+  r.innerHTML=`<input type="date" class="eD" value="${ae(x.data||"")}" aria-label="Data"><select class="eT" aria-label="Tipo"><option value="ch"${x.chiuso?" selected":""}>Chiuso</option><option value="or"${x.chiuso?"":" selected"}>Orario speciale</option></select>
+    <input type="text" class="eN" placeholder="Nota (es. Natale)" value="${ae(x.nota||"")}" aria-label="Nota"><button type="button" class="del" aria-label="Elimina">Elimina</button>
+    <label>dalle <input type="time" class="eDa" value="${ae(x.da||"")}"></label><label>alle <input type="time" class="eA" value="${ae(x.a||"")}"></label>`;
+  const agg=()=>{const ch=r.querySelector(".eT").value==="ch";r.querySelectorAll("label").forEach(l=>l.style.visibility=ch?"hidden":"")};r.querySelector(".eT").addEventListener("change",agg);agg();
+  $("iEcc").appendChild(r)}
+$("apriImp").addEventListener("click",apriImpostazioni);
+$("iAggEcc").addEventListener("click",()=>rigaEcc({}));
+$("iAnnulla").addEventListener("click",()=>$("impost").classList.remove("aperto"));
+$("iEcc").addEventListener("click",e=>{if(e.target.closest(".del"))e.target.closest(".ecc").remove()});
+$("iOrari").addEventListener("change",e=>{const r=e.target.closest(".orario");if(r&&e.target.classList.contains("iCh"))r.classList.toggle("chiuso",e.target.checked)});
+$("formImp").addEventListener("submit",async e=>{e.preventDefault();
+  const settimana={};for(const r of $("iOrari").children){const d=r.dataset.d,ch=r.querySelector(".iCh").checked,da=r.querySelector(".iDa").value,a=r.querySelector(".iA").value;
+    if(!ch&&(!da||!a)){$("iErr").textContent="Manca un orario per "+NOMIG[d]+".";return}settimana[d]=ch?{chiuso:true}:{da,a}}
+  const eccezioni=[];for(const r of $("iEcc").children){const data=r.querySelector(".eD").value,tipo=r.querySelector(".eT").value,da=r.querySelector(".eDa").value,a=r.querySelector(".eA").value,nota=r.querySelector(".eN").value.trim();
+    if(!data)continue;if(tipo==="or"&&(!da||!a)){$("iErr").textContent="Manca l'orario per il "+gm(data)+".";return}eccezioni.push(tipo==="ch"?{data,chiuso:true,nota}:{data,da,a,nota})}
+  eccezioni.sort((x,y)=>x.data.localeCompare(y.data));
+  const vecchie=(cfgD?.eccezioni||[]).filter(x=>x.data<addG(oggi(),-1));
+  try{$("iErr").textContent="Salvo…";cfgD=await rpc("salva_config",{p_pwd:pwdD,p_cfg:{settimana,eccezioni:[...vecchie,...eccezioni]}});
+    $("impost").classList.remove("aperto");delete $("dCorpo").dataset.oggi;delete $("dCorpo").dataset.cassa;disegnaDash()}
+  catch(err){$("iErr").textContent="Non riesco a salvare. Hai eseguito l'aggiornamento SQL delle impostazioni?"}});
 // ---------- GRAFICI ----------
-const COL={verde:"#005333",verde2:"#2f8a4f",arancio:"#ff7a1a",grigio:"#9aa58f",blu:"#2b7bb9",rosso:"#c4361a",teal:"#2a8c9e",oro:"#d9a400"};
-const COLREP={Gelateria:COL.arancio,Dolci:COL.verde,Bibite:COL.teal};
+const COL={verde:"#f26b0f",verde2:"#ffb066",arancio:"#005333",grigio:"#a8998a",blu:"#2b7bb9",rosso:"#c4361a",teal:"#2a8c9e",oro:"#d9a400"};
+// verde = colore principale (arancione), arancio = colore di contrasto (verde del logo)
+const COLREP={Gelateria:"#f26b0f",Dolci:"#005333",Bibite:COL.teal};
 const coloreRep=(n,i)=>COLREP[n]||["#8a6d3b","#7b5ea7",COL.grigio,"#b5651d"][i%4];
 const grafici=new Map();
 const ossGraf=new ResizeObserver(voci=>{for(const v of voci){const f=grafici.get(v.target);if(f)f()}});
@@ -689,7 +767,7 @@ function calore(el,dati,contaGiorni){
   const max=Math.max(...Object.values(m));
   let h=`<div class="calore" style="grid-template-columns:44px repeat(${hi-lo+1},minmax(0,1fr))"><span></span>`;
   for(let o=lo;o<=hi;o++)h+=`<span class="ch">${o}</span>`;
-  for(let g=1;g<=7;g++){h+=`<span class="cg">${GIORNI[g]}</span>`;for(let o=lo;o<=hi;o++){const v=m[g+"-"+o]||0,a=max?v/max:0;h+=`<span class="cc" style="background:rgba(0,83,51,${(a*.92+(v?.06:0)).toFixed(2)});color:${a>.55?"#fff":"inherit"}" title="${GIORNI[g]} ${o}:00 · media ${eur(v)}">${v>=1?Math.round(v):""}</span>`}}
+  for(let g=1;g<=7;g++){h+=`<span class="cg">${GIORNI[g]}</span>`;for(let o=lo;o<=hi;o++){const v=m[g+"-"+o]||0,a=max?v/max:0;h+=`<span class="cc" style="background:rgba(242,107,15,${(a*.92+(v?.06:0)).toFixed(2)});color:${a>.55?"#fff":"inherit"}" title="${GIORNI[g]} ${o}:00 · media ${eur(v)}">${v>=1?Math.round(v):""}</span>`}}
   el.innerHTML=h+`</div><p class="nota-d">Incasso medio per giorno della settimana e ora (euro). Più è scuro, più vendete.</p>`;
 }
 // ---------- METEO (Open-Meteo, gratuito) ----------
@@ -744,7 +822,13 @@ function effettoPioggia(perGiorno,met){
   return{fattore:Math.max(.3,Math.min(1.3,med(piov)/med(asci))),np:piov.length};
 }
 // ---------- PANORAMICA ----------
-let dGiorno="",giroOggi=0,nSett=4;
+let dGiorno="",giroOggi=0,nSett=4,profiloOre=[];
+// quota di vendite attese in una finestra oraria, dal profilo medio per ora di quel giorno della settimana
+function pesoOre(dow,da,a){const pr={};for(const x of profiloOre)if(x.dow===dow)pr[x.ora]=(pr[x.ora]||0)+(+x.t);let s=0;
+  for(let m=da;m<a;m+=60){const h=Math.floor(m/60),fine=Math.min(a,(h+1)*60),q=(fine-m)/60;s+=(pr[h%24]||0)*q;m=h*60}return s}
+function fattoreOrari(g){const or=orariDi(g);if(!or)return{f:1};if(or.chiuso)return{f:0,or};if(!or.eccezione)return{f:1,or};
+  const n=cfgD.settimana[dowDi(g)];if(!n||n.chiuso)return{f:1,or};let nda=minuti(n.da),na=minuti(n.a);if(na<=nda)na+=1440;
+  const pn=pesoOre(dowDi(g),nda,na),ps=pesoOre(dowDi(g),or.da,or.a);return{f:pn>0?ps/pn:1,or,nuove:or.da<nda||or.a>na}}
 try{nSett=+localStorage.getItem("pist-nsett")||4}catch(e){}
 const pct=(a,b)=>b>0?Math.round((a-b)/b*100):null;
 const cmp=(a,b,lab)=>{const v=pct(a,b);return v==null?`<span class="cmp">${lab}: —</span>`:`<span class="cmp ${v>=0?"su":"giu"}">${v>=0?"▲ +":"▼ "}${v}% ${lab}</span>`};
@@ -755,7 +839,8 @@ async function disegnaOggi(){
   if(!$("dCorpo").dataset.oggi)$("dCorpo").innerHTML="<p>Carico i dati…</p>";
   let d,s,cu,serie,met=null;
   try{[d,s,cu,serie]=await Promise.all([rpc("cassa_riepilogo",{p_pwd:pwdD,p_dal:o,p_al:o}),rpc("cassa_riepilogo",{p_pwd:pwdD,p_dal:sett,p_al:sett}),
-      rpc("cassa_curva",{p_pwd:pwdD,p_giorno:o,p_settimane:nSett}),rpc("cassa_giorni",{p_pwd:pwdD,p_dal:addG(oggi(),-91),p_al:oggi()})])}
+      rpc("cassa_curva",{p_pwd:pwdD,p_giorno:o,p_settimane:nSett}),rpc("cassa_giorni",{p_pwd:pwdD,p_dal:addG(oggi(),-91),p_al:oggi()})]);
+      try{profiloOre=(await rpc("cassa_analisi",{p_pwd:pwdD,p_dal:addG(oggi(),-56),p_al:addG(oggi(),-1)})).calore}catch(e){profiloOre=[]}}
   catch(err){if(g===giroOggi)$("dCorpo").innerHTML="<p>Non riesco a leggere i dati della cassa.</p>";return}
   try{met=await meteo()}catch(e){met=null}
   if(g!==giroOggi||vistaD!=="oggi")return;
@@ -767,12 +852,13 @@ async function disegnaOggi(){
   // curva: cumulata a quarti d'ora
   const quarti={};for(const x of cu.quarti){(quarti[x.g]??={})[x.q]=(+x.t)}
   const passati=cu.giorni.slice(1).filter(x=>quarti[x]);
-  const tuttiQ=cu.quarti.map(x=>x.q),q0=Math.min(40,...tuttiQ),q1=Math.max(88,...tuttiQ)+1;
+  const tuttiQ=cu.quarti.map(x=>x.q);let q0=Math.min(40,...tuttiQ),q1=Math.max(88,...tuttiQ)+1;
+  const orO=orariDi(o);if(orO&&!orO.chiuso){q0=Math.min(Math.floor(orO.da/15),...tuttiQ.filter(q=>q>=0));q1=Math.min(95,Math.ceil(orO.a/15)-1)}
   const cum=m=>{const r=[];let c=0;for(let q=q0;q<=q1;q++){c+=(m&&m[q])||0;r.push([q,c])}return r};
   const cOggi=cum(quarti[o]),cTipo=passati.length?cum(null).map(([q],i)=>[q,passati.reduce((a,x)=>a+cum(quarti[x])[i][1],0)/passati.length]):[];
   const now=new Date(),qNow=now.getHours()*4+Math.floor(now.getMinutes()/15);
   let proiez=[],valProiez=null;
-  if(eOggi&&cTipo.length){const i=Math.max(0,Math.min(cTipo.length-1,qNow-q0)),fin=cTipo.at(-1)[1],tNow=cTipo[i][1],oNow=cOggi[i][1];
+  if(eOggi&&cTipo.length&&!(orO&&orO.chiuso)&&qNow<=q1){const i=Math.max(0,Math.min(cTipo.length-1,qNow-q0)),fin=cTipo.at(-1)[1],tNow=cTipo[i][1],oNow=cOggi[i][1];
     const r=tNow>0?Math.max(.5,Math.min(2,oNow/tNow)):1;valProiez=oNow+(fin-tNow)*r;
     proiez=cTipo.slice(i).map(([q,v])=>[q,oNow+(v-tNow)*r]);}
   const serieOggi=eOggi?cOggi.filter(([q])=>q<=qNow):cOggi;
@@ -796,17 +882,19 @@ async function disegnaOggi(){
       let stima=typ==null?null:typ*(ef.fattore?1-pr*(1-ef.fattore):1);
       if(stima!=null&&dt!=null)stima*=Math.max(.6,Math.min(1.5,1+et.pendenza*dt));
       if(stima!=null&&sp&&sp.fattore!=null)stima*=Math.max(.2,Math.min(4,sp.fattore));
+      const fo=fattoreOrari(gg);if(stima!=null)stima*=fo.f;if(fo.f===0)stima=0;
       const pren=righe.filter(p=>p.ritiro===gg&&!p.ritirato);
-      return {gg,m,tp,desc,stima,pren,sp}});
+      return {gg,m,tp,desc,stima,pren,sp,fo}});
     const maxS=Math.max(1,...card.map(c=>c.stima||0));
     meteoHtml=`<div class="blocco"><h3>Meteo e previsione dei prossimi 7 giorni</h3><div class="meteo">${card.map(c=>`<div class="mg${c.m.prob>=60?" pioggia":""}">
-        <b>${c.gg===oggi()?"Oggi":ae(nomeGiorno(c.gg).split(" ").slice(0,2).join(" "))}</b>${c.sp?`<span class="fest ${c.sp.tipo}" title="${ae(c.sp.base)}">${ae(c.sp.nome)}</span>`:""}${iconaMeteo(c.tp)}<span>${ae(c.desc)}</span>
+        <b>${c.gg===oggi()?"Oggi":ae(nomeGiorno(c.gg).split(" ").slice(0,2).join(" "))}</b>${c.sp?`<span class="fest ${c.sp.tipo}" title="${ae(c.sp.base)}">${ae(c.sp.nome)}</span>`:""}${c.fo.or?.chiuso?`<span class="badge-ch">Chiuso</span>`:c.fo.or?.eccezione?`<span class="fest ponte">${ae(c.fo.or.testo)}</span>`:""}${iconaMeteo(c.tp)}<span>${ae(c.desc)}</span>
         <span class="tm">${c.m.max!=null?Math.round(c.m.max)+"° / "+Math.round(c.m.min)+"°":""}</span>
         <span class="pp">Pioggia ${c.m.prob??"–"}%${c.m.mm?" · "+c.m.mm+" mm":""}</span>
         <span class="st"><i style="height:${c.stima?c.stima/maxS*100:0}%"></i></span>
-        <span class="sv">${c.stima!=null?"stima "+eur(c.stima):"stima n.d."}</span>
+        <span class="sv">${c.fo.or?.chiuso?"chiuso":c.stima!=null?"stima "+eur(c.stima):"stima n.d."}</span>${c.fo.or?.chiuso&&c.pren.length?`<span class="allarme">${c.pren.length} prenotazioni in un giorno di chiusura!</span>`:""}
         ${c.pren.length?`<span class="pr">${c.pren.length} prenotaz. · ${eur(c.pren.reduce((a,p)=>a+(+p.totale||0),0))}</span>`:""}</div>`).join("")}</div>
       <p class="nota-d">Stima = media degli ultimi ${nSett} giorni uguali normali (festivi, vigilie e ponti esclusi)${ef.fattore?`, corretta per la pioggia: nei ${ef.np} giorni di pioggia delle ultime 8 settimane avete venduto in media il ${Math.abs(Math.round((1-ef.fattore)*100))}% ${ef.fattore<1?"in meno":"in più"} del solito`:`; l'effetto pioggia si attiva con almeno 3 giorni di pioggia nelle ultime 8 settimane (ora ${ef.np})`}${et.pendenza!=null?`, e per la temperatura: ogni grado in più rispetto alle settimane di riferimento vale circa ${et.pendenza>=0?"+":""}${(et.pendenza*100).toFixed(1)}% di vendite`:`; l'effetto temperatura si attiva quando lo storico ha abbastanza giorni con temperature diverse`}.
+        ${!cfgD?`<br><b>Orari di apertura non impostati</b>: usa la rotellina in alto a destra per inserirli, così chiusure e orari speciali entrano nelle stime.`:card.some(c=>c.fo.or?.eccezione&&!c.fo.or.chiuso)?"<br>Orari speciali: "+card.filter(c=>c.fo.or?.eccezione&&!c.fo.or.chiuso).map(c=>`<b>${ae(gm(c.gg))}</b> ${ae(c.fo.or.testo)} (stima ${c.fo.f>=1?"+":""}${Math.round((c.fo.f-1)*100)}% rispetto all'orario normale${c.fo.nuove?", le ore nuove senza storico contano zero: stima prudente":""})`).join(" · ")+".":""}
         ${card.some(c=>c.sp)?"<br>Giorni speciali: "+card.filter(c=>c.sp).map(c=>`<b>${ae(c.sp.nome)}</b> (${ae(c.sp.fattore!=null?(c.sp.fattore>=1?"+":"")+Math.round((c.sp.fattore-1)*100)+"%, "+c.sp.base:c.sp.base)})`).join(" · ")+".":""} Le prenotazioni sono indicate a parte. Meteo: Open-Meteo, Napoli Vomero.</p></div>`;}
   else meteoHtml=`<div class="blocco"><h3>Meteo</h3><p>Previsioni meteo non disponibili in questo momento.</p></div>`;
   $("dCorpo").innerHTML=`<div class="kpi">
@@ -818,7 +906,7 @@ async function disegnaOggi(){
     <div class="blocco"><div class="tit"><h3>Curva della giornata</h3><span class="sel" id="selSett">Confronta con: ${[3,4].map(n=>`<button type="button" data-n="${n}" aria-pressed="${n===nSett}">ultime ${n} settimane</button>`).join("")}</span></div>
       ${legenda([[eOggi?"Oggi":"Giorno scelto",COL.verde],[etTipo[0].toUpperCase()+etTipo.slice(1),COL.grigio,1]].concat(proiez.length?[["Proiezione",COL.arancio,1]]:[]))}
       <div class="graf" id="gCurva"></div>
-      <p class="nota-d">Incasso progressivo durante la giornata. ${passati.length?`La linea tratteggiata grigia è la ${ae(etTipo)} (${passati.map(x=>ae(gm(x))).join(", ")}).${proiez.length?` La proiezione arancione applica il ritmo di oggi alla ${ae(etTipo)}.`:""}`:"Non ci sono ancora giorni uguali precedenti per il confronto."}</p></div>
+      <p class="nota-d">${orO?.chiuso?"<b>Giorno di chiusura secondo le impostazioni.</b> ":orO?`Orario: ${ae(orO.testo)}. `:""}Incasso progressivo durante la giornata. ${passati.length?`La linea tratteggiata grigia è la ${ae(etTipo)} (${passati.map(x=>ae(gm(x))).join(", ")}).${proiez.length?` La proiezione arancione applica il ritmo di oggi alla ${ae(etTipo)}.`:""}`:"Non ci sono ancora giorni uguali precedenti per il confronto."}</p></div>
     ${meteoHtml}
     <div class="blocco"><h3>Prenotazioni del giorno</h3><div class="pren-oggi">
       <div><b>${rp.length}</b>ritiri previsti</div><div><b>${rp.filter(p=>p.preparato||p.ritirato).length}</b>preparati</div>
