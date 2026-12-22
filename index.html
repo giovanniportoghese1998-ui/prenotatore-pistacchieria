@@ -264,8 +264,8 @@ main{padding:12px 0 60px}
     <div class="tiles">
       <button type="button" class="tile prima" data-vai="dashboard"><h3>Dashboard</h3><span>Vendite di oggi, fasce orarie, prodotti, incassi. Serve la password.</span><b>🔒 Area riservata</b></button>
       <button type="button" class="tile arancio" data-vai="prenotazioni"><h3>Prenotazioni</h3><span id="hPren">Ritiri, preparazione, stampa ricevute.</span><b id="hPrenN"></b></button>
-      <button type="button" class="tile" disabled><h3>Ricette e food cost</h3><span>Costo e margine di ogni prodotto.</span><b>Prossimamente</b></button>
-      <button type="button" class="tile arancio" data-vai="magazzino"><h3>Magazzino</h3><span>Quantità in negozio e da vendere, carichi e scarti.</span><b>🔒 Area riservata</b></button>
+      <button type="button" class="tile arancio" data-vai="distinte"><h3>Distinte base</h3><span>Ingredienti di ogni prodotto, food cost e margine. Scaricano il magazzino.</span><b>🔒 Area riservata</b></button>
+      <button type="button" class="tile arancio" data-vai="magazzino"><h3>Magazzino</h3><span>Articoli che comprate: quantità, carichi, scarti e avvisi di riordino.</span><b>🔒 Area riservata</b></button>
     </div>
     <div class="piede">La Pistacchieria · Napoli Vomero · <button type="button" id="hEsci">Esci da questo dispositivo</button></div>
   </div>
@@ -320,13 +320,13 @@ main{padding:12px 0 60px}
   </div>
 </div>
 <style>
-#mag{position:fixed;inset:0;z-index:35;background:var(--bg);overflow-y:auto;display:none;align-content:start}
-#mag.aperto{display:grid}
-#mag .testa{background:linear-gradient(160deg,#ff9a3d,#ff7a1a 55%,#f05a0a);color:#fff;padding:16px 0;position:sticky;top:0;z-index:2}
-#mag .testa .wrap{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
-#mag .testa h2{font-size:28px;font-weight:900}
-#mag .testa button{background:#fff;color:#c2410c;font-weight:600}
-#mag .testa button.chiaro{background:rgba(255,255,255,.22);color:#fff}
+#fc,#mag{position:fixed;inset:0;z-index:35;background:var(--bg);overflow-y:auto;display:none;align-content:start}
+#mag.aperto,#fc.aperto{display:grid}
+#mag .testa,#fc .testa{background:linear-gradient(160deg,#ff9a3d,#ff7a1a 55%,#f05a0a);color:#fff;padding:16px 0;position:sticky;top:0;z-index:2}
+#mag .testa .wrap,#fc .testa .wrap{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+#mag .testa h2,#fc .testa h2{font-size:28px;font-weight:900}
+#mag .testa button,#fc .testa button{background:#fff;color:#c2410c;font-weight:600}
+#mag .testa button.chiaro,#fc .testa button.chiaro{background:rgba(255,255,255,.22);color:#fff}
 .mbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0 6px}
 .mbar input{flex:1 1 220px;min-height:44px;border:1px solid var(--line);border-radius:999px;padding:0 16px;background:var(--card)}
 .mbar .dtabs{margin:0}
@@ -355,6 +355,14 @@ main{padding:12px 0 60px}
 .ordC .apri{width:auto!important;padding:0 10px!important;font-size:13px}
 .ext{display:grid;gap:6px}.ext div{display:grid;grid-template-columns:minmax(0,1fr) 90px auto;gap:6px;align-items:center;background:var(--soft);border-radius:12px;padding:4px 8px}
 .ext input{min-height:38px;text-align:center}.ext button{background:transparent;color:var(--red);min-height:38px;padding:0 8px}
+.fcr{display:grid;gap:6px}
+.fcrow{display:grid;grid-template-columns:minmax(0,1fr) 90px 34px 80px auto;gap:6px;align-items:center;background:var(--soft);border-radius:12px;padding:4px 8px}
+.fcrow small{display:block;color:var(--mute);font-size:11px}.fcrow input{min-height:38px;text-align:center;padding:4px}.fcrow em{font-style:normal;color:var(--mute);font-size:13px}
+.fcrow .fcc{text-align:right;font-size:13px}.fcrow button{background:transparent;color:var(--red);min-height:38px;padding:0 6px}
+#magDlg select{margin:0}.fcnuovo{background:var(--soft);border-radius:14px;padding:10px;display:grid;gap:8px}.fcnuovo[hidden]{display:none}
+.rgQ b.fc.ok{color:#1d7a46}.rgQ b.fc.medio{color:#9a4a00}.rgQ b.fc.alto{color:#b42318}
+.fcrg .rgN small{line-height:1.35}
+@media(max-width:640px){.fcrow{grid-template-columns:minmax(0,1fr) 80px 28px auto}.fcrow .fcc{display:none}}
 .mlista{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:10px;margin-top:8px}
 .art{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:14px 16px;display:grid;gap:10px;align-content:start}
 .art.off{background:transparent}
@@ -390,12 +398,21 @@ main{padding:12px 0 60px}
 .mcalc{background:var(--soft);border-radius:14px;padding:10px 12px;font-size:14px}
 </style>
 <div id="mag" role="dialog" aria-modal="true" aria-label="Magazzino">
-  <div class="testa"><div class="wrap"><div><h2>Magazzino</h2><small id="mAgg" style="opacity:.8"></small></div><span style="display:flex;gap:8px"><button type="button" class="chiaro" id="mMail" title="Avvisi via mail">✉ Avvisi</button><button type="button" class="chiaro" id="mNuovo">+ Articolo</button><button type="button" id="chiudiMag">← Home</button></span></div></div>
+  <div class="testa"><div class="wrap"><div><h2>Magazzino</h2><small id="mAgg" style="opacity:.8"></small></div><span style="display:flex;gap:8px"><button type="button" class="chiaro" id="mDist">Distinte base</button><button type="button" class="chiaro" id="mMail" title="Avvisi via mail">✉ Avvisi</button><button type="button" class="chiaro" id="mNuovo">+ Articolo</button><button type="button" id="chiudiMag">← Home</button></span></div></div>
   <div class="wrap" style="padding-bottom:40px">
     <div class="kpi" id="mKpi" style="margin-top:16px"></div>
-    <div class="mbar"><button type="button" id="mOrd" style="background:var(--soft);color:var(--ink)">↕ Ordina</button><input id="mCerca" type="search" placeholder="Cerca un prodotto" aria-label="Cerca un prodotto"><div class="dtabs" id="mFil"></div></div>
+    <div class="mbar"><button type="button" id="mOrd" style="background:var(--soft);color:var(--ink)">↕ Ordina</button><input id="mCerca" type="search" placeholder="Cerca un articolo" aria-label="Cerca un articolo"><div class="dtabs" id="mFil"></div></div>
     <div id="mLista"></div><datalist id="mgCats"></datalist>
-    <p class="nota-d">Accendi «Conta quantità» solo sui prodotti che riesci a contare: inserisci quanti ne hai e da quel momento ogni vendita in cassa li scala da sola (anche i preconti). Perché funzioni, in cassa il prodotto va battuto col suo tasto, non come vendita generica a reparto.</p>
+    <p class="nota-d">Qui ci sono gli articoli che comprate. Accendi «Conta» su quelli che riesci a contare: da quel momento ogni vendita in cassa li scarica secondo le Distinte base (anche i preconti). Le battute generiche a reparto non scaricano niente.</p>
+  </div>
+</div>
+<div id="fc" class="vistaR" role="dialog" aria-modal="true" aria-label="Distinte base">
+  <div class="testa"><div class="wrap"><div><h2>Distinte base</h2><small id="fAgg" style="opacity:.8"></small></div><span style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="chiaro" id="fMag">Magazzino</button><button type="button" id="chiudiFc">← Home</button></span></div></div>
+  <div class="wrap" style="padding-bottom:40px">
+    <div class="kpi" id="fKpi" style="margin-top:16px"></div>
+    <div class="mbar"><input id="fCerca" type="search" placeholder="Cerca un prodotto della cassa" aria-label="Cerca un prodotto della cassa"><div class="dtabs" id="fFil" style="flex-wrap:wrap"></div></div>
+    <div id="fLista"></div>
+    <p class="nota-d">Per ogni prodotto della cassa scegli gli articoli di magazzino usati per un pezzo e la quantità (pezzi o grammi). Ogni vendita li scarica dal magazzino. Food cost = costo degli ingredienti più lo scarto %, diviso il prezzo senza IVA. Dopo aver creato o cambiato le distinte, conviene una riconta degli articoli contati.</p>
   </div>
 </div>
 <div id="magDlg" role="dialog" aria-modal="true" aria-labelledby="mgTit">
@@ -749,24 +766,26 @@ $("chiudiDash").addEventListener("click",()=>vai("home"));
 $("formDash").addEventListener("submit",async e=>{e.preventDefault();$("dErr").textContent="Verifica…";
   try{const pw=$("dPwd").value.trim();const ok=await rpc("verifica_admin",{p_pwd:pw});
     if(!ok){$("dErr").textContent="Password errata";return}
-    pwdD=pw;pwdZona=(location.hash||"#home").slice(1);ultimoTocco=Date.now();await caricaConfig();
+    pwdD=pw;pwdZona=zona((location.hash||"#home").slice(1));ultimoTocco=Date.now();await caricaConfig();
     $("dashPwd").classList.remove("aperto");$("dPwd").value="";await carica();mostraVista();
   }catch(err){$("dErr").textContent="Errore di collegamento"}});
 // ---------- NAVIGAZIONE ----------
 document.querySelectorAll(".logoW").forEach(e=>{e.innerHTML=$("logoWT").innerHTML});
 function vai(v){location.hash=v==="home"?"#home":"#"+v}
 let pwdZona="",ultimoTocco=Date.now();
-function bloccaRiservato(){pwdD="";pwdZona="";cfgD=null;magA=[];
-  ["impost","magDlg"].forEach(i=>$(i).classList.remove("aperto"));$("dash").classList.remove("aperto");$("mag").classList.remove("aperto");$("dCorpo").innerHTML="";$("mLista").innerHTML=""}
+const zona=h=>h==="dashboard"?"dash":(h==="magazzino"||h==="distinte")?"gest":"";
+function bloccaRiservato(){pwdD="";pwdZona="";cfgD=null;magA=[];fcA=[];
+  ["impost","magDlg"].forEach(i=>$(i).classList.remove("aperto"));["dash","mag","fc"].forEach(i=>$(i).classList.remove("aperto"));$("dCorpo").innerHTML="";$("mLista").innerHTML="";$("fLista").innerHTML=""}
 ["pointerdown","keydown"].forEach(ev=>addEventListener(ev,()=>{ultimoTocco=Date.now()},true));
 setInterval(()=>{if(pwdD&&Date.now()-ultimoTocco>10*60*1000){bloccaRiservato();vai("home");mostraVista()}},20000);
 function mostraVista(){
   const h=(location.hash||"#home").slice(1);
-  if(pwdD&&h!==pwdZona)bloccaRiservato();   // uscendo dall'area riservata la password va rimessa
-  $("home").classList.toggle("aperto",h==="home"||!["prenotazioni","dashboard","magazzino"].includes(h));
+  if(pwdD&&zona(h)!==pwdZona)bloccaRiservato();   // uscendo dall'area riservata la password va rimessa
+  $("home").classList.toggle("aperto",h==="home"||!["prenotazioni","dashboard","magazzino","distinte"].includes(h));
   $("mag").classList.toggle("aperto",h==="magazzino"&&!!pwdD);if(h==="magazzino"&&pwdD)caricaMag();
-  if(h==="dashboard"||h==="magazzino"){
-    if(h==="magazzino"&&pwdD){$("dash").classList.remove("aperto");$("dashPwd").classList.remove("aperto")}
+  $("fc").classList.toggle("aperto",h==="distinte"&&!!pwdD);if(h==="distinte"&&pwdD)caricaFc();
+  if(h==="dashboard"||h==="magazzino"||h==="distinte"){
+    if(h!=="dashboard"&&pwdD){$("dash").classList.remove("aperto");$("dashPwd").classList.remove("aperto")}
     else if(pwdD){$("dash").classList.add("aperto");disegnaDash()}
     else{$("dash").classList.remove("aperto");$("dPwd").value="";$("dErr").textContent="";$("dashPwd").classList.add("aperto");setTimeout(()=>$("dPwd").focus(),50)}
   }else{$("dash").classList.remove("aperto");$("dashPwd").classList.remove("aperto")}
@@ -784,64 +803,70 @@ function aggiornaHome(){
   const og=righe.filter(p=>p.ritiro===o&&!p.ritirato);
   $("hPrenN").textContent=righe.length?`${og.length} ritiri oggi · ${og.filter(p=>!p.preparato).length} da preparare`:"";
 }
-// ---------- MAGAZZINO ----------
-let magA=[],magCat=[],magFil="contati",magAz=null,magAperti=new Set();
-const chiaveArt=a=>a.id!=null?"i"+a.id:"h"+a.hr;
-const ordinaCat=cs=>cs.sort((x,y)=>{const i=magCat.indexOf(x),j=magCat.indexOf(y);return (i<0)-(j<0)||(i<0?(x==="Altro")-(y==="Altro")||x.localeCompare(y):i-j)});
-const ordinaArt=v=>v.sort((a,b)=>(a.posizione==null)-(b.posizione==null)||(a.posizione??0)-(b.posizione??0)||nomeArt(a).localeCompare(nomeArt(b)));
-try{const f=localStorage.getItem("pist-magfil");if(f)magFil=f}catch(e){}
-const MFIL=[["contati","Contati"],["scorta","Sotto scorta"],["tutti","Tutti"],["nascosti","Tolti"]];
-const qn=n=>n==null?"—":Number(n).toLocaleString("it-IT",{maximumFractionDigits:2});
+// ---------- MAGAZZINO (articoli che comprate) ----------
+let magA=[],magCat=[],magFil="contati",magAz=null,magAperti=new Set(),magOrd=null;
+try{const f=localStorage.getItem("pist-magfil");if(f&&f!=="nascosti")magFil=f}catch(e){}
+const MFIL=[["contati","Contati"],["scorta","Sotto scorta"],["tutti","Tutti"]];
+const qn=n=>n==null||n===""?"—":Number(n).toLocaleString("it-IT",{maximumFractionDigits:2});
+const eur4=n=>"€ "+Number(n).toLocaleString("it-IT",{minimumFractionDigits:2,maximumFractionDigits:n<0.1?4:2});
 const dataOra=t=>{const d=new Date(t);return d.toLocaleDateString("it-IT",{day:"2-digit",month:"2-digit"})+" alle "+d.toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit"})};
 const bello=t=>t&&t===t.toUpperCase()?t.charAt(0)+t.slice(1).toLowerCase():(t||"");
-const nomeArt=a=>bello(a.nome);
+const nomeArt=a=>a?.nome||"";
+const chiaveArt=a=>"i"+a.id;
 const statoArt=a=>!a.tracciato||a.disponibili==null?"":a.disponibili<=0?"fin":(a.soglia!=null&&a.disponibili<=a.soglia)?"basso":"";
+const ordinaCat=cs=>cs.sort((x,y)=>{const i=magCat.indexOf(x),j=magCat.indexOf(y);return (i<0)-(j<0)||(i<0?(x==="Altro")-(y==="Altro")||x.localeCompare(y):i-j)});
+const ordinaArt=v=>v.sort((a,b)=>(a.posizione==null)-(b.posizione==null)||(a.posizione??0)-(b.posizione??0)||nomeArt(a).localeCompare(nomeArt(b)));
+const confN=a=>a.confezione_nome||"confezione";
+const inConf=(a,q)=>a.confezione&&q!=null&&a.confezione!==1?` (≈ ${qn(q/a.confezione)} ${esc(confN(a))})`:"";
+const costoUnit=a=>a&&a.prezzo_acquisto!=null?a.prezzo_acquisto/(a.confezione||1):null;
+const NUMK=["disponibili","in_negozio","prenotate","soglia","media_giorno","venduti","carichi","scarti","conteggio","confezione","prezzo_acquisto","posizione"];
+async function prendiArticoli(){const r=await rpc("mag_elenco",{p_pwd:pwdD});
+  magA=(Array.isArray(r)?r:(r?.articoli||[])).filter(a=>a.id!=null);magCat=Array.isArray(r)?[]:(r?.categorie||[]);
+  magA.forEach(a=>NUMK.forEach(k=>{if(a[k]!=null)a[k]=Number(a[k])}))}
 async function caricaMag(){
   $("mAgg").textContent="Carico…";
-  try{const r=await rpc("mag_elenco",{p_pwd:pwdD});magA=Array.isArray(r)?r:(r?.articoli||[]);magCat=Array.isArray(r)?[]:(r?.categorie||[]);magA.forEach(a=>{if(a.posizione!=null)a.posizione=Number(a.posizione)});magA.forEach(a=>["disponibili","in_negozio","prenotate","soglia","media_giorno","venduti","carichi","scarti","conteggio","prezzo"].forEach(k=>{if(a[k]!=null)a[k]=Number(a[k])}));
+  try{await prendiArticoli();
     $("mAgg").textContent="Aggiornato alle "+new Date().toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit"})+" · la cassa si aggiorna ogni 5 minuti";
     if(magFil==="contati"&&!magA.some(a=>a.tracciato))magFil="tutti";disegnaMag()}
-  catch(e){$("mAgg").textContent="";$("mLista").innerHTML=`<p>${/mag_elenco|function/.test(e.message||"")?"Manca l'aggiornamento SQL del magazzino: eseguilo in Supabase.":"Errore di collegamento. Riprova."}</p>`}
+  catch(e){$("mAgg").textContent="";$("mLista").innerHTML=`<p>${/function|does not exist/.test(e.message||"")?"Manca un aggiornamento SQL del magazzino: eseguilo in Supabase.":"Errore di collegamento. Riprova."}</p>`}
 }
 function disegnaMag(){
   const tr=magA.filter(a=>a.tracciato),bas=tr.filter(a=>statoArt(a)==="basso"),fin=tr.filter(a=>statoArt(a)==="fin");
-  $("mKpi").innerHTML=`<div><b>${tr.length}</b><small>prodotti contati</small></div><div><b>${bas.length}</b><small>sotto scorta</small></div><div><b>${fin.length}</b><small>esauriti</small></div><div><b>${magA.length-tr.length}</b><small>non contati</small></div>`;
-  const nNas=magA.filter(a=>a.nascosto).length;if(magFil==="nascosti"&&!nNas)magFil="tutti";
-  $("mFil").innerHTML=MFIL.filter(([k])=>k!=="nascosti"||nNas).map(([k,t])=>`<button type="button" data-f="${k}" aria-pressed="${k===magFil}">${t}${k==="nascosti"?" ("+nNas+")":""}</button>`).join("");
+  $("mKpi").innerHTML=`<div><b>${magA.length}</b><small>articoli in magazzino</small></div><div><b>${tr.length}</b><small>contati</small></div><div><b>${bas.length}</b><small>sotto scorta</small></div><div><b>${fin.length}</b><small>esauriti</small></div>`;
+  $("mFil").innerHTML=MFIL.map(([k,t])=>`<button type="button" data-f="${k}" aria-pressed="${k===magFil}">${t}</button>`).join("");
   $("mgCats").innerHTML=[...new Set(magA.map(a=>a.categoria).filter(Boolean))].sort().map(c=>`<option value="${esc(c)}">`).join("");
   const q=$("mCerca").value.trim().toLowerCase();
-  let v=magA.filter(a=>magFil==="nascosti"?a.nascosto:!a.nascosto);
-  if(q)v=v.filter(a=>[a.nome,a.nome_cassa,a.categoria].some(t=>(t||"").toLowerCase().includes(q)));
-  else if(magFil!=="nascosti")v=v.filter(a=>magFil==="tutti"?true:magFil==="contati"?a.tracciato:!!statoArt(a));
+  let v=[...magA];
+  if(q)v=v.filter(a=>[a.nome,a.categoria,...(a.usato_in||[]).map(u=>u.nome)].some(t=>(t||"").toLowerCase().includes(q)));
+  else v=v.filter(a=>magFil==="tutti"?true:magFil==="contati"?a.tracciato:!!statoArt(a));
   ordinaArt(v);const gr={};v.forEach(a=>{const c=a.categoria||"Altro";(gr[c]=gr[c]||[]).push(a)});
   const cats=ordinaCat(Object.keys(gr));
-  $("mLista").innerHTML=v.length?cats.map(c=>`<h3 class="mcat">${esc(c)}<small>${gr[c].length}</small></h3><div class="mrighe">${gr[c].map(rigaArt).join("")}</div>`).join(""):`<p>${magFil==="scorta"?"Nessun prodotto sotto scorta.":"Nessun prodotto."}</p>`;
+  $("mLista").innerHTML=v.length?cats.map(c=>`<h3 class="mcat">${esc(c)}<small>${gr[c].length}</small></h3><div class="mrighe">${gr[c].map(rigaArt).join("")}</div>`).join("")
+    :`<p>${!magA.length?"Il magazzino è vuoto: aggiungi gli articoli che comprate con «+ Articolo».":magFil==="scorta"?"Nessun articolo sotto scorta.":magFil==="contati"?"Nessun articolo contato: accendi «Conta» su quelli che riesci a contare.":"Nessun articolo."}</p>`;
 }
 function rigaArt(a){
-  const st=statoArt(a),L=LISTINO.find(x=>x.id===a.listino),u=a.unita||"pz",k=chiaveArt(a),ap=magAperti.has(k);
-  const rin=a.nome_cassa&&a.nome!==a.nome_cassa,ex=(a.extra||[]);
-  const sub=[a.prezzo!=null?eur(a.prezzo):"",rin?"in cassa: "+esc(bello(a.nome_cassa)):"",ex.length?"scalato anche da: "+ex.map(e=>esc(bello(e.nome))+(Number(e.fattore)!==1?" (×"+qn(e.fattore)+")":"")).join(", "):"",!a.in_cassa?"non in cassa":"",L?"prenotazioni: "+esc(L.nome):"",st==="fin"?"esaurito":st==="basso"?"sotto scorta":""].filter(Boolean).join(" · ");
-  const key=a.id!=null?`data-id="${a.id}"`:`data-hr="${a.hr}"`;
-  let h=`<div class="rg ${a.tracciato?"on":"off"} ${st}" ${key}><button type="button" class="rgN" data-a="apri" aria-expanded="${ap}"><span class="pt"></span><span><b>${esc(nomeArt(a))}</b><small>${sub}</small></span></button>`;
-  const media=a.media_giorno>0?`vendite medie <b>${qn(a.media_giorno)} ${esc(u)} al giorno</b> (ultimi 14 giorni)`:"nessuna vendita negli ultimi 14 giorni";
-  if(a.nascosto)return h+`<div class="rgQ">tolto</div><span></span><div class="rgA"><button type="button" class="pri" data-a="rimetti">Rimetti</button></div></div>`;
+  const st=statoArt(a),L=LISTINO.find(x=>x.id===a.listino),u=a.unita||"pz",k=chiaveArt(a),ap=magAperti.has(k),us=a.usato_in||[];
+  const cf=a.confezione&&a.confezione!==1?`${esc(confN(a))} da ${qn(a.confezione)} ${esc(u)}`:"";
+  const sub=[cf,a.prezzo_acquisto!=null?eur(a.prezzo_acquisto)+(a.confezione&&a.confezione!==1?" a "+esc(confN(a)):""):"",
+    us.length?"usato in "+us.length+(us.length===1?" prodotto":" prodotti"):"non usato in nessuna distinta",L?"prenotazioni: "+esc(L.nome):"",st==="fin"?"esaurito":st==="basso"?"sotto scorta":""].filter(Boolean).join(" · ");
+  let h=`<div class="rg ${a.tracciato?"on":"off"} ${st}" data-id="${a.id}"><button type="button" class="rgN" data-a="apri" aria-expanded="${ap}"><span class="pt"></span><span><b>${esc(nomeArt(a))}</b><small>${sub}</small></span></button>`;
+  const media=a.media_giorno>0?`consumo medio <b>${qn(a.media_giorno)} ${esc(u)} al giorno</b>${inConf(a,a.media_giorno*7).replace("(≈","· a settimana ≈").replace(")","")} (ultimi 14 giorni, dalle vendite)`:us.length?"nessuna vendita negli ultimi 14 giorni":"";
+  const usati=us.length?`<br>Scaricato da: ${us.map(x=>`${esc(bello(x.nome))} <small>(${qn(x.quantita)} ${esc(u)})</small>`).join(", ")}`:"<br>Non è in nessuna distinta: le vendite non lo scaricano. Puoi aggiungerlo in Distinte base.";
   if(a.tracciato){
     const gg=a.media_giorno>0&&a.disponibili>0?` · bastano circa <b>${Math.floor(a.disponibili/a.media_giorno)} giorni</b>`:"";
-    h+=`<div class="rgQ"><b>${qn(a.in_negozio)}</b>${esc(u)} in negozio</div>
+    h+=`<div class="rgQ"><b>${qn(a.in_negozio)}</b>${esc(u)}${a.confezione&&a.confezione!==1&&a.in_negozio!=null?` · ${qn(a.in_negozio/a.confezione)} ${esc(confN(a))}`:" in negozio"}</div>
       <button type="button" class="sw" role="switch" aria-checked="true" data-a="sw" aria-label="Conta quantità di ${esc(nomeArt(a))}"><span>Conta</span><i></i></button>
-      <div class="rgA"><button type="button" class="pri" data-a="carico" aria-label="Carico">+ Carico</button><button type="button" data-a="scarto" aria-label="Scarto">−</button></div>`;
-    if(ap)h+=`<div class="rgD"><div class="info">Contati <b>${qn(a.conteggio)}</b> il ${dataOra(a.contato)} · venduti da allora <b>${qn(a.venduti||0)}</b>${a.carichi?` · caricati ${qn(a.carichi)}`:""}${a.scarti?` · scartati ${qn(a.scarti)}`:""}${a.soglia!=null?` · avviso sotto ${qn(a.soglia)}`:""}${a.in_negozio<0?` · <b style="color:var(--red)">sotto zero: riconta</b>`:""}<br>${media}${gg}</div>
+      <div class="rgA"><button type="button" class="pri" data-a="carico">+ Carico</button><button type="button" data-a="scarto" aria-label="Scarto">−</button></div>`;
+    if(ap)h+=`<div class="rgD"><div class="info">Contati <b>${qn(a.conteggio)}</b> il ${dataOra(a.contato)} · scaricati dalle vendite <b>${qn(a.venduti||0)}</b>${a.carichi?` · caricati ${qn(a.carichi)}`:""}${a.scarti?` · scartati ${qn(a.scarti)}`:""}${a.soglia!=null?` · avviso sotto ${qn(a.soglia)}${inConf(a,a.soglia)}`:""}${a.in_negozio<0?` · <b style="color:var(--red)">sotto zero: riconta</b>`:""}${media?"<br>"+media+gg:""}${usati}</div>
       <div class="az"><button type="button" data-a="conta">Riconta</button><button type="button" data-a="set">Modifica</button><button type="button" data-a="sto">Storico</button></div></div>`;
   }else{
     h+=`<div class="rgQ">non contato</div><button type="button" class="sw" role="switch" aria-checked="false" data-a="sw" aria-label="Conta quantità di ${esc(nomeArt(a))}"><span>Conta</span><i></i></button><div class="rgA"><button type="button" data-a="set">Modifica</button></div>`;
-    if(ap)h+=`<div class="rgD"><div class="info">${media}</div></div>`;
+    if(ap)h+=`<div class="rgD"><div class="info">${media||"Nessun consumo dalle vendite."}${usati}</div></div>`;
   }
   return h+`</div>`;
 }
-const artDi=el=>{const c=el.closest(".rg");return c.dataset.id?magA.find(a=>String(a.id)===c.dataset.id):magA.find(a=>String(a.hr)===c.dataset.hr)};
-$("mLista").addEventListener("click",e=>{const b=e.target.closest("button[data-a]");if(!b)return;const a=artDi(b);if(!a)return;
+$("mLista").addEventListener("click",e=>{const b=e.target.closest("button[data-a]");if(!b)return;const r=b.closest(".rg");const a=magA.find(x=>String(x.id)===r?.dataset.id);if(!a)return;
   const az=b.dataset.a;if(az==="apri"){const k=chiaveArt(a);magAperti.has(k)?magAperti.delete(k):magAperti.add(k);disegnaMag();return}
-  if(az==="rimetti"){rpc("mag_salva",{p_pwd:pwdD,p:{id:a.id,attivo:true}}).then(caricaMag).catch(()=>alert("Errore di collegamento"));return}
   apriMag(az==="sw"?(a.tracciato?"spegni":"accendi"):az,a)});
 $("mFil").addEventListener("click",e=>{const b=e.target.closest("button[data-f]");if(!b)return;magFil=b.dataset.f;try{localStorage.setItem("pist-magfil",magFil)}catch(x){}disegnaMag()});
 $("mCerca").addEventListener("input",disegnaMag);
@@ -849,90 +874,115 @@ $("chiudiMag").addEventListener("click",()=>vai("home"));
 $("mNuovo").addEventListener("click",()=>apriMag("nuovo",null));
 $("mMail").addEventListener("click",()=>apriMag("mail",null));
 $("mOrd").addEventListener("click",()=>apriMag("ordina",null));
+$("mDist").addEventListener("click",()=>vai("distinte"));
 $("mgAnnulla").addEventListener("click",()=>chiudiMag());
 $("magDlg").addEventListener("click",e=>{if(e.target.id==="magDlg")chiudiMag()});
 function chiudiMag(){$("magDlg").classList.remove("aperto");magAz=null;document.activeElement?.blur?.()}
-const indovinaListino=a=>{if(a.listino)return a.listino;const n=(a.nome||"").toLowerCase().replace(/\s+/g," ").trim();
-  const preso=new Set(magA.filter(x=>x.listino).map(x=>x.listino));const L=LISTINO.find(x=>x.nome.toLowerCase()===n&&!preso.has(x.id));return L?L.id:""};
 const selListino=v=>`<label>Nelle prenotazioni corrisponde a<select id="mgList"><option value="">— nessuno —</option>${LISTINO.map(x=>`<option value="${x.id}"${x.id===v?" selected":""}>${esc(x.nome)}</option>`).join("")}</select></label>`;
 const campoQ=(id,lab,val="")=>`<label class="grande">${lab}<input id="${id}" type="number" step="0.01" min="0" inputmode="decimal" value="${val}" autocomplete="off"></label>`;
+const scegliUnita=a=>a.confezione&&a.confezione!==1?`<div class="tipo" id="mgUn" style="justify-self:start"><button type="button" data-un="conf" aria-pressed="true">${esc(confN(a))} (${qn(a.confezione)} ${esc(a.unita)})</button><button type="button" data-un="u" aria-pressed="false">${esc(a.unita)}</button></div>`:"";
+const unitaScelta=()=>$("mgUn")?.querySelector("[aria-pressed=true]")?.dataset.un||"u";
+const qtaInUnita=(a,q)=>q==null?null:unitaScelta()==="conf"?q*(a.confezione||1):q;
+const campiArticolo=a=>`<label>Nome<input id="mgNome" type="text" value="${esc(a?.nome||"")}" maxlength="80" autocapitalize="words" placeholder="es. Scorza cannolo"></label>
+  <label>Categoria<input id="mgCat" type="text" list="mgCats" value="${esc(a?.categoria&&a.categoria!=="Altro"?a.categoria:"")}" maxlength="40" placeholder="es. Scorze e cialde, Creme, Bibite"></label>
+  <div class="riga"><label>Unità di consumo<select id="mgU">${["pz","g","ml","kg","l"].concat(a&&!["pz","g","ml","kg","l"].includes(a.unita)?[a.unita]:[]).map(x=>`<option${(a?.unita||"pz")===x?" selected":""}>${esc(x)}</option>`).join("")}</select></label>
+    <label>Come lo comprate<input id="mgCN" type="text" maxlength="20" value="${esc(a?.confezione_nome||"")}" placeholder="es. scatola, secchio"></label></div>
+  <div class="riga"><label>Quante unità in una confezione<input id="mgCQ" type="number" step="0.01" min="0" inputmode="decimal" value="${a?.confezione??""}" placeholder="es. 100"></label>
+    <label>Prezzo di una confezione € (IVA esclusa)<input id="mgPr" type="number" step="0.01" min="0" inputmode="decimal" value="${a?.prezzo_acquisto??""}" placeholder="per il food cost"></label></div>
+  <div class="mcalc" id="mgCost" hidden></div>`;
 function apriMag(az,a){
-  magAz={az,a};const n=a?esc(nomeArt(a)):"",u=a?.unita||"pz";let t="",c="",ok="Salva";
+  magAz={az,a};const n=a?esc(nomeArt(a)):"",u=esc(a?.unita||"pz");let t="",c="",ok="Salva";
   if(az==="accendi"){t="Inizia a contare";ok="Attiva";
-    c=`<p style="margin:0"><b>${n}</b>: conta quanti ne hai adesso in negozio (frigo, vetrina, laboratorio). Da questo momento le vendite in cassa li scalano da sole.</p>
-      ${campoQ("mgQ","Quanti ne hai adesso?")}${a.in_cassa?selListino(indovinaListino(a)):""}
-      <div class="riga"><label>Avvisami sotto i<input id="mgSog" type="number" step="1" min="0" inputmode="decimal" value="${a.soglia??""}" placeholder="es. 10"></label><label>Unità<input id="mgU" type="text" value="${esc(u)}" maxlength="10"></label></div><div class="mcalc" id="mgCalc"></div>`}
+    c=`<p style="margin:0"><b>${n}</b>: conta quanti ne hai adesso (frigo, magazzino, laboratorio). Da questo momento le vendite in cassa lo scaricano tramite le distinte base.</p>
+      ${scegliUnita(a)}${campoQ("mgQ","Quanti ne hai adesso?")}
+      <label>Avvisami quando scende sotto i (${u})<input id="mgSog" type="number" step="0.01" min="0" inputmode="decimal" value="${a.soglia??""}" placeholder="es. 150"></label><div class="mcalc" id="mgCalc" hidden></div>`}
   else if(az==="spegni"){t="Smetti di contare";ok="Smetti di contare";
-    c=`<p style="margin:0">Smetti di contare <b>${n}</b>? Il conto si ferma e non comparirà più tra i disponibili delle prenotazioni. Lo storico resta salvato: quando lo riaccendi ti chiederà una nuova conta.</p>`}
+    c=`<p style="margin:0">Smetti di contare <b>${n}</b>? Il conto si ferma; distinte e storico restano. Quando lo riaccendi ti chiederà una nuova conta.</p>`}
   else if(az==="conta"){t="Riconta · "+n;
-    c=`<p style="margin:0">Il sistema ne calcola <b>${qn(a.in_negozio)}</b> in negozio. Scrivi quanti ne conti davvero: diventa il nuovo punto di partenza.</p>${campoQ("mgQ","Quanti ne conti?")}<label>Nota (facoltativa)<input id="mgNota" type="text" maxlength="200"></label><div class="mcalc" id="mgCalc"></div>`}
+    c=`<p style="margin:0">Il sistema ne calcola <b>${qn(a.in_negozio)} ${u}</b>${inConf(a,a.in_negozio)}. Scrivi quanti ne conti davvero: diventa il nuovo punto di partenza.</p>${scegliUnita(a)}${campoQ("mgQ","Quanti ne conti?")}<label>Nota (facoltativa)<input id="mgNota" type="text" maxlength="200"></label><div class="mcalc" id="mgCalc" hidden></div>`}
   else if(az==="carico"){t="Carico · "+n;
-    c=`<p style="margin:0">Pezzi aggiunti (produzione, consegna). Si sommano a quelli in negozio.</p>${campoQ("mgQ","Quanti ne aggiungi?")}<label>Nota (facoltativa)<input id="mgNota" type="text" maxlength="200" placeholder="es. produzione del pomeriggio"></label><div class="mcalc" id="mgCalc"></div>`}
+    c=`<p style="margin:0">Merce arrivata. Si somma a quella in negozio.</p>${scegliUnita(a)}${campoQ("mgQ","Quante ne aggiungi?")}<label>Nota (facoltativa)<input id="mgNota" type="text" maxlength="200" placeholder="es. consegna fornitore"></label><div class="mcalc" id="mgCalc" hidden></div>`}
   else if(az==="scarto"){t="Scarto · "+n;
-    c=`<p style="margin:0">Pezzi tolti senza venderli (rotti, scaduti, assaggi). Si tolgono da quelli in negozio.</p>${campoQ("mgQ","Quanti ne togli?")}<label>Motivo (facoltativo)<input id="mgNota" type="text" maxlength="200" placeholder="es. scaduti"></label><div class="mcalc" id="mgCalc"></div>`}
-  else if(az==="set"){t="Modifica · "+n;ok="Salva";
-    const altri=magA.filter(x=>x.nome_cassa&&x!==a).sort((x,y)=>x.nome_cassa.localeCompare(y.nome_cassa));
-    c=`<label>Nome nel gestionale<input id="mgNome" type="text" value="${esc(a.nome_cassa&&a.nome===a.nome_cassa?bello(a.nome):a.nome||"")}" maxlength="80" placeholder="${esc(bello(a.nome_cassa||""))}"></label>
-      <label>Categoria<input id="mgCat" type="text" list="mgCats" value="${esc(a.categoria||"")}" maxlength="40" placeholder="es. Crostiere, Contenitori"></label>
-      <label>Prodotto di cassa principale<select id="mgHr"><option value="">— nessuno: non si vende in cassa —</option>${a.nome_cassa?`<option value="${a.hr}" selected>${esc(a.nome_cassa)} (attuale)</option>`:""}${altri.map(x=>`<option value="${x.hr}">${esc(x.nome_cassa)}${x.tracciato?" · già contato come "+esc(nomeArt(x)):""}</option>`).join("")}</select></label>
-      <p class="nota-d" style="margin:-6px 0 0">Il nome della cassa non cambia: qui scegli come chiamarlo nel gestionale. Le vendite del prodotto di cassa collegato scalano questo articolo.</p>
-      <div class="sez">Altri prodotti di cassa che scalano questo articolo</div>
-      <p class="nota-d" style="margin:-6px 0 0">Es. «Brioche»: aggiungi Brioche singola e Brioche con gelato, così ogni vendita di uno dei due toglie una brioche da qui. Accanto scrivi quanti pezzi toglie ogni vendita.</p>
-      <div class="ext" id="mgExt"></div>
-      <select id="mgExtAgg" aria-label="Aggiungi prodotto di cassa"><option value="">+ Aggiungi un prodotto di cassa…</option>${altri.filter(x=>!x.tracciato).map(x=>`<option value="${x.hr}">${esc(x.nome_cassa)}</option>`).join("")}</select>
-      ${selListino(a.listino||"")}
-      <div class="riga"><label>Avvisami sotto i<input id="mgSog" type="number" step="1" min="0" inputmode="decimal" value="${a.soglia??""}" placeholder="nessun avviso"></label><label>Unità<input id="mgU" type="text" value="${esc(u)}" maxlength="10"></label></div>
-      <div><button type="button" id="mgDel" style="background:transparent;color:var(--red);padding:0">${a.in_cassa?"Togli dal magazzino":"Elimina questo articolo"}</button></div>`}
+    c=`<p style="margin:0">Tolti senza venderli (rotti, scaduti, buttati). Si tolgono da quelli in negozio.</p>${scegliUnita(a)}${campoQ("mgQ","Quante ne togli?")}<label>Motivo (facoltativo)<input id="mgNota" type="text" maxlength="200" placeholder="es. scaduti"></label><div class="mcalc" id="mgCalc" hidden></div>`}
+  else if(az==="set"){t="Modifica · "+n;
+    const us=a.usato_in||[];
+    c=`${campiArticolo(a)}${selListino(a.listino||"")}
+      <label>Avvisami quando scende sotto i (${u})<input id="mgSog" type="number" step="0.01" min="0" inputmode="decimal" value="${a.soglia??""}" placeholder="nessun avviso"></label>
+      <div class="sez">Usato nelle distinte</div><p class="nota-d" style="margin:-6px 0 0">${us.length?us.map(x=>esc(bello(x.nome))+" ("+qn(x.quantita)+" "+u+")").join(" · "):"In nessuna: le vendite non lo scaricano. Si collega dalle Distinte base."}</p>
+      <div><button type="button" id="mgDel" style="background:transparent;color:var(--red);padding:0">Elimina questo articolo</button></div>`}
   else if(az==="sto"){t="Storico · "+n;ok="";c=`<p>Carico…</p>`;
     rpc("mag_storico",{p_pwd:pwdD,p_articolo:a.id}).then(r=>{if(magAz?.az!=="sto")return;const M={conteggio:"Contati",carico:"Carico +",scarto:"Scarto −"};
-      $("mgCorpo").innerHTML=`<div class="sez">Movimenti</div><div class="sto">${(r.movimenti||[]).map(m=>`<div><span>${dataOra(m.quando)} · ${M[m.tipo]}${m.nota?` <small>(${esc(m.nota)})</small>`:""}</span><b>${qn(m.qta)}</b></div>`).join("")||"<p>Nessun movimento.</p>"}</div>
-        ${a.in_cassa?`<div class="sez">Venduti in cassa, ultimi 30 giorni</div><div class="sto">${(()=>{const g={};(r.vendite||[]).forEach(v=>{(g[v.giorno]=g[v.giorno]||[]).push(v)});const ks=Object.keys(g).sort().reverse();
-          return ks.map(d=>{const t=g[d].reduce((s,v)=>s+Number(v.qta),0),det=(a.extra||[]).length?`<small style="display:block;color:var(--mute)">${g[d].map(v=>esc(bello(v.nome||""))+" "+qn(v.qta)).join(" · ")}</small>`:"";return `<div><span>${esc(nomeGiorno(d))}${det}</span><b>${qn(t)}</b></div>`}).join("")||"<p>Nessuna vendita.</p>"})()}</div>`:""}`}).catch(()=>{$("mgCorpo").innerHTML="<p>Errore di collegamento.</p>"})}
+      const g={};(r.vendite||[]).forEach(v=>{(g[v.giorno]=g[v.giorno]||[]).push(v)});
+      $("mgCorpo").innerHTML=`<div class="sez">Movimenti</div><div class="sto">${(r.movimenti||[]).map(m=>`<div><span>${dataOra(m.quando)} · ${M[m.tipo]}${m.nota?` <small>(${esc(m.nota)})</small>`:""}</span><b>${qn(m.qta)} ${u}</b></div>`).join("")||"<p>Nessun movimento.</p>"}</div>
+        <div class="sez">Scaricato dalle vendite, ultimi 30 giorni</div><div class="sto">${Object.keys(g).sort().reverse().map(d=>`<div><span>${esc(nomeGiorno(d))}<small style="display:block;color:var(--mute)">${g[d].map(v=>esc(bello(v.nome||""))+" "+qn(v.qta)).join(" · ")}</small></span><b>${qn(g[d].reduce((s,v)=>s+Number(v.qta),0))} ${u}</b></div>`).join("")||"<p>Nessuna vendita.</p>"}</div>`}).catch(()=>{$("mgCorpo").innerHTML="<p>Errore di collegamento.</p>"})}
   else if(az==="nuovo"){t="Nuovo articolo";ok="Aggiungi";
-    c=`<p style="margin:0">Per cose che non vendete in cassa (es. vaschette vuote, cartoni, ingredienti). I prodotti della cassa ci sono già tutti: cercali nell'elenco.</p>
-      <label>Nome<input id="mgNome" type="text" maxlength="80" autocapitalize="words"></label>
-      <label>Categoria<input id="mgCat" type="text" list="mgCats" maxlength="40" placeholder="es. Contenitori"></label>
-      <div class="riga"><label>Quanti ne hai (se li conti)<input id="mgQ" type="number" step="0.01" min="0" inputmode="decimal" placeholder="lascia vuoto se non li conti"></label><label>Unità<input id="mgU" type="text" value="pz" maxlength="10"></label></div>
-      <label>Avvisami sotto i<input id="mgSog" type="number" step="1" min="0" inputmode="decimal" placeholder="nessun avviso"></label>`}
+    c=`<p style="margin:0">Un articolo che comprate: scorze, creme, granella, lattine, bottiglie, coppette… Poi lo colleghi ai prodotti della cassa nelle Distinte base.</p>
+      ${campiArticolo(null)}
+      <div class="riga"><label>Quante unità hai adesso (se le conti)<input id="mgQ" type="number" step="0.01" min="0" inputmode="decimal" placeholder="vuoto = non conto"></label><label>Avvisami sotto le<input id="mgSog" type="number" step="0.01" min="0" inputmode="decimal" placeholder="nessun avviso"></label></div>`}
   else if(az==="ordina"){t="Ordina la vista";ok="Salva ordine";
-    const vis=magA.filter(x=>!x.nascosto),gr={};ordinaArt([...vis]).forEach(x=>{(gr[x.categoria||"Altro"]=gr[x.categoria||"Altro"]||[]).push(chiaveArt(x))});
+    const gr={};ordinaArt([...magA]).forEach(x=>{(gr[x.categoria||"Altro"]=gr[x.categoria||"Altro"]||[]).push(chiaveArt(x))});
     magOrd={cat:ordinaCat(Object.keys(gr)),prod:gr,mossi:false,aperte:new Set()};
-    c=`<p style="margin:0">Con le frecce sposti le categorie (es. Gelateria in cima, Bibite in fondo). Tocca «prodotti» per ordinare anche quelli dentro una categoria; quelli che non sposti restano in ordine alfabetico.</p><div class="ordL" id="mgOrd"></div>`}
-  else if(az==="mail"){t="Avvisi via mail";ok="Salva";
-    c=`<p style="margin:0">Quando un prodotto contato scende al numero di «Avvisami sotto i» (lo imposti in Modifica), ti arriva una mail. Una sola volta: il prossimo avviso per quel prodotto arriva dopo un carico o una riconta sopra la soglia. Il controllo gira ogni 10 minuti.</p>
+    c=`<p style="margin:0">Con le frecce sposti le categorie. Tocca «articoli» per ordinare anche quelli dentro una categoria; quelli che non sposti restano in ordine alfabetico.</p><div class="ordL" id="mgOrd"></div>`}
+  else if(az==="mail"){t="Avvisi via mail";
+    c=`<p style="margin:0">Quando un articolo contato scende sotto la soglia di avviso (la imposti in Modifica), ti arriva una mail. Una sola volta: il prossimo avviso per quell'articolo arriva dopo un carico o una riconta sopra la soglia. Il controllo gira ogni 10 minuti.</p>
       <label>Indirizzo a cui mandare gli avvisi<input id="mgMail" type="email" inputmode="email" maxlength="120" autocomplete="off" placeholder="nome@esempio.it"></label>
       <div class="mcalc" id="mgMailSt">Carico…</div>
       <div><button type="button" id="mgProva" style="background:var(--soft);color:var(--ink)">Invia una mail di prova</button></div>`;
     rpc("mag_mail_leggi",{p_pwd:pwdD}).then(r=>{if(magAz?.az!=="mail")return;$("mgMail").value=r.mail||"";
       $("mgMailSt").innerHTML=r.chiave?"Servizio mail collegato.":"<b>Servizio mail non ancora collegato</b>: manca la chiave di Resend in Supabase (file chiave-resend.sql). Puoi salvare l'indirizzo intanto."}).catch(()=>{$("mgMailSt").textContent="Manca l'aggiornamento SQL degli avvisi mail: eseguilo in Supabase."})}
-  $("mgTit").textContent=t;$("mgCorpo").innerHTML=c;$("mgErr").textContent="";if(az==="ordina")disegnaOrd();if(az==="set"){magExtra=(a.extra||[]).map(e=>({hr:e.hr,nome:e.nome,fattore:Number(e.fattore)}));disegnaExtra()}
+  else if(az==="dist"){t=bello(a.nome);ok="Salva distinta";
+    fcRig=(a.righe||[]).map(r=>({articolo:Number(r.articolo),quantita:Number(r.quantita)}));
+    const altri=fcA.filter(x=>x.hr!==a.hr&&x.righe?.length);
+    c=`<p class="nota-d" style="margin:0">Prezzo in cassa ${a.prezzo!=null?eur(a.prezzo):"—"}${a.iva!=null?` (IVA ${qn(a.iva)}%)`:""} · venduti negli ultimi 30 giorni: ${qn(a.venduti_30)}</p>
+      <div class="sez">Ingredienti per un pezzo venduto</div>
+      <div class="fcr" id="fcRighe"></div>
+      <select id="fcAgg" aria-label="Aggiungi un ingrediente"></select>
+      <div id="fcNuovo" hidden class="fcnuovo"><div class="riga"><label>Nome nuovo articolo<input id="fcNN" type="text" maxlength="80" autocapitalize="words"></label><label>Unità<select id="fcNU">${["pz","g","ml","kg","l"].map(x=>`<option>${x}</option>`).join("")}</select></label></div>
+        <div class="riga"><label>Categoria<input id="fcNC" type="text" list="mgCats" maxlength="40"></label><div style="display:flex;gap:6px;align-items:flex-end"><button type="button" id="fcNOk" class="ok" style="background:var(--or);color:#fff">Crea e aggiungi</button><button type="button" id="fcNNo" style="background:var(--soft);color:var(--ink)">Annulla</button></div></div></div>
+      ${altri.length?`<select id="fcCopia" aria-label="Copia da un altro prodotto"><option value="">Copia gli ingredienti da un altro prodotto…</option>${altri.map(x=>`<option value="${x.hr}">${esc(bello(x.nome))}</option>`).join("")}</select>`:""}
+      <div class="riga"><label>Scarto per il food cost %<input id="fcSc" type="number" step="0.1" min="0" inputmode="decimal" value="${a.scarto_perc??5}"></label><span></span></div>
+      <div class="mcalc" id="fcTot"></div>`}
+  $("mgTit").textContent=t;$("mgCorpo").innerHTML=c;$("mgErr").textContent="";
   $("mgOk").hidden=!ok;$("mgOk").textContent=ok;$("mgAnnulla").textContent=ok?"Annulla":"Chiudi";
   $("mgOk").style.background=az==="spegni"?"var(--red)":"";
-  $("magDlg").classList.add("aperto");calcMag();
-  if(az!=="set"&&az!=="mail")setTimeout(()=>{const f=$("mgQ")||$("mgNome");if(f)f.focus()},60);
+  $("magDlg").classList.add("aperto");
+  if(az==="ordina")disegnaOrd();if(az==="dist"){disegnaFcRighe()}calcMag();
+  if(["accendi","conta","carico","scarto","nuovo"].includes(az))setTimeout(()=>{const f=az==="nuovo"?$("mgNome"):$("mgQ");if(f)f.focus()},60);
 }
-let magOrd=null,magExtra=[];
 function disegnaOrd(){const o=magOrd,el=$("mgOrd");if(!o||!el)return;const art=k=>magA.find(x=>chiaveArt(x)===k);
-  el.innerHTML=o.cat.map((c,i)=>`<div class="ordC${o.aperte.has(c)?" aperta":""}"><div class="ordR"><span>${esc(c)} <small style="font-weight:400;color:var(--mute)">${o.prod[c].length}</small></span><button type="button" class="apri" data-o="apri" data-c="${i}">prodotti</button><button type="button" data-o="cs" data-c="${i}" aria-label="Sposta su" ${i?"":"disabled"}>↑</button><button type="button" data-o="cg" data-c="${i}" aria-label="Sposta giù" ${i<o.cat.length-1?"":"disabled"}>↓</button></div>
+  el.innerHTML=o.cat.map((c,i)=>`<div class="ordC${o.aperte.has(c)?" aperta":""}"><div class="ordR"><span>${esc(c)} <small style="font-weight:400;color:var(--mute)">${o.prod[c].length}</small></span><button type="button" class="apri" data-o="apri" data-c="${i}">articoli</button><button type="button" data-o="cs" data-c="${i}" aria-label="Sposta su" ${i?"":"disabled"}>↑</button><button type="button" data-o="cg" data-c="${i}" aria-label="Sposta giù" ${i<o.cat.length-1?"":"disabled"}>↓</button></div>
     <div class="ordP">${o.prod[c].map((k,j)=>`<div class="ordR"><span>${esc(nomeArt(art(k)))}</span><button type="button" data-o="ps" data-c="${i}" data-p="${j}" aria-label="Sposta su" ${j?"":"disabled"}>↑</button><button type="button" data-o="pg" data-c="${i}" data-p="${j}" aria-label="Sposta giù" ${j<o.prod[c].length-1?"":"disabled"}>↓</button></div>`).join("")}</div></div>`).join("")}
-function disegnaExtra(){const el=$("mgExt");if(!el)return;
-  el.innerHTML=magExtra.length?magExtra.map((e,i)=>`<div><span>${esc(bello(e.nome))}</span><input type="number" step="0.01" min="0" inputmode="decimal" value="${String(e.fattore).replace(".",",")}" data-x="${i}" aria-label="Pezzi tolti per vendita"><button type="button" data-xdel="${i}" aria-label="Togli">✕</button></div>`).join(""):`<p class="nota-d" style="margin:0">Nessuno.</p>`;
-  const s=$("mgExtAgg");if(s)[...s.options].forEach(o=>{if(o.value)o.hidden=magExtra.some(e=>String(e.hr)===o.value)})}
-function calcMag(){const el=$("mgCalc");if(!el||!magAz)return;const {az,a}=magAz,q=num($("mgQ")?.value);
-  if(q==null){el.textContent=az==="accendi"&&a.listino!==undefined?"":"";el.hidden=true;return}el.hidden=false;
-  const pre=0;
-  if(az==="accendi"){const L=$("mgList")?.value;el.innerHTML=`<b>${qn(q)}</b> in negozio da vendere${L?". Nel modulo prenotazioni vedrai quanti ne hai.":"."}`;return}
-  const nuovo=az==="conta"?q:az==="carico"?(a.in_negozio||0)+q:(a.in_negozio||0)-q;
-  el.innerHTML=`Dopo: <b>${qn(nuovo)}</b> in negozio${pre?` · ${qn(pre)} prenotate · <b>${qn(nuovo-pre)}</b> da vendere`:""}`}
-$("mgCorpo").addEventListener("input",e=>{const x=e.target.dataset?.x;if(x!=null)magExtra[+x].fattore=num(e.target.value);calcMag()});
-$("mgCorpo").addEventListener("change",e=>{if(e.target.id==="mgExtAgg"&&e.target.value){const v=e.target.value,o=magA.find(x=>String(x.hr)===v&&x.nome_cassa);magExtra.push({hr:+v,nome:o?.nome_cassa||"",fattore:1});e.target.value="";disegnaExtra()}calcMag()});
+function calcMag(){if(!magAz)return;const {az,a}=magAz;
+  const ce=$("mgCost");if(ce){const cq=num($("mgCQ")?.value),pr=num($("mgPr")?.value),un=$("mgU")?.value||"pz";ce.hidden=pr==null;if(pr!=null)ce.innerHTML=`Costo per ${esc(un)}: <b>${eur4(pr/(cq||1))}</b>${cq?` (${eur(pr)} ÷ ${qn(cq)} ${esc(un)})`:""}`}
+  if(az==="dist")return calcFc();
+  const el=$("mgCalc");if(!el)return;const q=num($("mgQ")?.value);if(q==null){el.hidden=true;return}el.hidden=false;
+  const qu=qtaInUnita(a,q),u=esc(a.unita||"pz");
+  if(az==="accendi"){el.innerHTML=`Partenza: <b>${qn(qu)} ${u}</b>${inConf(a,qu)}`;return}
+  const nuovo=az==="conta"?qu:az==="carico"?(a.in_negozio||0)+qu:(a.in_negozio||0)-qu;
+  el.innerHTML=`${unitaScelta()==="conf"?`${qn(q)} ${esc(confN(a))} = ${qn(qu)} ${u} · `:""}Dopo: <b>${qn(nuovo)} ${u}</b>${inConf(a,nuovo)}`}
+$("mgCorpo").addEventListener("input",e=>{const x=e.target.dataset?.fq;if(x!=null){fcRig[+x].quantita=num(e.target.value);const r=e.target.closest(".fcrow");if(r){const ar=magA.find(y=>y.id===fcRig[+x].articolo),cu=costoUnit(ar);r.querySelector(".fcc").textContent=cu!=null&&fcRig[+x].quantita?eur4(cu*fcRig[+x].quantita):"—"}}calcMag()});
+$("mgCorpo").addEventListener("change",async e=>{
+  if(e.target.id==="fcAgg"){const v=e.target.value;e.target.value="";if(v==="__nuovo"){$("fcNuovo").hidden=false;$("fcNN").focus();return}
+    if(v&&!fcRig.some(r=>String(r.articolo)===v)){fcRig.push({articolo:+v,quantita:null});disegnaFcRighe();setTimeout(()=>$("fcRighe").querySelector(`[data-fq="${fcRig.length-1}"]`)?.focus(),30)}return}
+  if(e.target.id==="fcCopia"){const x=fcA.find(y=>String(y.hr)===e.target.value);e.target.value="";if(!x)return;
+    if(fcRig.length&&!confirm("Sostituire gli ingredienti attuali con quelli di "+bello(x.nome)+"?"))return;
+    fcRig=x.righe.map(r=>({articolo:Number(r.articolo),quantita:Number(r.quantita)}));disegnaFcRighe();return}
+  calcMag()});
 $("mgCorpo").addEventListener("click",async e=>{
+  const un=e.target.closest("#mgUn button");if(un){for(const b of $("mgUn").children)b.setAttribute("aria-pressed",b===un);calcMag();return}
   const ob=e.target.closest("button[data-o]");if(ob&&magOrd){const o=magOrd,i=+ob.dataset.c,c=o.cat[i],sw=(arr,x,y)=>{[arr[x],arr[y]]=[arr[y],arr[x]]};
     if(ob.dataset.o==="apri")o.aperte.has(c)?o.aperte.delete(c):o.aperte.add(c);
     else if(ob.dataset.o==="cs")sw(o.cat,i,i-1);else if(ob.dataset.o==="cg")sw(o.cat,i,i+1);
     else{const j=+ob.dataset.p;sw(o.prod[c],j,ob.dataset.o==="ps"?j-1:j+1);o.mossi=true}
     disegnaOrd();return}
-  const xd=e.target.closest("button[data-xdel]");if(xd){magExtra.splice(+xd.dataset.xdel,1);disegnaExtra();return}
+  const fd=e.target.closest("button[data-fdel]");if(fd){fcRig.splice(+fd.dataset.fdel,1);disegnaFcRighe();return}
+  if(e.target.id==="fcNNo"){$("fcNuovo").hidden=true;return}
+  if(e.target.id==="fcNOk"){const nome=$("fcNN").value.trim();if(!nome){$("mgErr").textContent="Scrivi il nome del nuovo articolo.";return}
+    try{const r=await rpc("mag_salva",{p_pwd:pwdD,p:{nome,unita:$("fcNU").value,categoria:$("fcNC").value.trim()}});
+      magA.push({id:Number(r.id),nome,unita:$("fcNU").value,categoria:$("fcNC").value.trim()||"Altro",usato_in:[]});
+      fcRig.push({articolo:Number(r.id),quantita:null});$("fcNuovo").hidden=true;$("fcNN").value="";$("mgErr").textContent="";disegnaFcRighe();
+      setTimeout(()=>$("fcRighe").querySelector(`[data-fq="${fcRig.length-1}"]`)?.focus(),30)}catch(x){$("mgErr").textContent="Non riesco a creare l'articolo."}
+    return}
   if(e.target.id==="mgProva"){const st=$("mgMailSt");st.textContent="Invio…";
     try{await rpc("mag_mail_salva",{p_pwd:pwdD,p_mail:$("mgMail").value});const id=await rpc("mag_mail_prova",{p_pwd:pwdD});
       let r={stato:"in corso"};for(let i=0;i<6&&r.stato==="in corso";i++){await new Promise(k=>setTimeout(k,1500));r=await rpc("mag_mail_esito",{p_pwd:pwdD,p_id:id})}
@@ -940,30 +990,74 @@ $("mgCorpo").addEventListener("click",async e=>{
     catch(x){const m=String(x.message||"");st.innerHTML="<b>Non è partita</b>: "+esc((m.match(/"message":"([^"]+)"/)||[,m])[1])}
     return}
   if(e.target.id!=="mgDel")return;const {a}=magAz;
-  const msg=a.in_cassa?"Togliere "+nomeArt(a)+" dal magazzino? Smette di essere contato e lo trovi in «Tolti», da dove puoi rimetterlo.":"Eliminare "+nomeArt(a)+" e tutti i suoi movimenti?";
-  if(!confirm(msg))return;
-  try{if(a.id!=null)await rpc("mag_elimina",{p_pwd:pwdD,p_articolo:a.id});else{const r=await rpc("mag_salva",{p_pwd:pwdD,p:{hr:a.hr}});await rpc("mag_elimina",{p_pwd:pwdD,p_articolo:r.id})}
-    chiudiMag();caricaMag()}catch(x){$("mgErr").textContent="Non riesco a toglierlo."}});
+  if(!confirm("Eliminare "+nomeArt(a)+" e tutti i suoi movimenti?"))return;
+  try{await rpc("mag_elimina",{p_pwd:pwdD,p_articolo:a.id});chiudiMag();caricaMag()}catch(x){const m=String(x.message||"");$("mgErr").textContent=(m.match(/"message":"([^"]+)"/)||[,"Non riesco a eliminarlo."])[1]}});
+const errMsg=x=>{const m=String(x?.message||"");const t=(m.match(/"message":"([^"]+)"/)||[])[1];return t&&!/function|permission|syntax/i.test(t)?t:"Errore di collegamento. Riprova."};
 $("formMag").addEventListener("submit",async e=>{e.preventDefault();if(!magAz)return;const {az,a}=magAz,q=num($("mgQ")?.value);
-  const err=t=>{$("mgErr").textContent=t};const id=a?(a.id!=null?{id:a.id}:{hr:a.hr}):{};
-  const extra=()=>{const o={};if($("mgList"))o.listino=$("mgList").value;if($("mgSog"))o.soglia=num($("mgSog").value)??"";if($("mgU"))o.unita=$("mgU").value.trim()||"pz";if($("mgNome")){o.nome=$("mgNome").value.trim();if(magAz.a?.nome_cassa&&o.nome===bello(magAz.a.nome_cassa))o.nome=""}if($("mgCat"))o.categoria=$("mgCat").value.trim();if($("mgHr"))o.collega=$("mgHr").value;return o};
+  const err=t=>{$("mgErr").textContent=t};
+  const art=()=>{const o={};if($("mgNome"))o.nome=$("mgNome").value.trim();if($("mgCat"))o.categoria=$("mgCat").value.trim();if($("mgU"))o.unita=$("mgU").value;
+    if($("mgCN"))o.confezione_nome=$("mgCN").value.trim();if($("mgCQ"))o.confezione=num($("mgCQ").value)??"";if($("mgPr"))o.prezzo_acquisto=num($("mgPr").value)??"";
+    if($("mgList"))o.listino=$("mgList").value;if($("mgSog"))o.soglia=num($("mgSog").value)??"";return o};
   try{
-    if(az==="accendi"){if(q==null||q<0)return err("Scrivi quanti ne hai adesso.");await rpc("mag_salva",{p_pwd:pwdD,p:{...id,...extra(),tracciato:true,conteggio:q,nota:"inizio conteggio"}})}
-    else if(az==="spegni")await rpc("mag_salva",{p_pwd:pwdD,p:{...id,tracciato:false}});
+    if(az==="accendi"){if(q==null||q<0)return err("Scrivi quanti ne hai adesso.");await rpc("mag_salva",{p_pwd:pwdD,p:{id:a.id,soglia:num($("mgSog").value)??"",tracciato:true,conteggio:qtaInUnita(a,q),nota:"inizio conteggio"}})}
+    else if(az==="spegni")await rpc("mag_salva",{p_pwd:pwdD,p:{id:a.id,tracciato:false}});
     else if(az==="conta"||az==="carico"||az==="scarto"){if(q==null||q<0)return err("Scrivi una quantità.");if(az!=="conta"&&q===0)return err("Scrivi una quantità maggiore di zero.");
-      await rpc("mag_movimento",{p_pwd:pwdD,p_articolo:a.id,p_tipo:az,p_qta:q,p_nota:$("mgNota")?.value.trim()||null})}
-    else if(az==="set"){const o=extra();if(!o.nome&&!o.collega&&!a.nome_cassa)return err("Scrivi il nome.");
-      if(a.tracciato&&String(o.collega||"")!==String(a.nome_cassa?a.hr:"")&&!confirm("Cambiando il prodotto di cassa collegato, da ora le vendite scaleranno quello nuovo. Ti conviene fare una riconta. Continuo?"))return;
-      if(magExtra.some(x=>x.fattore==null||x.fattore<=0))return err("Scrivi quanti pezzi toglie ogni vendita (più di zero).");
-      if(magExtra.some(x=>String(x.hr)===String(o.collega)))return err("Un prodotto di cassa è sia principale che aggiuntivo: toglilo da una delle due.");
-      await rpc("mag_salva",{p_pwd:pwdD,p:{...id,...o,extra:magExtra.map(x=>({hr:x.hr,fattore:x.fattore}))}})}
-    else if(az==="ordina"){const o=magOrd,prod=o.mossi?o.cat.flatMap(c=>o.prod[c]).map(k=>{const x=magA.find(y=>chiaveArt(y)===k);return x.id!=null?{id:x.id}:{hr:x.hr}}):null;
+      const qu=qtaInUnita(a,q),un=unitaScelta()==="conf"?` (${qn(q)} ${confN(a)})`:"";
+      await rpc("mag_movimento",{p_pwd:pwdD,p_articolo:a.id,p_tipo:az,p_qta:qu,p_nota:(($("mgNota")?.value.trim()||"")+un).trim()||null})}
+    else if(az==="set"){const o=art();if(!o.nome)return err("Scrivi il nome.");await rpc("mag_salva",{p_pwd:pwdD,p:{id:a.id,...o}})}
+    else if(az==="nuovo"){const o=art();if(!o.nome)return err("Scrivi il nome.");await rpc("mag_salva",{p_pwd:pwdD,p:{...o,...(q!=null?{tracciato:true,conteggio:q,nota:"inizio conteggio"}:{})}})}
+    else if(az==="ordina"){const o=magOrd,prod=o.mossi?o.cat.flatMap(c=>o.prod[c]).map(k=>({id:magA.find(y=>chiaveArt(y)===k).id})):null;
       await rpc("mag_ordina",{p_pwd:pwdD,p:{categorie:o.cat,...(prod?{prodotti:prod}:{})}})}
     else if(az==="mail"){await rpc("mag_mail_salva",{p_pwd:pwdD,p_mail:$("mgMail").value});chiudiMag();return}
-    else if(az==="nuovo"){const o=extra();if(!o.nome)return err("Scrivi il nome.");await rpc("mag_salva",{p_pwd:pwdD,p:{...o,...(q!=null?{tracciato:true,conteggio:q,nota:"inizio conteggio"}:{})}})}
-    chiudiMag();await caricaMag();magDisp=null;
-  }catch(x){const m=String(x.message||"");err(/quantit|nome|trovato|negativa|collegato|mail|scala|conteggi|pezzi/i.test(m)?(m.match(/"message":"([^"]+)"/)||[,m])[1]:"Errore di collegamento. Riprova.")}
+    else if(az==="dist"){if(fcRig.some(r=>!(r.quantita>0)))return err("Scrivi la quantità di ogni ingrediente (più di zero).");
+      await rpc("fc_salva",{p_pwd:pwdD,p:{hr:a.hr,righe:fcRig,scarto_perc:num($("fcSc").value)??5}});chiudiMag();await caricaFc();return}
+    chiudiMag();await caricaMag();
+  }catch(x){err(errMsg(x))}
 });
+// ---------- DISTINTE BASE E FOOD COST ----------
+let fcA=[],fcRig=[],fcFil="vendute";
+const FCFIL=[["vendute","Più venduti"],["dafare","Senza distinta"],["fatte","Con distinta"],["tutti","Tutti"]];
+function costoFc(p,righe=p.righe){if(!righe?.length)return null;let c=0,manca=0;
+  for(const r of righe){const ar=magA.find(x=>x.id===Number(r.articolo)),cu=costoUnit(ar);if(cu==null||!(Number(r.quantita)>0)){manca++;continue}c+=cu*Number(r.quantita)}
+  const sc=Number(p.scarto_perc??5),tot=c*(1+sc/100),netto=p.prezzo!=null?Number(p.prezzo)/(1+Number(p.iva||0)/100):null;
+  return{ingr:c,tot,manca,netto,fc:netto?tot/netto*100:null,margine:netto!=null?netto-tot:null}}
+async function caricaFc(){$("fAgg").textContent="Carico…";
+  try{const [r]=await Promise.all([rpc("fc_elenco",{p_pwd:pwdD}),prendiArticoli()]);fcA=(r||[]).map(p=>({...p,prezzo:p.prezzo==null?null:Number(p.prezzo),venduti_30:Number(p.venduti_30||0)}));
+    $("fAgg").textContent="Ogni vendita in cassa scarica dal magazzino gli ingredienti della sua distinta";disegnaFc()}
+  catch(e){$("fAgg").textContent="";$("fLista").innerHTML=`<p>${/function|does not exist/.test(e.message||"")?"Manca l'aggiornamento SQL delle distinte (aggiornamento-distinte.sql): eseguilo in Supabase.":"Errore di collegamento. Riprova."}</p>`}}
+function disegnaFc(){
+  const conD=fcA.filter(p=>p.righe.length),vend=fcA.filter(p=>p.venduti_30>0),vendSenza=vend.filter(p=>!p.righe.length);
+  let num_=0,den=0;conD.forEach(p=>{const c=costoFc(p);if(c&&c.fc!=null&&!c.manca&&p.venduti_30){num_+=c.tot*p.venduti_30;den+=c.netto*p.venduti_30}});
+  $("fKpi").innerHTML=`<div><b>${conD.length}</b><small>prodotti con distinta</small></div><div><b>${vendSenza.length}</b><small>venduti nell'ultimo mese senza distinta</small></div><div><b>${den?qn(num_/den*100)+"%":"—"}</b><small>food cost medio (prodotti con tutti i prezzi, pesato sulle vendite)</small></div><div><b>${magA.length}</b><small>articoli di magazzino</small></div>`;
+  $("fFil").innerHTML=FCFIL.map(([k,t])=>`<button type="button" data-f="${k}" aria-pressed="${k===fcFil}">${t}</button>`).join("");
+  const q=$("fCerca").value.trim().toLowerCase();
+  let v=fcA.filter(p=>!q||[p.nome,p.reparto].some(t=>(t||"").toLowerCase().includes(q)));
+  if(!q)v=v.filter(p=>fcFil==="dafare"?!p.righe.length:fcFil==="fatte"?p.righe.length:fcFil==="vendute"?p.venduti_30>0:true);
+  const riga=p=>{const c=costoFc(p),ing=p.righe.map(r=>{const ar=magA.find(x=>x.id===Number(r.articolo));return `${qn(r.quantita)} ${esc(ar?.unita||"")} ${esc(ar?.nome||"?")}`}).join(" · ");
+    const fcCls=c?.fc==null?"":c.fc>35?"alto":c.fc>28?"medio":"ok";
+    return `<div class="rg fcrg ${p.righe.length?"on":"off"}" data-hr="${p.hr}"><button type="button" class="rgN" data-a="dist"><span class="pt"></span><span><b>${esc(bello(p.nome))}</b><small>${p.prezzo!=null?eur(p.prezzo):""}${p.venduti_30?" · "+qn(p.venduti_30)+" venduti in 30 giorni":""}${ing?"<br>"+ing:" · nessuna distinta"}</small></span></button>
+      <div class="rgQ">${c?`<b class="fc ${fcCls}">${c.fc!=null&&!c.manca?qn(c.fc)+"%":"—"}</b>${c.manca?(c.manca===1?"manca 1 prezzo":`mancano ${c.manca} prezzi`):`costo ${eur(c.tot)}`}`:"—"}</div><span></span>
+      <div class="rgA"><button type="button" class="${p.righe.length?"":"pri"}" data-a="dist">${p.righe.length?"Modifica":"Crea distinta"}</button></div></div>`};
+  if(fcFil==="vendute"&&!q)v.sort((a,b)=>b.venduti_30-a.venduti_30);
+  const gr={};v.forEach(p=>{const c=p.reparto||"Altro";(gr[c]=gr[c]||[]).push(p)});
+  $("fLista").innerHTML=v.length?(fcFil==="vendute"&&!q?`<div class="mrighe" style="margin-top:12px">${v.map(riga).join("")}</div>`:Object.keys(gr).sort().map(c=>`<h3 class="mcat">${esc(c)}<small>${gr[c].length}</small></h3><div class="mrighe">${gr[c].map(riga).join("")}</div>`).join("")):"<p>Nessun prodotto.</p>";
+}
+function disegnaFcRighe(){const el=$("fcRighe");if(!el)return;
+  el.innerHTML=fcRig.length?fcRig.map((r,i)=>{const ar=magA.find(x=>x.id===r.articolo),cu=costoUnit(ar);
+    return `<div class="fcrow"><span>${esc(ar?.nome||"?")}${ar?.categoria&&ar.categoria!=="Altro"?`<small>${esc(ar.categoria)}</small>`:""}</span><input type="number" step="0.01" min="0" inputmode="decimal" data-fq="${i}" value="${r.quantita==null?"":String(r.quantita).replace(".",",")}" aria-label="Quantità di ${esc(ar?.nome||"")}" placeholder="0"><em>${esc(ar?.unita||"")}</em><span class="fcc">${cu!=null&&r.quantita?eur4(cu*r.quantita):"—"}</span><button type="button" data-fdel="${i}" aria-label="Togli ${esc(ar?.nome||"")}">✕</button></div>`}).join("")
+    :`<p class="nota-d" style="margin:0">Nessun ingrediente. Aggiungili dal menu qui sotto.</p>`;
+  const usati=new Set(fcRig.map(r=>r.articolo)),gr={};magA.filter(x=>!usati.has(x.id)).forEach(x=>{(gr[x.categoria||"Altro"]=gr[x.categoria||"Altro"]||[]).push(x)});
+  $("fcAgg").innerHTML=`<option value="">+ Aggiungi un ingrediente…</option><option value="__nuovo">＋ Crea un nuovo articolo di magazzino…</option>`+ordinaCat(Object.keys(gr)).map(c=>`<optgroup label="${esc(c)}">${ordinaArt(gr[c]).map(x=>`<option value="${x.id}">${esc(x.nome)} (${esc(x.unita)})</option>`).join("")}</optgroup>`).join("");
+  calcFc()}
+function calcFc(){const el=$("fcTot");if(!el||!magAz)return;const p={...magAz.a,scarto_perc:num($("fcSc")?.value)??5};const c=costoFc(p,fcRig);
+  if(!c){el.innerHTML="Senza ingredienti questo prodotto non scarica niente dal magazzino.";return}
+  el.innerHTML=`Costo ingredienti <b>${eur(c.ingr)}</b> + scarto ${qn(p.scarto_perc)}% = <b>${eur(c.tot)}</b>${c.manca?` <span style="color:var(--red)">(${c.manca} ingredient${c.manca===1?"e":"i"} senza prezzo d'acquisto o quantità: costo incompleto)</span>`:""}
+    ${c.netto!=null?`<br>Prezzo senza IVA <b>${eur(c.netto)}</b> · food cost <b>${c.fc!=null?qn(c.fc)+"%":"—"}</b> · margine <b>${eur(c.margine)}</b> a pezzo`:""}`}
+$("fLista").addEventListener("click",e=>{const b=e.target.closest("[data-a=dist]");if(!b)return;const p=fcA.find(x=>String(x.hr)===b.closest(".rg").dataset.hr);if(p)apriMag("dist",p)});
+$("fFil").addEventListener("click",e=>{const b=e.target.closest("button[data-f]");if(!b)return;fcFil=b.dataset.f;disegnaFc()});
+$("fCerca").addEventListener("input",disegnaFc);
+$("chiudiFc").addEventListener("click",()=>vai("home"));
+$("fMag").addEventListener("click",()=>vai("magazzino"));
 // disponibili nel modulo prenotazioni (basta il PIN)
 let magDisp=null;
 async function caricaDisp(){try{magDisp=(await rpc("mag_disponibili"))||{}}catch(e){magDisp={}}aggiornaListino()}
