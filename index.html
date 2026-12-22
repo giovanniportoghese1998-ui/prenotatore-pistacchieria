@@ -87,6 +87,7 @@ main{padding:12px 0 60px}
 .ora{font:800 21px/1.2 Fraunces,Georgia,serif;font-variation-settings:"SOFT" 100;color:var(--or2)}
 .nome{font-weight:600;font-size:17px}
 .prod{margin:4px 0 0;padding:0;list-style:none;font-size:15px}
+.dsp{display:block;font-size:12px;font-weight:600;color:#005333}.dsp.no{color:#b42318}
 .prod b{color:var(--or2);font-weight:600}
 .meta{color:var(--mute);font-size:13px;margin-top:6px;display:flex;flex-wrap:wrap;gap:4px 14px}
 .meta a{color:inherit}
@@ -264,7 +265,7 @@ main{padding:12px 0 60px}
       <button type="button" class="tile prima" data-vai="dashboard"><h3>Dashboard</h3><span>Vendite di oggi, fasce orarie, prodotti, incassi. Serve la password.</span><b>🔒 Area riservata</b></button>
       <button type="button" class="tile arancio" data-vai="prenotazioni"><h3>Prenotazioni</h3><span id="hPren">Ritiri, preparazione, stampa ricevute.</span><b id="hPrenN"></b></button>
       <button type="button" class="tile" disabled><h3>Ricette e food cost</h3><span>Costo e margine di ogni prodotto.</span><b>Prossimamente</b></button>
-      <button type="button" class="tile" disabled><h3>Magazzino</h3><span>Scorte e avvisi di riordino.</span><b>Prossimamente</b></button>
+      <button type="button" class="tile arancio" data-vai="magazzino"><h3>Magazzino</h3><span>Quantità in negozio, prenotate e disponibili da vendere.</span><b>🔒 Area riservata</b></button>
     </div>
     <div class="piede">La Pistacchieria · Napoli Vomero · <button type="button" id="hEsci">Esci da questo dispositivo</button></div>
   </div>
@@ -317,6 +318,68 @@ main{padding:12px 0 60px}
     <div class="periodi" id="dPer"></div>
     <div id="dCorpo"></div>
   </div>
+</div>
+<style>
+#mag{position:fixed;inset:0;z-index:35;background:var(--bg);overflow-y:auto;display:none;align-content:start}
+#mag.aperto{display:grid}
+#mag .testa{background:linear-gradient(160deg,#ff9a3d,#ff7a1a 55%,#f05a0a);color:#fff;padding:16px 0;position:sticky;top:0;z-index:2}
+#mag .testa .wrap{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+#mag .testa h2{font-size:28px;font-weight:900}
+#mag .testa button{background:#fff;color:#c2410c;font-weight:600}
+#mag .testa button.chiaro{background:rgba(255,255,255,.22);color:#fff}
+.mbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0 6px}
+.mbar input{flex:1 1 220px;min-height:44px;border:1px solid var(--line);border-radius:999px;padding:0 16px;background:var(--card)}
+.mbar .dtabs{margin:0}
+.mlista{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:10px;margin-top:8px}
+.art{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:14px 16px;display:grid;gap:10px;align-content:start}
+.art.off{background:transparent}
+.art .at{display:flex;gap:10px;justify-content:space-between;align-items:flex-start}
+.art h4{margin:0;font:700 17px/1.25 Poppins,sans-serif}
+.art .at small{color:var(--mute);font-size:13px;display:block;margin-top:2px}
+.sw{flex:none;width:auto!important;min-width:max-content;display:inline-flex;align-items:center;gap:8px;background:transparent!important;color:var(--ink)!important;padding:0!important;min-height:44px;font-size:13px;font-weight:600;white-space:nowrap}
+.sw i{width:46px;height:28px;border-radius:999px;background:#cdbfb2;position:relative;transition:background .15s;flex:none}
+.sw i::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:left .15s}
+.sw[aria-checked=true] i{background:var(--or)}.sw[aria-checked=true] i::after{left:21px}
+.num3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.num3 div{background:var(--soft);border-radius:14px;padding:8px 10px;text-align:center}
+.num3 b{display:block;font:900 26px/1.1 Fraunces,Georgia,serif}
+.num3 small{font-size:12px;color:var(--mute)}
+.num3 .disp{background:#e9f5ec;color:#005333}.num3 .disp small{color:#005333}
+.art.basso .num3 .disp{background:#fff0d6;color:#9a4a00}.art.basso .num3 .disp small{color:#9a4a00}
+.art.fin .num3 .disp{background:#fde4dd;color:#b42318}.art.fin .num3 .disp small{color:#b42318}
+.art .info{font-size:13px;color:var(--mute)}
+.art .info b{color:var(--ink);font-weight:600}
+.art .az{display:flex;flex-wrap:wrap;gap:6px}
+.art .az button{background:var(--soft);color:var(--ink);min-height:40px;padding:0 12px;font-size:14px}
+.art .az button.pri{background:var(--or);color:#fff}
+.stato{display:inline-block;font:600 11px Poppins,sans-serif;border-radius:999px;padding:2px 8px;margin-left:6px;vertical-align:2px}
+.stato.basso{background:#ffe1b3;color:#8a3d00}.stato.fin{background:#b42318;color:#fff}.stato.man{background:var(--soft);color:var(--mute)}
+#magDlg{position:fixed;inset:0;z-index:45;background:rgba(40,20,5,.5);display:none;align-items:flex-start;justify-content:center;padding:20px 12px;overflow-y:auto}
+#magDlg.aperto{display:flex}
+#magDlg form{max-width:520px;margin-bottom:var(--kb,0px)}
+#magDlg select{min-height:44px;border:1px solid var(--line);border-radius:14px;background:var(--card);font:inherit;padding:0 10px;width:100%}
+#mgCorpo{display:grid;gap:12px}
+.grande input{font-size:28px;text-align:center;font-weight:700}
+.sto{display:grid;gap:4px;max-height:50vh;overflow-y:auto}
+.sto div{display:flex;justify-content:space-between;gap:8px;background:var(--soft);border-radius:10px;padding:6px 10px;font-size:14px}
+.mcalc{background:var(--soft);border-radius:14px;padding:10px 12px;font-size:14px}
+</style>
+<div id="mag" role="dialog" aria-modal="true" aria-label="Magazzino">
+  <div class="testa"><div class="wrap"><div><h2>Magazzino</h2><small id="mAgg" style="opacity:.8"></small></div><span style="display:flex;gap:8px"><button type="button" class="chiaro" id="mNuovo">+ Articolo</button><button type="button" id="chiudiMag">← Home</button></span></div></div>
+  <div class="wrap" style="padding-bottom:40px">
+    <div class="kpi" id="mKpi" style="margin-top:16px"></div>
+    <div class="mbar"><input id="mCerca" type="search" placeholder="Cerca un prodotto" aria-label="Cerca un prodotto"><div class="dtabs" id="mFil"></div></div>
+    <div id="mLista" class="mlista"></div>
+    <p class="nota-d">Accendi «Conta quantità» solo sui prodotti che riesci a contare: inserisci quanti ne hai e da quel momento ogni vendita in cassa li scala da sola (anche i preconti). Le prenotazioni non ancora ritirate vengono tolte dai disponibili. Perché funzioni, in cassa il prodotto va battuto col suo tasto, non come vendita generica a reparto.</p>
+  </div>
+</div>
+<div id="magDlg" role="dialog" aria-modal="true" aria-labelledby="mgTit">
+  <form id="formMag" novalidate>
+    <h2 id="mgTit"></h2>
+    <div id="mgCorpo"></div>
+    <div id="mgErr" style="color:var(--red);min-height:1em;font-size:14px"></div>
+    <div class="pie" id="mgPie"><button type="button" class="no" id="mgAnnulla">Annulla</button><button type="submit" class="ok" id="mgOk">Salva</button></div>
+  </form>
 </div>
 <main class="wrap" id="lista"></main>
 
@@ -422,14 +485,18 @@ $("tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)
 $("cerca").addEventListener("input",disegna);
 $("fData").addEventListener("change",()=>{const v=$("fData").value;filtro=v?"data":"aperti";for(const x of $("tabs").children)x.setAttribute("aria-pressed",x.dataset.f===filtro);$("fData").classList.toggle("attivo",!!v);disegna()});
 
-$("listino").innerHTML=LISTINO.map(p=>`<div class="voce" data-id="${p.id}"><div class="n">${esc(p.nome)}<small>${eur(p.prezzo)}</small></div>
+$("listino").innerHTML=LISTINO.map(p=>`<div class="voce" data-id="${p.id}"><div class="n">${esc(p.nome)}<small>${eur(p.prezzo)}</small><span class="dspw"></span></div>
   <div class="qta"><button type="button" data-d="-1" aria-label="Togli un ${esc(p.nome)}">−</button><output>0</output><button type="button" data-d="1" aria-label="Aggiungi un ${esc(p.nome)}">+</button></div>
   <div class="sub"></div></div>`).join("");
 $("listino").addEventListener("click",e=>{const b=e.target.closest("button[data-d]");if(!b)return;const id=b.closest(".voce").dataset.id;scelta[id]=Math.max(0,(scelta[id]||0)+Number(b.dataset.d));aggiornaListino()});
 function items(){return LISTINO.filter(p=>scelta[p.id]>0).map(p=>({id:p.id,nome:p.nome,prezzo:p.prezzo,qta:scelta[p.id]}))}
 function aggiornaListino(){
   for(const v of $("listino").children){const p=LISTINO.find(x=>x.id===v.dataset.id),q=scelta[p.id]||0;
-    v.classList.toggle("on",q>0);v.querySelector("output").textContent=q;v.querySelector(".sub").textContent=q?eur(q*p.prezzo):""}
+    v.classList.toggle("on",q>0);v.querySelector("output").textContent=q;
+    const d=magDisp?.[p.id];let txt=q?eur(q*p.prezzo):"",dl="";
+    if(d&&d.disponibili!=null){const mio=modifica&&!modifica.ritirato&&(!modifica.ritiro||modifica.ritiro>=oggi())?(modifica.items||[]).filter(i=>i.id===p.id).reduce((s,i)=>s+Number(i.qta||0),0):0;
+      const lib=Number(d.disponibili)+mio,rest=lib-q;dl=rest<0?`<span class="dsp no">${lib<=0?"non disponibili: già tutte prenotate":`ne mancano ${qn(-rest)} (disponibili ${qn(lib)})`}</span>`:`<span class="dsp">${q?"ne restano ":"disponibili "}${qn(q?rest:lib)}</span>`}
+    v.querySelector(".sub").textContent=txt;v.querySelector(".dspw").innerHTML=dl}
   calc();
 }
 let tipoSconto="eur";
@@ -512,7 +579,7 @@ function apri(p){
   {const inc=p?.incassato||0,tt=p?.totale;const m=inc>0&&tt!=null&&inc>=tt?"tutto":inc>0?"acconto":"nessuno";$("fInc").value=m==="acconto"?inc:"";setPag(m)}
   tipoSconto=p?.sconto_perc?"perc":"eur";$("fSconto").value=p?.sconto_perc||p?.sconto||"";for(const x of $("fTipo").children)x.setAttribute("aria-pressed",x.dataset.t===tipoSconto);
   $("vecchio").textContent=p&&!p.items?.length?`Ordine scritto a mano: «${testoProd(p)}»${p.totale!=null?" · "+eur(p.totale):""}. Se scegli i prodotti dal listino qui sotto, lo sostituiscono.`:"";
-  $("errore").textContent="";aggiornaListino();$("modale").classList.add("aperto");$("fCliente").focus();
+  $("errore").textContent="";aggiornaListino();$("modale").classList.add("aperto");$("fCliente").focus();caricaDisp();
 }
 function chiudi(){$("modale").classList.remove("aperto");modifica=null;scelta={};$("form").reset();aggiornaListino()}
 $("nuova").addEventListener("click",()=>apri());
@@ -665,9 +732,11 @@ document.querySelectorAll(".logoW").forEach(e=>{e.innerHTML=$("logoWT").innerHTM
 function vai(v){location.hash=v==="home"?"#home":"#"+v}
 function mostraVista(){
   const h=(location.hash||"#home").slice(1);
-  $("home").classList.toggle("aperto",h==="home"||!["prenotazioni","dashboard"].includes(h));
-  if(h==="dashboard"){
-    if(pwdD){$("dash").classList.add("aperto");disegnaDash()}
+  $("home").classList.toggle("aperto",h==="home"||!["prenotazioni","dashboard","magazzino"].includes(h));
+  $("mag").classList.toggle("aperto",h==="magazzino"&&!!pwdD);if(h==="magazzino"&&pwdD)caricaMag();
+  if(h==="dashboard"||h==="magazzino"){
+    if(h==="magazzino"&&pwdD){$("dash").classList.remove("aperto");$("dashPwd").classList.remove("aperto")}
+    else if(pwdD){$("dash").classList.add("aperto");disegnaDash()}
     else{$("dash").classList.remove("aperto");$("dPwd").value="";$("dErr").textContent="";$("dashPwd").classList.add("aperto");setTimeout(()=>$("dPwd").focus(),50)}
   }else{$("dash").classList.remove("aperto");$("dashPwd").classList.remove("aperto")}
   window.scrollTo(0,0);
@@ -684,6 +753,120 @@ function aggiornaHome(){
   const og=righe.filter(p=>p.ritiro===o&&!p.ritirato);
   $("hPrenN").textContent=righe.length?`${og.length} ritiri oggi · ${og.filter(p=>!p.preparato).length} da preparare`:"";
 }
+// ---------- MAGAZZINO ----------
+let magA=[],magFil="contati",magAz=null;
+try{const f=localStorage.getItem("pist-magfil");if(f)magFil=f}catch(e){}
+const MFIL=[["contati","Contati"],["scorta","Sotto scorta"],["tutti","Tutti"]];
+const qn=n=>n==null?"—":Number(n).toLocaleString("it-IT",{maximumFractionDigits:2});
+const dataOra=t=>{const d=new Date(t);return d.toLocaleDateString("it-IT",{day:"2-digit",month:"2-digit"})+" alle "+d.toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit"})};
+const nomeArt=a=>a.nome?a.nome.charAt(0)+a.nome.slice(1).toLowerCase():"";
+const statoArt=a=>!a.tracciato||a.disponibili==null?"":a.disponibili<=0?"fin":(a.soglia!=null&&a.disponibili<=a.soglia)?"basso":"";
+async function caricaMag(){
+  $("mAgg").textContent="Carico…";
+  try{magA=(await rpc("mag_elenco",{p_pwd:pwdD}))||[];magA.forEach(a=>["disponibili","in_negozio","prenotate","soglia","media_giorno","venduti","carichi","scarti","conteggio","prezzo"].forEach(k=>{if(a[k]!=null)a[k]=Number(a[k])}));
+    $("mAgg").textContent="Aggiornato alle "+new Date().toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit"})+" · la cassa si aggiorna ogni 5 minuti";
+    if(magFil==="contati"&&!magA.some(a=>a.tracciato))magFil="tutti";disegnaMag()}
+  catch(e){$("mAgg").textContent="";$("mLista").innerHTML=`<p>${/mag_elenco|function/.test(e.message||"")?"Manca l'aggiornamento SQL del magazzino: eseguilo in Supabase.":"Errore di collegamento. Riprova."}</p>`}
+}
+function disegnaMag(){
+  const tr=magA.filter(a=>a.tracciato),bas=tr.filter(a=>statoArt(a)==="basso"),fin=tr.filter(a=>statoArt(a)==="fin");
+  $("mKpi").innerHTML=`<div><b>${tr.length}</b><small>prodotti contati</small></div><div><b>${bas.length}</b><small>sotto scorta</small></div><div><b>${fin.length}</b><small>esauriti o tutti prenotati</small></div><div><b>${magA.length-tr.length}</b><small>non contati</small></div>`;
+  $("mFil").innerHTML=MFIL.map(([k,t])=>`<button type="button" data-f="${k}" aria-pressed="${k===magFil}">${t}</button>`).join("");
+  const q=$("mCerca").value.trim().toLowerCase();
+  let v=magA.filter(a=>(!q||(a.nome||"").toLowerCase().includes(q)||(a.reparto||"").toLowerCase().includes(q)));
+  if(!q)v=v.filter(a=>magFil==="tutti"?true:magFil==="contati"?a.tracciato:!!statoArt(a));
+  const ord={fin:0,basso:1,"":2};v.sort((a,b)=>(b.tracciato-a.tracciato)||(ord[statoArt(a)]-ord[statoArt(b)])||(a.nome||"").localeCompare(b.nome||""));
+  $("mLista").innerHTML=v.length?v.map(cardArt).join(""):`<p>${magFil==="scorta"?"Nessun prodotto sotto scorta.":"Nessun prodotto."}</p>`;
+}
+function cardArt(a){
+  const st=statoArt(a),L=LISTINO.find(x=>x.id===a.listino),u=a.unita&&a.unita!=="pz"?" "+esc(a.unita):"";
+  const sub=[a.reparto?esc(a.reparto.charAt(0)+a.reparto.slice(1).toLowerCase()):"",a.prezzo!=null?eur(a.prezzo):"",!a.in_cassa?"non in cassa":"",L?"prenotazioni: "+esc(L.nome):""].filter(Boolean).join(" · ");
+  const badge=st==="fin"?`<span class="stato fin">${a.in_negozio>0?"tutto prenotato":"esaurito"}</span>`:st==="basso"?`<span class="stato basso">sotto scorta</span>`:"";
+  const key=a.id!=null?`data-id="${a.id}"`:`data-hr="${a.hr}"`;
+  let h=`<article class="art ${a.tracciato?"on":"off"} ${st}" ${key}><div class="at"><div><h4>${esc(nomeArt(a))}${badge}</h4><small>${sub}</small></div>
+    <button type="button" class="sw" role="switch" aria-checked="${!!a.tracciato}" data-a="sw" aria-label="Conta quantità di ${esc(nomeArt(a))}"><span>Conta</span><i></i></button></div>`;
+  const media=a.media_giorno>0?`vendite medie <b>${qn(a.media_giorno)}${u} al giorno</b> (ultimi 14 giorni)`:"";
+  if(a.tracciato){
+    const gg=a.media_giorno>0&&a.disponibili>0?` · bastano circa <b>${Math.floor(a.disponibili/a.media_giorno)} giorni</b>`:"";
+    h+=`<div class="num3"><div><b>${qn(a.in_negozio)}</b><small>in negozio</small></div><div><b>${qn(a.prenotate)}</b><small>prenotate</small></div><div class="disp"><b>${qn(Math.abs(a.disponibili))}</b><small>${a.disponibili<0?"prenotate in più":"da vendere"}</small></div></div>
+      <div class="info">Contati <b>${qn(a.conteggio)}</b> il ${dataOra(a.contato)}${a.venduti?` · venduti in cassa ${qn(a.venduti)}`:""}${a.carichi?` · caricati ${qn(a.carichi)}`:""}${a.scarti?` · scartati ${qn(a.scarti)}`:""}${a.in_negozio<0?` · <b style="color:var(--red)">il conto è sotto zero: riconta</b>`:""}${media?"<br>"+media+gg:""}${!a.in_cassa?"<br>Non è in cassa: si aggiorna solo con carichi, scarti e conteggi.":""}</div>
+      <div class="az"><button type="button" class="pri" data-a="carico">+ Carico</button><button type="button" data-a="scarto">− Scarto</button><button type="button" data-a="conta">Riconta</button><button type="button" data-a="set">Impostazioni</button><button type="button" data-a="sto">Storico</button></div>`;
+  }else h+=`<div class="info">Quantità non contata${media?" · "+media:""}${a.id!=null&&!a.in_cassa?`</div><div class="az"><button type="button" data-a="set">Impostazioni</button></div>`:"</div>"}`;
+  return h+`</article>`;
+}
+const artDi=el=>{const c=el.closest(".art");return c.dataset.id?magA.find(a=>String(a.id)===c.dataset.id):magA.find(a=>String(a.hr)===c.dataset.hr)};
+$("mLista").addEventListener("click",e=>{const b=e.target.closest("button[data-a]");if(!b)return;const a=artDi(b);if(!a)return;
+  const az=b.dataset.a;apriMag(az==="sw"?(a.tracciato?"spegni":"accendi"):az,a)});
+$("mFil").addEventListener("click",e=>{const b=e.target.closest("button[data-f]");if(!b)return;magFil=b.dataset.f;try{localStorage.setItem("pist-magfil",magFil)}catch(x){}disegnaMag()});
+$("mCerca").addEventListener("input",disegnaMag);
+$("chiudiMag").addEventListener("click",()=>vai("home"));
+$("mNuovo").addEventListener("click",()=>apriMag("nuovo",null));
+$("mgAnnulla").addEventListener("click",()=>chiudiMag());
+$("magDlg").addEventListener("click",e=>{if(e.target.id==="magDlg")chiudiMag()});
+function chiudiMag(){$("magDlg").classList.remove("aperto");magAz=null;document.activeElement?.blur?.()}
+const indovinaListino=a=>{if(a.listino)return a.listino;const n=(a.nome||"").toLowerCase().replace(/\s+/g," ").trim();
+  const preso=new Set(magA.filter(x=>x.listino).map(x=>x.listino));const L=LISTINO.find(x=>x.nome.toLowerCase()===n&&!preso.has(x.id));return L?L.id:""};
+const selListino=v=>`<label>Nelle prenotazioni corrisponde a<select id="mgList"><option value="">— nessuno —</option>${LISTINO.map(x=>`<option value="${x.id}"${x.id===v?" selected":""}>${esc(x.nome)}</option>`).join("")}</select></label>`;
+const campoQ=(id,lab,val="")=>`<label class="grande">${lab}<input id="${id}" type="number" step="0.01" min="0" inputmode="decimal" value="${val}" autocomplete="off"></label>`;
+function apriMag(az,a){
+  magAz={az,a};const n=a?esc(nomeArt(a)):"",u=a?.unita||"pz";let t="",c="",ok="Salva";
+  if(az==="accendi"){t="Inizia a contare";ok="Attiva";
+    c=`<p style="margin:0"><b>${n}</b>: conta quanti ne hai adesso in negozio (frigo, vetrina, laboratorio). Da questo momento le vendite in cassa li scalano da sole.</p>
+      ${campoQ("mgQ","Quanti ne hai adesso?")}${a.in_cassa?selListino(indovinaListino(a)):""}
+      <div class="riga"><label>Avvisami sotto i<input id="mgSog" type="number" step="1" min="0" inputmode="decimal" value="${a.soglia??""}" placeholder="es. 10"></label><label>Unità<input id="mgU" type="text" value="${esc(u)}" maxlength="10"></label></div><div class="mcalc" id="mgCalc"></div>`}
+  else if(az==="spegni"){t="Smetti di contare";ok="Smetti di contare";
+    c=`<p style="margin:0">Smetti di contare <b>${n}</b>? Il conto si ferma e non comparirà più tra i disponibili delle prenotazioni. Lo storico resta salvato: quando lo riaccendi ti chiederà una nuova conta.</p>`}
+  else if(az==="conta"){t="Riconta · "+n;
+    c=`<p style="margin:0">Il sistema ne calcola <b>${qn(a.in_negozio)}</b> in negozio. Scrivi quanti ne conti davvero: diventa il nuovo punto di partenza.</p>${campoQ("mgQ","Quanti ne conti?")}<label>Nota (facoltativa)<input id="mgNota" type="text" maxlength="200"></label><div class="mcalc" id="mgCalc"></div>`}
+  else if(az==="carico"){t="Carico · "+n;
+    c=`<p style="margin:0">Pezzi aggiunti (produzione, consegna). Si sommano a quelli in negozio.</p>${campoQ("mgQ","Quanti ne aggiungi?")}<label>Nota (facoltativa)<input id="mgNota" type="text" maxlength="200" placeholder="es. produzione del pomeriggio"></label><div class="mcalc" id="mgCalc"></div>`}
+  else if(az==="scarto"){t="Scarto · "+n;
+    c=`<p style="margin:0">Pezzi tolti senza venderli (rotti, scaduti, assaggi). Si tolgono da quelli in negozio.</p>${campoQ("mgQ","Quanti ne togli?")}<label>Motivo (facoltativo)<input id="mgNota" type="text" maxlength="200" placeholder="es. scaduti"></label><div class="mcalc" id="mgCalc"></div>`}
+  else if(az==="set"){t="Impostazioni · "+n;
+    c=`${!a.in_cassa?`<label>Nome<input id="mgNome" type="text" value="${esc(a.nome||"")}" maxlength="80" autocapitalize="words"></label>`:""}${a.in_cassa?selListino(a.listino||""):""}
+      <div class="riga"><label>Avvisami sotto i<input id="mgSog" type="number" step="1" min="0" inputmode="decimal" value="${a.soglia??""}" placeholder="nessun avviso"></label><label>Unità<input id="mgU" type="text" value="${esc(u)}" maxlength="10"></label></div>
+      ${!a.in_cassa?`<div><button type="button" id="mgDel" style="background:transparent;color:var(--red);padding:0">Elimina questo articolo</button></div>`:""}`}
+  else if(az==="sto"){t="Storico · "+n;ok="";c=`<p>Carico…</p>`;
+    rpc("mag_storico",{p_pwd:pwdD,p_articolo:a.id}).then(r=>{if(magAz?.az!=="sto")return;const M={conteggio:"Contati",carico:"Carico +",scarto:"Scarto −"};
+      $("mgCorpo").innerHTML=`<div class="sez">Movimenti</div><div class="sto">${(r.movimenti||[]).map(m=>`<div><span>${dataOra(m.quando)} · ${M[m.tipo]}${m.nota?` <small>(${esc(m.nota)})</small>`:""}</span><b>${qn(m.qta)}</b></div>`).join("")||"<p>Nessun movimento.</p>"}</div>
+        ${a.in_cassa?`<div class="sez">Venduti in cassa, ultimi 30 giorni</div><div class="sto">${(r.vendite||[]).map(v=>`<div><span>${esc(nomeGiorno(v.giorno))}</span><b>${qn(v.qta)}</b></div>`).join("")||"<p>Nessuna vendita.</p>"}</div>`:""}`}).catch(()=>{$("mgCorpo").innerHTML="<p>Errore di collegamento.</p>"})}
+  else if(az==="nuovo"){t="Nuovo articolo";ok="Aggiungi";
+    c=`<p style="margin:0">Per cose che non vendete in cassa (es. vaschette vuote, cartoni, ingredienti). I prodotti della cassa ci sono già tutti: cercali nell'elenco.</p>
+      <label>Nome<input id="mgNome" type="text" maxlength="80" autocapitalize="words"></label>
+      <div class="riga"><label>Quanti ne hai (se li conti)<input id="mgQ" type="number" step="0.01" min="0" inputmode="decimal" placeholder="lascia vuoto se non li conti"></label><label>Unità<input id="mgU" type="text" value="pz" maxlength="10"></label></div>
+      <label>Avvisami sotto i<input id="mgSog" type="number" step="1" min="0" inputmode="decimal" placeholder="nessun avviso"></label>`}
+  $("mgTit").textContent=t;$("mgCorpo").innerHTML=c;$("mgErr").textContent="";
+  $("mgOk").hidden=!ok;$("mgOk").textContent=ok;$("mgAnnulla").textContent=ok?"Annulla":"Chiudi";
+  $("mgOk").style.background=az==="spegni"?"var(--red)":"";
+  $("magDlg").classList.add("aperto");calcMag();
+  setTimeout(()=>{const f=$("mgQ")||$("mgNome");if(f)f.focus()},60);
+}
+function calcMag(){const el=$("mgCalc");if(!el||!magAz)return;const {az,a}=magAz,q=num($("mgQ")?.value);
+  if(q==null){el.textContent=az==="accendi"&&a.listino!==undefined?"":"";el.hidden=true;return}el.hidden=false;
+  const pre=a.prenotate||0;
+  if(az==="accendi"){const L=$("mgList")?.value;el.innerHTML=L?`${qn(q)} in negozio, meno le prenotazioni non ancora ritirate = <b>da vendere</b> (lo vedi appena salvi).`:`${qn(q)} in negozio. Senza collegamento alle prenotazioni risultano tutti da vendere.`;return}
+  const nuovo=az==="conta"?q:az==="carico"?(a.in_negozio||0)+q:(a.in_negozio||0)-q;
+  el.innerHTML=`Dopo: <b>${qn(nuovo)}</b> in negozio${pre?` · ${qn(pre)} prenotate · <b>${qn(nuovo-pre)}</b> da vendere`:""}`}
+$("mgCorpo").addEventListener("input",calcMag);$("mgCorpo").addEventListener("change",calcMag);
+$("mgCorpo").addEventListener("click",async e=>{if(e.target.id!=="mgDel")return;const {a}=magAz;
+  if(!confirm("Eliminare "+nomeArt(a)+" e tutti i suoi movimenti?"))return;
+  try{await rpc("mag_elimina",{p_pwd:pwdD,p_articolo:a.id});chiudiMag();caricaMag()}catch(x){$("mgErr").textContent="Non riesco a eliminarlo."}});
+$("formMag").addEventListener("submit",async e=>{e.preventDefault();if(!magAz)return;const {az,a}=magAz,q=num($("mgQ")?.value);
+  const err=t=>{$("mgErr").textContent=t};const id=a?(a.id!=null?{id:a.id}:{hr:a.hr}):{};
+  const extra=()=>{const o={};if($("mgList"))o.listino=$("mgList").value;if($("mgSog"))o.soglia=num($("mgSog").value)??"";if($("mgU"))o.unita=$("mgU").value.trim()||"pz";if($("mgNome"))o.nome=$("mgNome").value.trim();return o};
+  try{
+    if(az==="accendi"){if(q==null||q<0)return err("Scrivi quanti ne hai adesso.");await rpc("mag_salva",{p_pwd:pwdD,p:{...id,...extra(),tracciato:true,conteggio:q,nota:"inizio conteggio"}})}
+    else if(az==="spegni")await rpc("mag_salva",{p_pwd:pwdD,p:{...id,tracciato:false}});
+    else if(az==="conta"||az==="carico"||az==="scarto"){if(q==null||q<0)return err("Scrivi una quantità.");if(az!=="conta"&&q===0)return err("Scrivi una quantità maggiore di zero.");
+      await rpc("mag_movimento",{p_pwd:pwdD,p_articolo:a.id,p_tipo:az,p_qta:q,p_nota:$("mgNota")?.value.trim()||null})}
+    else if(az==="set")await rpc("mag_salva",{p_pwd:pwdD,p:{...id,...extra()}});
+    else if(az==="nuovo"){const o=extra();if(!o.nome)return err("Scrivi il nome.");await rpc("mag_salva",{p_pwd:pwdD,p:{...o,...(q!=null?{tracciato:true,conteggio:q,nota:"inizio conteggio"}:{})}})}
+    chiudiMag();await caricaMag();magDisp=null;
+  }catch(x){const m=String(x.message||"");err(/quantit|nome|trovato|negativa/i.test(m)?(m.match(/"message":"([^"]+)"/)||[,m])[1]:"Errore di collegamento. Riprova.")}
+});
+// disponibili nel modulo prenotazioni (basta il PIN)
+let magDisp=null;
+async function caricaDisp(){try{magDisp=(await rpc("mag_disponibili"))||{}}catch(e){magDisp={}}aggiornaListino()}
 // ---------- IMPOSTAZIONI (orari, chiusure) ----------
 let cfgD=null;
 const NOMIG=["","Lunedì","Martedì","Mercoledì","Giovedì","Venerdì","Sabato","Domenica"];
@@ -1139,7 +1322,7 @@ T.addEventListener("click",e=>{
   if(k==="invio"){
     const n=prossimo();if(n){n.focus();return}
     const f=campo.form,c=campo;
-    if(f&&(f.id==="formPin"||f.id==="formDash")){f.requestSubmit?f.requestSubmit():f.querySelector("[type=submit]")?.click();return}
+    if(f&&(f.id==="formPin"||f.id==="formDash"||f.id==="formMag")){f.requestSubmit?f.requestSubmit():f.querySelector("[type=submit]")?.click();return}
     chiudi();c.blur();return}
   inserisci(k);
   if(shift&&!caps){shift=false;disegna()}
