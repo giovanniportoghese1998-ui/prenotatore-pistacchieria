@@ -330,7 +330,21 @@ main{padding:12px 0 60px}
 .mbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0 6px}
 .mbar input{flex:1 1 220px;min-height:44px;border:1px solid var(--line);border-radius:999px;padding:0 16px;background:var(--card)}
 .mbar .dtabs{margin:0}
-.mcat{font:800 22px/1.2 Fraunces,Georgia,serif;margin:22px 0 8px;display:flex;align-items:baseline;gap:8px}.mcat small{font:500 14px Poppins,sans-serif;color:var(--mute)}
+.mcat{font:800 22px/1.2 Fraunces,Georgia,serif;margin:22px 0 8px;display:flex;align-items:baseline;gap:8px}
+details.catd{margin-top:8px;border-bottom:1px solid var(--line)}
+details.catd>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;min-height:52px;padding:6px 4px;font:800 21px/1.2 Fraunces,Georgia,serif}
+details.catd>summary::-webkit-details-marker{display:none}
+details.catd>summary::before{content:"";width:9px;height:9px;border-right:2.5px solid var(--or2);border-bottom:2.5px solid var(--or2);transform:rotate(-45deg);transition:transform .15s;flex:none;margin-right:2px}
+details.catd[open]>summary::before{transform:rotate(45deg)}
+details.catd>summary small{font:500 14px Poppins,sans-serif;color:var(--mute)}
+details.catd>summary .cb{font:600 11px Poppins,sans-serif;border-radius:999px;padding:2px 8px}
+.cb.basso{background:#ffe1b3;color:#8a3d00}.cb.fin{background:#b42318;color:#fff}.cb.vuote{background:var(--soft);color:var(--mute)}
+details.catd>.mrighe{padding:0 0 12px}
+.apch{display:flex;gap:6px;justify-content:flex-end;margin-top:4px}.apch button{background:transparent;color:var(--or2);min-height:36px;padding:0 8px;font-size:14px}
+.ordC .ordR input{flex:1;min-width:0;min-height:38px;font-weight:700;padding:4px 10px}
+.ordR .del{color:var(--red)!important}
+.ordSp{display:flex;gap:6px;align-items:center;margin:4px 0 2px;font-size:13px}.ordSp select{flex:1;min-height:36px!important}
+.ordNuova{display:flex;gap:6px}.ordNuova input{flex:1}.mcat small{font:500 14px Poppins,sans-serif;color:var(--mute)}
 .mrighe{display:grid;gap:6px}
 .rg{display:grid;grid-template-columns:minmax(0,1fr) 130px auto 150px;gap:6px 12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:6px 12px 6px 8px}
 .rg.off{background:transparent}
@@ -402,8 +416,8 @@ main{padding:12px 0 60px}
   <div class="testa"><div class="wrap"><div><h2>Magazzino</h2><small id="mAgg" style="opacity:.8"></small></div><span style="display:flex;gap:8px"><button type="button" class="chiaro" id="mDist">Distinte base</button><button type="button" class="chiaro" id="mMail" title="Avvisi via mail">✉ Avvisi</button><button type="button" class="chiaro" id="mNuovo">+ Articolo</button><button type="button" id="chiudiMag">← Home</button></span></div></div>
   <div class="wrap" style="padding-bottom:40px">
     <div class="kpi" id="mKpi" style="margin-top:16px"></div>
-    <div class="mbar"><button type="button" id="mOrd" style="background:var(--soft);color:var(--ink)">↕ Ordina</button><input id="mCerca" type="search" placeholder="Cerca un articolo" aria-label="Cerca un articolo"><div class="dtabs" id="mFil"></div></div>
-    <div id="mLista"></div><datalist id="mgCats"></datalist>
+    <div class="mbar"><button type="button" id="mOrd" style="background:var(--soft);color:var(--ink)">Categorie e ordine</button><input id="mCerca" type="search" placeholder="Cerca un articolo" aria-label="Cerca un articolo"><div class="dtabs" id="mFil"></div></div>
+    <div class="apch"><button type="button" data-ap="mag" data-v="1">Apri tutte</button><button type="button" data-ap="mag" data-v="0">Chiudi tutte</button></div><div id="mLista"></div><datalist id="mgCats"></datalist>
     <p class="nota-d">Qui ci sono gli articoli che comprate. Accendi «Conta» su quelli che riesci a contare: da quel momento ogni vendita in cassa li scarica secondo le Distinte base (anche i preconti). Le battute generiche a reparto non scaricano niente.</p>
   </div>
 </div>
@@ -411,8 +425,8 @@ main{padding:12px 0 60px}
   <div class="testa"><div class="wrap"><div><h2>Distinte base</h2><small id="fAgg" style="opacity:.8"></small></div><span style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="chiaro" id="fMag">Magazzino</button><button type="button" id="chiudiFc">← Home</button></span></div></div>
   <div class="wrap" style="padding-bottom:40px">
     <div class="kpi" id="fKpi" style="margin-top:16px"></div>
-    <div class="mbar"><input id="fCerca" type="search" placeholder="Cerca un prodotto della cassa" aria-label="Cerca un prodotto della cassa"><div class="dtabs" id="fFil" style="flex-wrap:wrap"></div></div>
-    <div id="fLista"></div>
+    <div class="mbar"><button type="button" id="fCatB" style="background:var(--soft);color:var(--ink)">Categorie</button><input id="fCerca" type="search" placeholder="Cerca un prodotto della cassa" aria-label="Cerca un prodotto della cassa"><div class="dtabs" id="fFil" style="flex-wrap:wrap"></div></div>
+    <div class="apch"><button type="button" data-ap="fc" data-v="1">Apri tutte</button><button type="button" data-ap="fc" data-v="0">Chiudi tutte</button></div><div id="fLista"></div><datalist id="fcCats"></datalist>
     <p class="nota-d">Per ogni prodotto della cassa scegli gli articoli di magazzino usati per un pezzo e la quantità (pezzi o grammi). Ogni vendita li scarica dal magazzino. Food cost = costo degli ingredienti più lo scarto %, diviso il prezzo senza IVA. Dopo aver creato o cambiato le distinte, conviene una riconta degli articoli contati.</p>
   </div>
 </div>
@@ -831,18 +845,25 @@ async function caricaMag(){
     if(magFil==="contati"&&!magA.some(a=>a.tracciato))magFil="tutti";disegnaMag()}
   catch(e){$("mAgg").textContent="";$("mLista").innerHTML=`<p>${/function|does not exist/.test(e.message||"")?"Manca un aggiornamento SQL del magazzino: eseguilo in Supabase.":"Errore di collegamento. Riprova."}</p>`}
 }
+const catAperte={mag:new Set(),fc:new Set()};
+try{for(const k of ["mag","fc"])catAperte[k]=new Set(JSON.parse(localStorage.getItem("pist-cat-"+k)||"[]"))}catch(e){}
+const salvaAperte=k=>{try{localStorage.setItem("pist-cat-"+k,JSON.stringify([...catAperte[k]]))}catch(e){}};
+function gruppi(amb,cats,gr,riga,tutteAperte,extra){return cats.map(c=>`<details class="catd" data-amb="${amb}" data-c="${esc(c)}"${tutteAperte||catAperte[amb].has(c)?" open":""}><summary>${esc(c)}<small>${gr[c].length}</small>${extra?extra(gr[c]):""}</summary><div class="mrighe">${gr[c].map(riga).join("")}</div></details>`).join("")}
+document.addEventListener("toggle",e=>{const d=e.target;if(!d.matches?.("details.catd"))return;const k=d.dataset.amb,c=d.dataset.c;d.open?catAperte[k].add(c):catAperte[k].delete(c);salvaAperte(k)},true);
+document.addEventListener("click",e=>{const b=e.target.closest("button[data-ap]");if(!b)return;const k=b.dataset.ap,ap=b.dataset.v==="1";
+  document.querySelectorAll(`details.catd[data-amb="${k}"]`).forEach(d=>{d.open=ap;ap?catAperte[k].add(d.dataset.c):catAperte[k].delete(d.dataset.c)});salvaAperte(k)});
 function disegnaMag(){
   const tr=magA.filter(a=>a.tracciato),bas=tr.filter(a=>statoArt(a)==="basso"),fin=tr.filter(a=>statoArt(a)==="fin");
   $("mKpi").innerHTML=`<div><b>${magA.length}</b><small>articoli in magazzino</small></div><div><b>${tr.length}</b><small>contati</small></div><div><b>${bas.length}</b><small>sotto scorta</small></div><div><b>${fin.length}</b><small>esauriti</small></div>`;
   $("mFil").innerHTML=MFIL.map(([k,t])=>`<button type="button" data-f="${k}" aria-pressed="${k===magFil}">${t}</button>`).join("");
-  $("mgCats").innerHTML=[...new Set(magA.map(a=>a.categoria).filter(Boolean))].sort().map(c=>`<option value="${esc(c)}">`).join("");
+  $("mgCats").innerHTML=ordinaCat([...new Set([...magCat,...magA.map(a=>a.categoria)].filter(c=>c&&c!=="Altro"))]).map(c=>`<option value="${esc(c)}">`).join("");
   const q=$("mCerca").value.trim().toLowerCase();
   let v=[...magA];
   if(q)v=v.filter(a=>[a.nome,a.categoria,...(a.usato_in||[]).map(u=>u.nome)].some(t=>(t||"").toLowerCase().includes(q)));
   else v=v.filter(a=>magFil==="tutti"?true:magFil==="contati"?a.tracciato:!!statoArt(a));
   ordinaArt(v);const gr={};v.forEach(a=>{const c=a.categoria||"Altro";(gr[c]=gr[c]||[]).push(a)});
   const cats=ordinaCat(Object.keys(gr));
-  $("mLista").innerHTML=v.length?cats.map(c=>`<h3 class="mcat">${esc(c)}<small>${gr[c].length}</small></h3><div class="mrighe">${gr[c].map(rigaArt).join("")}</div>`).join("")
+  $("mLista").innerHTML=v.length?gruppi("mag",cats,gr,rigaArt,!!q||magFil==="scorta",xs=>{const f=xs.filter(a=>statoArt(a)==="fin").length,b=xs.filter(a=>statoArt(a)==="basso").length;return (f?`<span class="cb fin">${f} esaurit${f===1?"o":"i"}</span>`:"")+(b?`<span class="cb basso">${b} sotto scorta</span>`:"")})
     :`<p>${!magA.length?"Il magazzino è vuoto: aggiungi gli articoli che comprate con «+ Articolo».":magFil==="scorta"?"Nessun articolo sotto scorta.":magFil==="contati"?"Nessun articolo contato: accendi «Conta» su quelli che riesci a contare.":"Nessun articolo."}</p>`;
 }
 function rigaArt(a){
@@ -874,7 +895,7 @@ $("mCerca").addEventListener("input",disegnaMag);
 $("chiudiMag").addEventListener("click",()=>vai("home"));
 $("mNuovo").addEventListener("click",()=>apriMag("nuovo",null));
 $("mMail").addEventListener("click",()=>apriMag("mail",null));
-$("mOrd").addEventListener("click",()=>apriMag("ordina",null));
+$("mOrd").addEventListener("click",()=>apriMag("cat",{amb:"mag"}));
 $("mDist").addEventListener("click",()=>vai("distinte"));
 $("mgAnnulla").addEventListener("click",()=>chiudiMag());
 $("magDlg").addEventListener("click",e=>{if(e.target.id==="magDlg")chiudiMag()});
@@ -928,10 +949,14 @@ function apriMag(az,a){
     c=`<p style="margin:0">Un articolo che comprate: scorze, creme, granella, lattine, bottiglie, coppette… Poi lo colleghi ai prodotti della cassa nelle Distinte base.</p>
       ${campiArticolo(null)}
       <div class="riga"><label>Quante unità hai adesso (se le conti)<input id="mgQ" type="number" step="0.01" min="0" inputmode="decimal" placeholder="vuoto = non conto"></label><label>Avvisami sotto le<input id="mgSog" type="number" step="0.01" min="0" inputmode="decimal" placeholder="nessun avviso"></label></div>`}
-  else if(az==="ordina"){t="Ordina la vista";ok="Salva ordine";
-    const gr={};ordinaArt([...magA]).forEach(x=>{(gr[x.categoria||"Altro"]=gr[x.categoria||"Altro"]||[]).push(chiaveArt(x))});
-    magOrd={cat:ordinaCat(Object.keys(gr)),prod:gr,mossi:false,aperte:new Set()};
-    c=`<p style="margin:0">Con le frecce sposti le categorie. Tocca «articoli» per ordinare anche quelli dentro una categoria; quelli che non sposti restano in ordine alfabetico.</p><div class="ordL" id="mgOrd"></div>`}
+  else if(az==="cat"){const amb=a.amb,isM=amb==="mag";t=isM?"Categorie del magazzino":"Categorie delle distinte";ok="Salva";
+    const elems=isM?magA:fcA,reg=isM?magCat:fcCat,oc=isM?ordinaCat:ordinaCatFc,gr={};
+    (isM?ordinaArt([...magA]):elems).forEach(x=>{(gr[x.categoria||"Altro"]=gr[x.categoria||"Altro"]||[]).push(isM?chiaveArt(x):x.hr)});
+    const nomi=oc([...new Set([...reg,...Object.keys(gr)])]);nomi.forEach(c=>{gr[c]=gr[c]||[]});
+    magOrd={amb,cat:nomi.map(c=>({nome:c,vecchio:c})),prod:gr,mossi:false,aperte:new Set(),elimina:[],spost:{}};
+    c=`<p style="margin:0">Scrivi sopra il nome per rinominare, frecce per l'ordine, ✕ per eliminare (gli ${isM?"articoli":"prodotti"} che contiene li sposti in un'altra categoria).${isM?" Tocca «articoli» per ordinare anche quelli dentro una categoria.":""}</p>
+      <div class="ordL" id="mgOrd"></div>
+      <div class="ordNuova"><input id="mgCatN" type="text" maxlength="40" placeholder="Nuova categoria" aria-label="Nome nuova categoria" autocapitalize="words"><button type="button" id="mgCatAgg" style="background:var(--soft);color:var(--ink)">+ Aggiungi</button></div>`}
   else if(az==="mail"){t="Avvisi via mail";
     c=`<p style="margin:0">Quando un articolo contato scende sotto la soglia di avviso (la imposti in Modifica), ti arriva una mail. Una sola volta: il prossimo avviso per quell'articolo arriva dopo un carico o una riconta sopra la soglia. Il controllo gira ogni 10 minuti.</p>
       <label>Indirizzo a cui mandare gli avvisi<input id="mgMail" type="email" inputmode="email" maxlength="120" autocomplete="off" placeholder="nome@esempio.it"></label>
@@ -949,18 +974,19 @@ function apriMag(az,a){
       <div id="fcNuovo" hidden class="fcnuovo"><div class="riga"><label>Nome nuovo articolo<input id="fcNN" type="text" maxlength="80" autocapitalize="words"></label><label>Unità<select id="fcNU">${["pz","g","ml","kg","l"].map(x=>`<option>${x}</option>`).join("")}</select></label></div>
         <div class="riga"><label>Categoria<input id="fcNC" type="text" list="mgCats" maxlength="40"></label><div style="display:flex;gap:6px;align-items:flex-end"><button type="button" id="fcNOk" class="ok" style="background:var(--or);color:#fff">Crea e aggiungi</button><button type="button" id="fcNNo" style="background:var(--soft);color:var(--ink)">Annulla</button></div></div></div>
       ${altri.length?`<select id="fcCopia" aria-label="Copia da un altro prodotto"><option value="">Copia gli ingredienti da un altro prodotto…</option>${altri.map(x=>`<option value="${x.hr}">${esc(bello(x.nome))}</option>`).join("")}</select>`:""}
-      <div class="riga"><label>Scarto per il food cost %<input id="fcSc" type="number" step="0.1" min="0" inputmode="decimal" value="${a.scarto_perc??5}"></label><span></span></div>
+      <div class="riga"><label>Scarto per il food cost %<input id="fcSc" type="number" step="0.1" min="0" inputmode="decimal" value="${a.scarto_perc??5}"></label><label>Categoria<input id="fcCatP" type="text" list="fcCats" maxlength="40" value="${esc(a.categoria&&a.categoria!=="Altro"?a.categoria:"")}" placeholder="es. Cannoli"></label></div>
       <div class="mcalc" id="fcTot"></div>`}
   $("mgTit").textContent=t;$("mgCorpo").innerHTML=c;$("mgErr").textContent="";
   $("mgOk").hidden=!ok;$("mgOk").textContent=ok;$("mgAnnulla").textContent=ok?"Annulla":"Chiudi";
   $("mgOk").style.background=az==="spegni"?"var(--red)":"";
   $("magDlg").classList.add("aperto");
-  if(az==="ordina")disegnaOrd();if(az==="dist"){disegnaFcRighe()}calcMag();
+  if(az==="cat")disegnaOrd();if(az==="dist"){disegnaFcRighe()}calcMag();
   if(["accendi","conta","carico","scarto","nuovo"].includes(az))setTimeout(()=>{const f=az==="nuovo"?$("mgNome"):$("mgQ");if(f)f.focus()},60);
 }
-function disegnaOrd(){const o=magOrd,el=$("mgOrd");if(!o||!el)return;const art=k=>magA.find(x=>chiaveArt(x)===k);
-  el.innerHTML=o.cat.map((c,i)=>`<div class="ordC${o.aperte.has(c)?" aperta":""}"><div class="ordR"><span>${esc(c)} <small style="font-weight:400;color:var(--mute)">${o.prod[c].length}</small></span><button type="button" class="apri" data-o="apri" data-c="${i}">articoli</button><button type="button" data-o="cs" data-c="${i}" aria-label="Sposta su" ${i?"":"disabled"}>↑</button><button type="button" data-o="cg" data-c="${i}" aria-label="Sposta giù" ${i<o.cat.length-1?"":"disabled"}>↓</button></div>
-    <div class="ordP">${o.prod[c].map((k,j)=>`<div class="ordR"><span>${esc(nomeArt(art(k)))}</span><button type="button" data-o="ps" data-c="${i}" data-p="${j}" aria-label="Sposta su" ${j?"":"disabled"}>↑</button><button type="button" data-o="pg" data-c="${i}" data-p="${j}" aria-label="Sposta giù" ${j<o.prod[c].length-1?"":"disabled"}>↓</button></div>`).join("")}</div></div>`).join("")}
+function disegnaOrd(){const o=magOrd,el=$("mgOrd");if(!o||!el)return;const isM=o.amb==="mag",art=k=>magA.find(x=>chiaveArt(x)===k);
+  el.innerHTML=o.cat.map((c,i)=>{const n=(o.prod[c.vecchio]||[]).length;return `<div class="ordC${o.aperte.has(c.vecchio)?" aperta":""}"><div class="ordR"><input type="text" value="${esc(c.nome)}" data-cn="${i}" maxlength="40" aria-label="Nome categoria"><small style="color:var(--mute)">${n}</small>${isM&&n>1?`<button type="button" class="apri" data-o="apri" data-c="${i}">articoli</button>`:""}<button type="button" data-o="cs" data-c="${i}" aria-label="Sposta su" ${i?"":"disabled"}>↑</button><button type="button" data-o="cg" data-c="${i}" aria-label="Sposta giù" ${i<o.cat.length-1?"":"disabled"}>↓</button><button type="button" class="del" data-o="del" data-c="${i}" aria-label="Elimina categoria">✕</button></div>
+    ${o.spost[c.vecchio]!=null?`<div class="ordSp">Sposta i ${n} ${isM?"articoli":"prodotti"} in <select data-sp="${i}">${o.cat.filter(x=>x!==c).map(x=>`<option${x.nome===o.spost[c.vecchio]?" selected":""}>${esc(x.nome)}</option>`).join("")}<option${o.spost[c.vecchio]==="Altro"?" selected":""}>Altro</option></select><button type="button" data-o="delok" data-c="${i}" style="background:var(--red);color:#fff;width:auto;padding:0 10px">Elimina</button><button type="button" data-o="delno" data-c="${i}" style="width:auto;padding:0 10px">No</button></div>`:""}
+    ${isM?`<div class="ordP">${(o.prod[c.vecchio]||[]).map((k,j)=>`<div class="ordR"><span>${esc(nomeArt(art(k)))}</span><button type="button" data-o="ps" data-c="${i}" data-p="${j}" aria-label="Sposta su" ${j?"":"disabled"}>↑</button><button type="button" data-o="pg" data-c="${i}" data-p="${j}" aria-label="Sposta giù" ${j<o.prod[c.vecchio].length-1?"":"disabled"}>↓</button></div>`).join("")}</div>`:""}</div>`}).join("")||`<p class="nota-d">Nessuna categoria.</p>`}
 function calcMag(){if(!magAz)return;const {az,a}=magAz;
   const ce=$("mgCost");if(ce){const cq=num($("mgCQ")?.value),pr=num($("mgPr")?.value),un=$("mgU")?.value||"pz";ce.hidden=pr==null;if(pr!=null)ce.innerHTML=`Costo per ${esc(un)}: <b>${eur4(pr/(cq||1))}</b>${cq?` (${eur(pr)} ÷ ${qn(cq)} ${esc(un)})`:""}`}
   if(az==="dist")return calcFc();
@@ -969,7 +995,7 @@ function calcMag(){if(!magAz)return;const {az,a}=magAz;
   if(az==="accendi"){el.innerHTML=`Partenza: <b>${qn(qu)} ${u}</b>${inConf(a,qu)}`;return}
   const nuovo=az==="conta"?qu:az==="carico"?(a.in_negozio||0)+qu:(a.in_negozio||0)-qu;
   el.innerHTML=`${unitaScelta()==="conf"?`${qn(q)} ${esc(confN(a))} = ${qn(qu)} ${u} · `:""}Dopo: <b>${qn(nuovo)} ${u}</b>${inConf(a,nuovo)}`}
-$("mgCorpo").addEventListener("input",e=>{const x=e.target.dataset?.fq;if(x!=null){fcRig[+x].quantita=num(e.target.value);const r=e.target.closest(".fcrow");if(r){const ar=magA.find(y=>y.id===fcRig[+x].articolo),cu=costoUnit(ar);r.querySelector(".fcc").textContent=cu!=null&&fcRig[+x].quantita?eur4(cu*fcRig[+x].quantita):"—"}}calcMag()});
+$("mgCorpo").addEventListener("input",e=>{if(e.target.dataset?.cn!=null&&magOrd){magOrd.cat[+e.target.dataset.cn].nome=e.target.value;return}const x=e.target.dataset?.fq;if(x!=null){fcRig[+x].quantita=num(e.target.value);const r=e.target.closest(".fcrow");if(r){const ar=magA.find(y=>y.id===fcRig[+x].articolo),cu=costoUnit(ar);r.querySelector(".fcc").textContent=cu!=null&&fcRig[+x].quantita?eur4(cu*fcRig[+x].quantita):"—"}}calcMag()});
 $("mgCorpo").addEventListener("change",async e=>{
   if(e.target.id==="fcAgg"){const v=e.target.value;e.target.value="";if(v==="__nuovo"){$("fcNuovo").hidden=false;$("fcNN").focus();return}
     if(v&&!fcRig.some(r=>String(r.articolo)===v)){fcRig.push({articolo:+v,quantita:null});disegnaFcRighe();setTimeout(()=>$("fcRighe").querySelector(`[data-fq="${fcRig.length-1}"]`)?.focus(),30)}return}
@@ -979,11 +1005,17 @@ $("mgCorpo").addEventListener("change",async e=>{
   calcMag()});
 $("mgCorpo").addEventListener("click",async e=>{
   const un=e.target.closest("#mgUn button");if(un){for(const b of $("mgUn").children)b.setAttribute("aria-pressed",b===un);calcMag();return}
-  const ob=e.target.closest("button[data-o]");if(ob&&magOrd){const o=magOrd,i=+ob.dataset.c,c=o.cat[i],sw=(arr,x,y)=>{[arr[x],arr[y]]=[arr[y],arr[x]]};
-    if(ob.dataset.o==="apri")o.aperte.has(c)?o.aperte.delete(c):o.aperte.add(c);
-    else if(ob.dataset.o==="cs")sw(o.cat,i,i-1);else if(ob.dataset.o==="cg")sw(o.cat,i,i+1);
-    else{const j=+ob.dataset.p;sw(o.prod[c],j,ob.dataset.o==="ps"?j-1:j+1);o.mossi=true}
+  const ob=e.target.closest("button[data-o]");if(ob&&magOrd){const o=magOrd,i=+ob.dataset.c,c=o.cat[i],sw=(arr,x,y)=>{[arr[x],arr[y]]=[arr[y],arr[x]]},op=ob.dataset.o;
+    if(op==="apri")o.aperte.has(c.vecchio)?o.aperte.delete(c.vecchio):o.aperte.add(c.vecchio);
+    else if(op==="cs")sw(o.cat,i,i-1);else if(op==="cg")sw(o.cat,i,i+1);
+    else if(op==="del"){const n=(o.prod[c.vecchio]||[]).length;if(!n){o.cat.splice(i,1);if(c.vecchio)o.elimina.push({nome:c.vecchio,sposta_in:"Altro"})}else o.spost[c.vecchio]=(o.cat.find(x=>x!==c)?.nome)||"Altro"}
+    else if(op==="delno")delete o.spost[c.vecchio];
+    else if(op==="delok"){const dest=ob.parentElement.querySelector("select").value;o.elimina.push({nome:c.vecchio,sposta_in:dest});
+      const d=o.cat.find(x=>x.nome===dest);if(d){o.prod[d.vecchio]=(o.prod[d.vecchio]||[]).concat(o.prod[c.vecchio]||[])}delete o.spost[c.vecchio];o.cat.splice(i,1)}
+    else{const j=+ob.dataset.p,ar=o.prod[c.vecchio];sw(ar,j,op==="ps"?j-1:j+1);o.mossi=true}
     disegnaOrd();return}
+  if(e.target.id==="mgCatAgg"&&magOrd){const n=$("mgCatN").value.trim();if(!n)return;if(magOrd.cat.some(x=>x.nome.toLowerCase()===n.toLowerCase())){$("mgErr").textContent="Esiste già.";return}
+    magOrd.cat.push({nome:n,vecchio:null});magOrd.prod[n]=magOrd.prod[n]||[];$("mgCatN").value="";$("mgErr").textContent="";disegnaOrd();return}
   const fd=e.target.closest("button[data-fdel]");if(fd){fcRig.splice(+fd.dataset.fdel,1);disegnaFcRighe();return}
   if(e.target.id==="fcNNo"){$("fcNuovo").hidden=true;return}
   if(e.target.id==="fcNOk"){const nome=$("fcNN").value.trim();if(!nome){$("mgErr").textContent="Scrivi il nome del nuovo articolo.";return}
@@ -1015,23 +1047,29 @@ $("formMag").addEventListener("submit",async e=>{e.preventDefault();if(!magAz)re
       await rpc("mag_movimento",{p_pwd:pwdD,p_articolo:a.id,p_tipo:az,p_qta:qu,p_nota:[un,nt].filter(Boolean).join(" · ")||null})}
     else if(az==="set"){const o=art();if(!o.nome)return err("Scrivi il nome.");await rpc("mag_salva",{p_pwd:pwdD,p:{id:a.id,...o}})}
     else if(az==="nuovo"){const o=art();if(!o.nome)return err("Scrivi il nome.");await rpc("mag_salva",{p_pwd:pwdD,p:{...o,...(q!=null?{tracciato:true,conteggio:q,nota:"inizio conteggio"}:{})}})}
-    else if(az==="ordina"){const o=magOrd,prod=o.mossi?o.cat.flatMap(c=>o.prod[c]).map(k=>({id:magA.find(y=>chiaveArt(y)===k).id})):null;
-      await rpc("mag_ordina",{p_pwd:pwdD,p:{categorie:o.cat,...(prod?{prodotti:prod}:{})}})}
+    else if(az==="cat"){const o=magOrd;if(o.cat.some(x=>!x.nome.trim()))return err("Ogni categoria deve avere un nome.");
+      const nomi=o.cat.map(x=>x.nome.trim().toLowerCase());if(new Set(nomi).size!==nomi.length)return err("Ci sono due categorie con lo stesso nome.");
+      if(Object.keys(o.spost).length)return err("Conferma o annulla l'eliminazione della categoria.");
+      const prod=o.amb==="mag"&&o.mossi?o.cat.flatMap(c=>o.prod[c.vecchio]||[]).map(k=>({id:magA.find(y=>chiaveArt(y)===k).id})):null;
+      await rpc("cat_salva",{p_pwd:pwdD,p_ambito:o.amb,p:{categorie:o.cat.map(x=>({nome:x.nome.trim(),vecchio:x.vecchio})),elimina:o.elimina,...(prod?{prodotti:prod}:{})}});
+      o.cat.forEach(x=>{if(x.vecchio&&x.vecchio!==x.nome.trim()&&catAperte[o.amb].delete(x.vecchio))catAperte[o.amb].add(x.nome.trim())});salvaAperte(o.amb);
+      chiudiMag();if(o.amb==="fc"){await caricaFc()}else await caricaMag();return}
     else if(az==="mail"){await rpc("mag_mail_salva",{p_pwd:pwdD,p_mail:$("mgMail").value});chiudiMag();return}
     else if(az==="dist"){if(fcRig.some(r=>!(r.quantita>0)))return err("Scrivi la quantità di ogni ingrediente (più di zero).");
-      await rpc("fc_salva",{p_pwd:pwdD,p:{hr:a.hr,righe:fcRig,scarto_perc:num($("fcSc").value)??5}});chiudiMag();await caricaFc();return}
+      await rpc("fc_salva",{p_pwd:pwdD,p:{hr:a.hr,righe:fcRig,scarto_perc:num($("fcSc").value)??5,categoria:$("fcCatP").value.trim()}});chiudiMag();await caricaFc();return}
     chiudiMag();await caricaMag();
   }catch(x){err(errMsg(x))}
 });
 // ---------- DISTINTE BASE E FOOD COST ----------
-let fcA=[],fcRig=[],fcFil="vendute";
+let fcA=[],fcCat=[],fcRig=[],fcFil="vendute";
+const ordinaCatFc=cs=>cs.sort((x,y)=>{const i=fcCat.indexOf(x),j=fcCat.indexOf(y);return (i<0)-(j<0)||(i<0?(x==="Altro")-(y==="Altro")||x.localeCompare(y):i-j)});
 const FCFIL=[["vendute","Più venduti"],["dafare","Senza distinta"],["fatte","Con distinta"],["tutti","Tutti"]];
 function costoFc(p,righe=p.righe){if(!righe?.length)return null;let c=0,manca=0;
   for(const r of righe){const ar=magA.find(x=>x.id===Number(r.articolo)),cu=costoUnit(ar);if(cu==null||!(Number(r.quantita)>0)){manca++;continue}c+=cu*Number(r.quantita)}
   const sc=Number(p.scarto_perc??5),tot=c*(1+sc/100),netto=p.prezzo!=null?Number(p.prezzo)/(1+Number(p.iva||0)/100):null;
   return{ingr:c,tot,manca,netto,fc:netto?tot/netto*100:null,margine:netto!=null?netto-tot:null}}
 async function caricaFc(){$("fAgg").textContent="Carico…";
-  try{const [r]=await Promise.all([rpc("fc_elenco",{p_pwd:pwdD}),prendiArticoli()]);fcA=(r||[]).map(p=>({...p,prezzo:p.prezzo==null?null:Number(p.prezzo),venduti_30:Number(p.venduti_30||0)}));
+  try{const [r]=await Promise.all([rpc("fc_elenco",{p_pwd:pwdD}),prendiArticoli()]);fcCat=Array.isArray(r)?[]:(r?.categorie||[]);fcA=(Array.isArray(r)?r:(r?.prodotti||[])).map(p=>({...p,categoria:p.categoria||p.reparto||"Altro",prezzo:p.prezzo==null?null:Number(p.prezzo),venduti_30:Number(p.venduti_30||0)}));
     $("fAgg").textContent="Ogni vendita in cassa scarica dal magazzino gli ingredienti della sua distinta";disegnaFc()}
   catch(e){$("fAgg").textContent="";$("fLista").innerHTML=`<p>${/function|does not exist/.test(e.message||"")?"Manca l'aggiornamento SQL delle distinte (aggiornamento-distinte.sql): eseguilo in Supabase.":"Errore di collegamento. Riprova."}</p>`}}
 function disegnaFc(){
@@ -1044,12 +1082,14 @@ function disegnaFc(){
   if(!q)v=v.filter(p=>fcFil==="dafare"?!p.righe.length:fcFil==="fatte"?p.righe.length:fcFil==="vendute"?p.venduti_30>0:true);
   const riga=p=>{const c=costoFc(p),ing=p.righe.map(r=>{const ar=magA.find(x=>x.id===Number(r.articolo));return `${qn(r.quantita)} ${esc(ar?.unita||"")} ${esc(ar?.nome||"?")}`}).join(" · ");
     const fcCls=c?.fc==null?"":c.fc>35?"alto":c.fc>28?"medio":"ok";
-    return `<div class="rg fcrg ${p.righe.length?"on":"off"}" data-hr="${p.hr}"><button type="button" class="rgN" data-a="dist"><span class="pt"></span><span><b>${esc(bello(p.nome))}</b><small>${p.prezzo!=null?eur(p.prezzo):""}${p.venduti_30?" · "+qn(p.venduti_30)+" venduti in 30 giorni":""}${ing?"<br>"+ing:" · nessuna distinta"}</small></span></button>
+    return `<div class="rg fcrg ${p.righe.length?"on":"off"}" data-hr="${p.hr}"><button type="button" class="rgN" data-a="dist"><span class="pt"></span><span><b>${esc(bello(p.nome))}</b><small>${[p.prezzo!=null?eur(p.prezzo):"",p.venduti_30?qn(p.venduti_30)+" venduti in 30 giorni":"",ing?"":"nessuna distinta"].filter(Boolean).join(" · ")}${ing?"<br>"+ing:""}</small></span></button>
       <div class="rgQ">${c?`<b class="fc ${fcCls}">${c.fc!=null&&!c.manca?qn(c.fc)+"%":"—"}</b>${c.manca?(c.manca===1?"manca 1 prezzo":`mancano ${c.manca} prezzi`):`costo ${eur(c.tot)}`}`:"—"}</div><span></span>
       <div class="rgA"><button type="button" class="${p.righe.length?"":"pri"}" data-a="dist">${p.righe.length?"Modifica":"Crea distinta"}</button></div></div>`};
   if(fcFil==="vendute"&&!q)v.sort((a,b)=>b.venduti_30-a.venduti_30);
-  const gr={};v.forEach(p=>{const c=p.reparto||"Altro";(gr[c]=gr[c]||[]).push(p)});
-  $("fLista").innerHTML=v.length?(fcFil==="vendute"&&!q?`<div class="mrighe" style="margin-top:12px">${v.map(riga).join("")}</div>`:Object.keys(gr).sort().map(c=>`<h3 class="mcat">${esc(c)}<small>${gr[c].length}</small></h3><div class="mrighe">${gr[c].map(riga).join("")}</div>`).join("")):"<p>Nessun prodotto.</p>";
+  const gr={};v.forEach(p=>{const c=p.categoria||"Altro";(gr[c]=gr[c]||[]).push(p)});
+  $("fcCats").innerHTML=ordinaCatFc([...new Set([...fcCat,...fcA.map(p=>p.categoria)].filter(c=>c&&c!=="Altro"))]).map(c=>`<option value="${esc(c)}">`).join("");
+  document.querySelector('.apch button[data-ap=fc]').parentElement.hidden=fcFil==="vendute"&&!q;
+  $("fLista").innerHTML=v.length?(fcFil==="vendute"&&!q?`<div class="mrighe" style="margin-top:12px">${v.map(riga).join("")}</div>`:gruppi("fc",ordinaCatFc(Object.keys(gr)),gr,riga,!!q,xs=>{const sz=xs.filter(p=>!p.righe.length).length;return sz?`<span class="cb vuote">${sz} senza distinta</span>`:""})):"<p>Nessun prodotto.</p>";
 }
 function disegnaFcRighe(){const el=$("fcRighe");if(!el)return;
   el.innerHTML=fcRig.length?fcRig.map((r,i)=>{const ar=magA.find(x=>x.id===r.articolo),cu=costoUnit(ar);
@@ -1067,6 +1107,7 @@ $("fFil").addEventListener("click",e=>{const b=e.target.closest("button[data-f]"
 $("fCerca").addEventListener("input",disegnaFc);
 $("chiudiFc").addEventListener("click",()=>vai("home"));
 $("fMag").addEventListener("click",()=>vai("magazzino"));
+$("fCatB").addEventListener("click",()=>apriMag("cat",{amb:"fc"}));
 // disponibili nel modulo prenotazioni (basta il PIN)
 let magDisp=null;
 async function caricaDisp(){try{magDisp=(await rpc("mag_disponibili"))||{}}catch(e){magDisp={}}aggiornaListino()}
