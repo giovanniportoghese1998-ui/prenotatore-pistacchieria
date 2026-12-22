@@ -203,7 +203,7 @@ main{padding:12px 0 60px}
 <div id="dash" role="dialog" aria-modal="true" aria-label="Dashboard">
   <div class="testa"><div class="wrap"><h2>Dashboard</h2><button type="button" id="chiudiDash">Torna alle prenotazioni</button></div></div>
   <div class="wrap" style="padding-bottom:40px">
-    <div class="dtabs" id="dTabs"><button type="button" data-v="vendite" aria-pressed="true">Vendite e incassi</button><button type="button" data-v="forn" aria-pressed="false">Ordine fornitore</button></div>
+    <div class="dtabs" id="dTabs" style="flex-wrap:wrap"><button type="button" data-v="cassa" aria-pressed="false">Cassa (scontrini)</button><button type="button" data-v="vendite" aria-pressed="true">Prenotazioni</button><button type="button" data-v="forn" aria-pressed="false">Ordine fornitore</button></div>
     <div class="periodi" id="dPer"></div>
     <div id="dCorpo"></div>
   </div>
@@ -476,18 +476,19 @@ function rangeD(){const o=oggi();
   if(perD==="tutto")return ["0000-01-01","9999-12-31"];
   return [dDal||"0000-01-01",dAl||"9999-12-31"];}
 function pannelloPer(){
-  const opz=vistaD==="vendite"?[["oggi","Oggi"],["7","Ultimi 7 giorni"],["mese","Questo mese"],["tutto","Tutto"]]:[["oggi","Oggi"],["domani","Domani"],["7","Prossimi 7 giorni"],["tutto","Tutti i futuri"]];
+  const opz=vistaD!=="forn"?[["oggi","Oggi"],["7","Ultimi 7 giorni"],["mese","Questo mese"],["tutto","Tutto"]]:[["oggi","Oggi"],["domani","Domani"],["7","Prossimi 7 giorni"],["tutto","Tutti i futuri"]];
   $("dPer").innerHTML=opz.map(([k,t])=>`<button type="button" data-p="${k}" aria-pressed="${perD===k}">${t}</button>`).join("")+
    `<label>Dal <input type="date" id="dDal" value="${esc(dDal)}"></label><label>Al <input type="date" id="dAl" value="${esc(dAl)}"></label>`;
 }
 $("dPer").addEventListener("click",e=>{const b=e.target.closest("button[data-p]");if(!b)return;perD=b.dataset.p;dDal=dAl="";disegnaDash()});
 $("dPer").addEventListener("change",e=>{if(e.target.id==="dDal")dDal=e.target.value;if(e.target.id==="dAl")dAl=e.target.value;perD="custom";disegnaDash()});
-$("dTabs").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;vistaD=b.dataset.v;perD=vistaD==="forn"?"7":"mese";dDal=dAl="";for(const x of $("dTabs").children)x.setAttribute("aria-pressed",x===b);disegnaDash()});
+$("dTabs").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;vistaD=b.dataset.v;delete $("dCorpo").dataset.cassa;perD=vistaD==="forn"?"7":"mese";dDal=dAl="";for(const x of $("dTabs").children)x.setAttribute("aria-pressed",x===b);disegnaDash()});
 function barre(rows,max,fmt,k="v"){return `<div class="barre">${rows.map(r=>`<div class="barra"><span>${esc(r.n)}</span><span class="t"><i style="width:${max?Math.max(2,r[k]/max*100):0}%"></i></span><span class="v">${fmt(r)}</span></div>`).join("")}</div>`}
 function disegnaDash(){
   pannelloPer();
   let [a,b]=rangeD();
   if(vistaD==="forn"&&perD==="tutto")a=oggi();
+  if(vistaD==="cassa")return disegnaCassa(a,b);
   const ord=righe.filter(p=>p.ritiro&&p.ritiro>=a&&p.ritiro<=b);
   if(vistaD==="vendite"){
     const conPrezzo=ord.filter(p=>p.totale!=null);
@@ -538,12 +539,43 @@ function disegnaDash(){
 }
 $("apriDash").addEventListener("click",()=>{$("dPwd").value="";$("dErr").textContent="";$("dashPwd").classList.add("aperto");$("dPwd").focus()});
 $("dAnnulla").addEventListener("click",()=>$("dashPwd").classList.remove("aperto"));
-$("chiudiDash").addEventListener("click",()=>$("dash").classList.remove("aperto"));
+$("chiudiDash").addEventListener("click",()=>{$("dash").classList.remove("aperto");pwdD=""});
 $("formDash").addEventListener("submit",async e=>{e.preventDefault();$("dErr").textContent="Verifica…";
-  try{const ok=await rpc("verifica_admin",{p_pwd:$("dPwd").value.trim()});
+  try{const pw=$("dPwd").value.trim();const ok=await rpc("verifica_admin",{p_pwd:pw});
     if(!ok){$("dErr").textContent="Password errata";return}
+    pwdD=pw;
     $("dashPwd").classList.remove("aperto");$("dPwd").value="";await carica();$("dash").classList.add("aperto");disegnaDash();
   }catch(err){$("dErr").textContent="Errore di collegamento"}});
+// ---------- CASSA (dati HyperRetail) ----------
+let pwdD="",giroCassa=0;
+async function disegnaCassa(a,b){
+  const g=++giroCassa;
+  if(a<"2000-01-01")a="2000-01-01";if(b>"2100-12-31")b="2100-12-31";
+  if(!$("dCorpo").dataset.cassa)$("dCorpo").innerHTML="<p>Carico i dati della cassa…</p>";
+  let d;
+  try{d=await rpc("cassa_riepilogo",{p_pwd:pwdD,p_dal:a,p_al:b})}
+  catch(err){if(g===giroCassa)$("dCorpo").innerHTML="<p>Non riesco a leggere i dati della cassa. Controlla che il ponte sia installato.</p>";return}
+  if(g!==giroCassa||vistaD!=="cassa")return;
+  $("dCorpo").dataset.cassa="1";
+  const t=d.totali||{},tot=(+t.scontrini||0)+(+t.preconti||0);
+  const pr=(d.prodotti||[]).map(x=>({n:x.nome,v:+x.qta,e:+x.importo,m:x.magazzino}));
+  const gi=(d.giorni||[]).map(x=>({n:gm(x.giorno),v:(+x.scontrini)+(+x.preconti),s:+x.scontrini,p:+x.preconti,o:x.n}));
+  const ore=(d.ore||[]).map(x=>({n:String(x.ora).padStart(2,"0")+":00",v:+x.totale,o:x.n}));
+  const pg=(d.pagamenti||[]).map(x=>({n:x.forma,v:+x.importo,o:x.n}));
+  const qf=v=>Number.isInteger(v)?v:v.toLocaleString("it-IT",{maximumFractionDigits:2});
+  $("dCorpo").innerHTML=`<div class="kpi">
+      <div><b>${eur(tot)}</b><small>vendite totali</small></div>
+      <div><b>${eur(+t.scontrini||0)}</b><small>con scontrino (${t.n_scontrini||0})</small></div>
+      <div><b>${eur(+t.preconti||0)}</b><small>con fattura · preconti (${t.n_preconti||0})</small></div>
+      <div><b>${eur(t.n_scontrini?(+t.scontrini)/t.n_scontrini:0)}</b><small>scontrino medio</small></div>
+      <div><b>${eur(t.giorni?tot/t.giorni:0)}</b><small>media al giorno</small></div></div>
+    <div class="blocco"><h3>Incassi per forma di pagamento</h3>${pg.length?barre(pg,Math.max(...pg.map(x=>x.v)),r=>`${eur(r.v)} <small>· ${r.o} pag.</small>`):"<p>Nessun pagamento nel periodo.</p>"}</div>
+    <div class="blocco"><h3>Prodotti venduti in cassa</h3>${pr.length?barre(pr,Math.max(...pr.map(x=>x.e)),r=>`${qf(r.v)} pz <small>· ${eur(r.e)}${r.m?"":" · a reparto"}</small>`,"e"):"<p>Nessuna vendita nel periodo.</p>"}
+      <p class="nota-d">"A reparto" = importo battuto sul reparto senza scegliere il prodotto: conta negli incassi ma non nei pezzi.</p></div>
+    <div class="blocco"><h3>Vendite per giorno</h3>${gi.length?barre(gi,Math.max(...gi.map(x=>x.v)),r=>`${eur(r.v)} <small>· ${r.o} doc.${r.p?" · fatt. "+eur(r.p):""}</small>`):"<p>Nessuna vendita nel periodo.</p>"}</div>
+    <div class="blocco"><h3>Fasce orarie</h3>${ore.length?barre(ore,Math.max(...ore.map(x=>x.v)),r=>`${eur(r.v)} <small>· ${r.o} doc.</small>`):"<p>Nessuna vendita nel periodo.</p>"}</div>
+    <p class="nota-d">Dati letti da HyperRetail dal ponte della cassa${d.aggiornato?" · ultimo aggiornamento "+esc(d.aggiornato):""}. "Con scontrino" deve combaciare con la chiusura fiscale; le chiusure e gli annulli sono esclusi.</p>`;
+}
 const CFG=window.CONFIG||{};
 let pin="";try{pin=localStorage.getItem("pist-pin")||""}catch(e){}
 async function rpc(fn,args={}){
