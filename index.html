@@ -394,6 +394,7 @@ main{padding:12px 0 60px}
 #mgCorpo{display:grid;gap:12px}
 .grande input{font-size:28px;text-align:center;font-weight:700}
 .sto{display:grid;gap:4px;max-height:50vh;overflow-y:auto}
+.sto .evs{background:var(--card);border:1px solid var(--line)}.sto .evc{background:#e9f5ec}
 .sto div{display:flex;justify-content:space-between;gap:8px;background:var(--soft);border-radius:10px;padding:6px 10px;font-size:14px}
 .mcalc{background:var(--soft);border-radius:14px;padding:10px 12px;font-size:14px}
 </style>
@@ -913,8 +914,15 @@ function apriMag(az,a){
   else if(az==="sto"){t="Storico · "+n;ok="";c=`<p>Carico…</p>`;
     rpc("mag_storico",{p_pwd:pwdD,p_articolo:a.id}).then(r=>{if(magAz?.az!=="sto")return;const M={conteggio:"Contati",carico:"Carico +",scarto:"Scarto −"};
       const g={};(r.vendite||[]).forEach(v=>{(g[v.giorno]=g[v.giorno]||[]).push(v)});
-      $("mgCorpo").innerHTML=`<div class="sez">Movimenti</div><div class="sto">${(r.movimenti||[]).map(m=>`<div><span>${dataOra(m.quando)} · ${M[m.tipo]}${m.nota?` <small>(${esc(m.nota)})</small>`:""}</span><b>${qn(m.qta)} ${u}</b></div>`).join("")||"<p>Nessun movimento.</p>"}</div>
-        <div class="sez">Scaricato dalle vendite, ultimi 30 giorni</div><div class="sto">${Object.keys(g).sort().reverse().map(d=>`<div><span>${esc(nomeGiorno(d))}<small style="display:block;color:var(--mute)">${g[d].map(v=>esc(bello(v.nome||""))+" "+qn(v.qta)).join(" · ")}</small></span><b>${qn(g[d].reduce((s,v)=>s+Number(v.qta),0))} ${u}</b></div>`).join("")||"<p>Nessuna vendita.</p>"}</div>`}).catch(()=>{$("mgCorpo").innerHTML="<p>Errore di collegamento.</p>"})}
+      // movimenti e scontrini dall'ultima conta, con il saldo dopo ognuno (ricostruito all'indietro da quello attuale)
+      const ev=(r.movimenti||[]).map(m=>({...m,t:new Date(m.quando).getTime(),k:"m"})).concat((r.scontrini||[]).map(x=>({...x,t:new Date(x.quando).getTime(),k:"s"}))).sort((x,y)=>y.t-x.t);
+      const iC=ev.findIndex(x=>x.k==="m"&&x.tipo==="conteggio");let saldo=a.tracciato&&a.in_negozio!=null?Number(a.in_negozio):null;
+      const righeEv=ev.map((x,i)=>{const dopo=i<=iC||iC<0?saldo:null;if(saldo!=null&&(i<iC||iC<0)){const q=Number(x.qta);saldo=x.k==="s"||x.tipo==="scarto"?saldo+q:x.tipo==="carico"?saldo-q:saldo}
+        const sal=dopo!=null&&(iC<0||i<=iC)?`<small style="display:block;color:var(--mute);text-align:right;font-weight:400">restano ${qn(dopo)}</small>`:"";
+        if(x.k==="s")return `<div class="evs"><span>${dataOra(x.quando)} · ${x.tipo==="P"?"Preconto":"Scontrino"} n. ${esc(x.numero)}<small style="display:block;color:var(--mute)">${(x.righe||[]).map(y=>qn(y.pezzi)+" × "+esc(bello(y.nome||""))+(Number(y.scarico)!==Number(y.pezzi)?" ("+qn(y.scarico)+" "+u+")":"")).join(" · ")}</small></span><b>−${qn(x.qta)} ${u}${sal}</b></div>`;
+        return `<div class="${x.tipo==="conteggio"?"evc":""}"><span>${dataOra(x.quando)} · ${M[x.tipo]}${x.nota?` <small>(${esc(x.nota)})</small>`:""}</span><b>${x.tipo==="scarto"?"−":x.tipo==="carico"?"+":""}${qn(x.qta)} ${u}${x.tipo==="conteggio"&&i===iC?`<small style="display:block;color:var(--mute);text-align:right;font-weight:400">punto di partenza</small>`:sal}</b></div>`});
+      $("mgCorpo").innerHTML=`<div class="sez">Movimenti e vendite${iC>=0?" dall'ultima conta":""}</div><div class="sto">${righeEv.join("")||"<p>Nessun movimento.</p>"}</div>
+        <div class="sez">Totale scaricato per giorno, ultimi 30 giorni</div><div class="sto">${Object.keys(g).sort().reverse().map(d=>`<div><span>${esc(nomeGiorno(d))}<small style="display:block;color:var(--mute)">${g[d].map(v=>esc(bello(v.nome||""))+" "+qn(v.qta)).join(" · ")}</small></span><b>${qn(g[d].reduce((s,v)=>s+Number(v.qta),0))} ${u}</b></div>`).join("")||"<p>Nessuna vendita.</p>"}</div>`}).catch(()=>{$("mgCorpo").innerHTML="<p>Errore di collegamento.</p>"})}
   else if(az==="nuovo"){t="Nuovo articolo";ok="Aggiungi";
     c=`<p style="margin:0">Un articolo che comprate: scorze, creme, granella, lattine, bottiglie, coppette… Poi lo colleghi ai prodotti della cassa nelle Distinte base.</p>
       ${campiArticolo(null)}
@@ -1002,8 +1010,8 @@ $("formMag").addEventListener("submit",async e=>{e.preventDefault();if(!magAz)re
     if(az==="accendi"){if(q==null||q<0)return err("Scrivi quanti ne hai adesso.");await rpc("mag_salva",{p_pwd:pwdD,p:{id:a.id,soglia:num($("mgSog").value)??"",tracciato:true,conteggio:qtaInUnita(a,q),nota:"inizio conteggio"}})}
     else if(az==="spegni")await rpc("mag_salva",{p_pwd:pwdD,p:{id:a.id,tracciato:false}});
     else if(az==="conta"||az==="carico"||az==="scarto"){if(q==null||q<0)return err("Scrivi una quantità.");if(az!=="conta"&&q===0)return err("Scrivi una quantità maggiore di zero.");
-      const qu=qtaInUnita(a,q),un=unitaScelta()==="conf"?` (${qn(q)} ${confN(a)})`:"";
-      await rpc("mag_movimento",{p_pwd:pwdD,p_articolo:a.id,p_tipo:az,p_qta:qu,p_nota:(($("mgNota")?.value.trim()||"")+un).trim()||null})}
+      const qu=qtaInUnita(a,q),un=unitaScelta()==="conf"?`${qn(q)} × ${confN(a)}`:"",nt=$("mgNota")?.value.trim()||"";
+      await rpc("mag_movimento",{p_pwd:pwdD,p_articolo:a.id,p_tipo:az,p_qta:qu,p_nota:[un,nt].filter(Boolean).join(" · ")||null})}
     else if(az==="set"){const o=art();if(!o.nome)return err("Scrivi il nome.");await rpc("mag_salva",{p_pwd:pwdD,p:{id:a.id,...o}})}
     else if(az==="nuovo"){const o=art();if(!o.nome)return err("Scrivi il nome.");await rpc("mag_salva",{p_pwd:pwdD,p:{...o,...(q!=null?{tracciato:true,conteggio:q,nota:"inizio conteggio"}:{})}})}
     else if(az==="ordina"){const o=magOrd,prod=o.mossi?o.cat.flatMap(c=>o.prod[c]).map(k=>({id:magA.find(y=>chiaveArt(y)===k).id})):null;
