@@ -219,6 +219,37 @@ main{padding:12px 0 60px}
 #home .piede{text-align:center;color:var(--mute);font-size:13px;padding-bottom:30px}
 #home .piede button{background:none;color:inherit;text-decoration:underline;min-height:32px;padding:0 6px}
 .cmp{font:500 13px Poppins,sans-serif;display:block;margin-top:2px}
+.kpi .proi{background:#fff4e8;border-color:#ffd2ad}.kpi .proi b{color:#e8590c}
+.graf{width:100%;min-width:0;overflow:hidden;min-height:190px;color:var(--ink)}
+.graf svg{display:block}
+.leg{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--mute);margin:-4px 0 8px}
+.leg span{display:inline-flex;align-items:center;gap:6px}.leg i{display:inline-block;width:16px;height:4px;border-radius:2px}
+.tit{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:6px}.tit h3{margin:0}
+.sel{display:flex;gap:6px;align-items:center;font-size:13px;color:var(--mute);flex-wrap:wrap}
+.sel button{min-height:36px;padding:0 12px;background:var(--soft);color:var(--ink);font-size:13px}
+.sel button[aria-pressed=true]{background:var(--or);color:#fff}
+.impilate{display:grid;gap:8px}
+.imp{display:grid;grid-template-columns:minmax(0,110px) minmax(0,1fr) auto;gap:10px;align-items:center;font-size:14px}
+.imp .t{display:flex;height:16px;border-radius:6px;overflow:hidden;background:var(--soft)}.imp .t i{display:block;height:100%}
+.imp .v{font-weight:600;white-space:nowrap}
+.sett{display:grid;gap:8px}
+.sw{display:grid;grid-template-columns:minmax(0,130px) minmax(0,1fr) auto 70px;gap:10px;align-items:center;font-size:14px}
+.sw .t{height:14px;background:var(--soft);border-radius:999px;overflow:hidden}.sw .t i{display:block;height:100%;background:var(--or)}
+.sw small{color:var(--mute)}.sw .cmp{margin:0;text-align:right}
+.calore{display:grid;gap:3px;font-size:11px}
+.calore .ch,.calore .cg{color:var(--mute);text-align:center;align-self:center}.calore .cg{text-align:left;font-weight:600}
+.calore .cc{border-radius:5px;min-height:30px;display:grid;place-items:center;background:var(--soft)}
+.dueC{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr));gap:16px}
+.dueC h4{margin:4px 0 8px;font-size:16px}
+.var{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--line);font-size:15px}
+.su{color:var(--pist)}.giu{color:var(--red)}
+.meteo{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
+.mg{display:grid;justify-items:center;gap:2px;text-align:center;background:var(--soft);border-radius:18px;padding:10px 6px;font-size:13px}
+.mg b{font-size:14px}.mg .tm{font-weight:600;font-size:15px}.mg .pp{color:var(--mute);font-size:12px}
+.mg.pioggia{background:#e4eef7}
+.mg .st{width:60%;height:60px;display:flex;align-items:flex-end;background:rgba(0,83,51,.07);border-radius:6px;margin-top:6px}.mg .st i{display:block;width:100%;background:var(--or);border-radius:6px}
+.mg .sv{font-weight:600;font-size:12px}.mg .pr{font-size:11px;color:#e8590c}
+@media(max-width:760px){.meteo{grid-template-columns:repeat(4,minmax(0,1fr))}.sw{grid-template-columns:minmax(0,1fr) auto 60px}.sw .t{grid-column:1/-1;grid-row:2}}
 .cmp.su{color:var(--pist)}.cmp.giu{color:var(--red)}
 .pren-oggi{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
 .pren-oggi div{background:var(--soft);border-radius:16px;padding:10px 14px}
@@ -515,6 +546,8 @@ let vistaD="oggi",perD="mese",dDal="",dAl="";
 const addG=(s,n)=>{const [y,m,d]=s.split("-").map(Number);return iso(new Date(y,m-1,d+n))};
 function rangeD(){const o=oggi();
   if(perD==="oggi")return [o,o];
+  if(perD==="30")return [addG(o,-29),o];
+  if(perD==="90")return [addG(o,-89),o];
   if(perD==="7")return vistaD==="forn"?[o,addG(o,6)]:[addG(o,-6),o];
   if(perD==="mese")return [o.slice(0,8)+"01",addG(addG(o.slice(0,8)+"01",40).slice(0,8)+"01",-1)];
   if(perD==="domani")return [addG(o,1),addG(o,1)];
@@ -523,13 +556,13 @@ function rangeD(){const o=oggi();
 function pannelloPer(){
   if(vistaD==="oggi"){const o=dGiorno||oggi();
     $("dPer").innerHTML=`<button type="button" data-p="g0" aria-pressed="${o===oggi()}">Oggi</button><button type="button" data-p="g1" aria-pressed="${o===addG(oggi(),-1)}">Ieri</button><label>Giorno <input type="date" id="dGiorno" value="${esc(o)}"></label>`;return}
-  const opz=vistaD!=="forn"?[["oggi","Oggi"],["7","Ultimi 7 giorni"],["mese","Questo mese"],["tutto","Tutto"]]:[["oggi","Oggi"],["domani","Domani"],["7","Prossimi 7 giorni"],["tutto","Tutti i futuri"]];
+  const opz=vistaD==="cassa"?[["30","Ultimi 30 giorni"],["90","Ultimi 90 giorni"],["mese","Questo mese"],["tutto","Tutto"]]:vistaD!=="forn"?[["oggi","Oggi"],["7","Ultimi 7 giorni"],["mese","Questo mese"],["tutto","Tutto"]]:[["oggi","Oggi"],["domani","Domani"],["7","Prossimi 7 giorni"],["tutto","Tutti i futuri"]];
   $("dPer").innerHTML=opz.map(([k,t])=>`<button type="button" data-p="${k}" aria-pressed="${perD===k}">${t}</button>`).join("")+
    `<label>Dal <input type="date" id="dDal" value="${esc(dDal)}"></label><label>Al <input type="date" id="dAl" value="${esc(dAl)}"></label>`;
 }
 $("dPer").addEventListener("click",e=>{const b=e.target.closest("button[data-p]");if(!b)return;if(b.dataset.p==="g0"||b.dataset.p==="g1"){dGiorno=b.dataset.p==="g0"?"":addG(oggi(),-1);delete $("dCorpo").dataset.oggi;return disegnaDash()}perD=b.dataset.p;dDal=dAl="";disegnaDash()});
 $("dPer").addEventListener("change",e=>{if(e.target.id==="dGiorno"){dGiorno=e.target.value===oggi()?"":e.target.value;delete $("dCorpo").dataset.oggi;return disegnaDash()}if(e.target.id==="dDal")dDal=e.target.value;if(e.target.id==="dAl")dAl=e.target.value;perD="custom";disegnaDash()});
-$("dTabs").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;vistaD=b.dataset.v;delete $("dCorpo").dataset.cassa;delete $("dCorpo").dataset.oggi;perD=vistaD==="forn"?"7":"mese";dDal=dAl="";for(const x of $("dTabs").children)x.setAttribute("aria-pressed",x===b);disegnaDash()});
+$("dTabs").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;vistaD=b.dataset.v;delete $("dCorpo").dataset.cassa;delete $("dCorpo").dataset.oggi;perD=vistaD==="forn"?"7":vistaD==="cassa"?"30":"mese";dDal=dAl="";for(const x of $("dTabs").children)x.setAttribute("aria-pressed",x===b);disegnaDash()});
 function barre(rows,max,fmt,k="v"){return `<div class="barre">${rows.map(r=>`<div class="barra"><span>${esc(r.n)}</span><span class="t"><i style="width:${max?Math.max(2,r[k]/max*100):0}%"></i></span><span class="v">${fmt(r)}</span></div>`).join("")}</div>`}
 function disegnaDash(){
   pannelloPer();
@@ -617,74 +650,227 @@ function aggiornaHome(){
   const og=righe.filter(p=>p.ritiro===o&&!p.ritirato);
   $("hPrenN").textContent=righe.length?`${og.length} ritiri oggi · ${og.filter(p=>!p.preparato).length} da preparare`:"";
 }
-// ---------- OGGI (panoramica) ----------
-let dGiorno="",giroOggi=0;
+// ---------- GRAFICI ----------
+const COL={verde:"#005333",verde2:"#2f8a4f",arancio:"#ff7a1a",grigio:"#9aa58f",blu:"#2b7bb9",rosso:"#c4361a",teal:"#2a8c9e",oro:"#d9a400"};
+const COLREP={Gelateria:COL.arancio,Dolci:COL.verde,Bibite:COL.teal};
+const coloreRep=(n,i)=>COLREP[n]||["#8a6d3b","#7b5ea7",COL.grigio,"#b5651d"][i%4];
+const grafici=new Map();
+const ossGraf=new ResizeObserver(voci=>{for(const v of voci){const f=grafici.get(v.target);if(f)f()}});
+function monta(el,disegno){grafici.set(el,()=>disegno(el));ossGraf.observe(el);disegno(el)}
+const ae=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const kEur=v=>v>=1000?"€ "+(v/1000).toLocaleString("it-IT",{maximumFractionDigits:1})+"k":"€ "+Math.round(v);
+function scalaY(max){if(max<=0)return [1,[0]];const p=Math.pow(10,Math.floor(Math.log10(max))),passi=[1,2,2.5,5,10];let st=p;for(const k of passi){if(max/(k*p)<=5){st=k*p;break}}const top=Math.ceil(max/st)*st,t=[];for(let v=0;v<=top+1e-9;v+=st)t.push(v);return [top,t]}
+// serie: [{nome,colore,punti:[[x,y]],tratt,area,larg}] ; barre opzionali: [{x,y,colore,segno}]
+function linee(el,o){
+  const W=el.clientWidth||600,H=o.altezza||230,ml=52,mr=14,mt=12,mb=28,w=W-ml-mr,h=H-mt-mb;
+  const xs=o.xmin,xe=o.xmax,maxY=Math.max(1,...(o.serie||[]).flatMap(s=>s.punti.map(p=>p[1])),...(o.barre||[]).map(b=>b.y));
+  const [top,tick]=scalaY(maxY*1.05),X=x=>ml+(xe===xs?w/2:(x-xs)/(xe-xs)*w),Y=y=>mt+h-y/top*h;
+  let g=tick.map(t=>`<line x1="${ml}" x2="${W-mr}" y1="${Y(t)}" y2="${Y(t)}" stroke="currentColor" stroke-opacity=".12"/><text x="${ml-6}" y="${Y(t)+4}" text-anchor="end" font-size="11" fill="currentColor" opacity=".65">${ae((o.yfmt||kEur)(t))}</text>`).join("");
+  const xt=o.xtick||[];const passo=Math.max(1,Math.ceil(xt.length/Math.max(2,Math.floor(w/70))));
+  g+=xt.filter((_,i)=>i%passo===0).map(([x,l])=>`<text x="${X(x)}" y="${H-8}" text-anchor="middle" font-size="11" fill="currentColor" opacity=".65">${ae(l)}</text>`).join("");
+  if(o.barre){const bw=Math.max(2,w/Math.max(1,(xe-xs+1))*.7);g+=o.barre.map(b=>`<rect x="${X(b.x)-bw/2}" y="${Y(b.y)}" width="${bw}" height="${Math.max(0,mt+h-Y(b.y))}" rx="2" fill="${b.colore||COL.verde}" opacity="${b.op??.85}"><title>${ae(b.tip||"")}</title></rect>${b.segno?`<circle cx="${X(b.x)}" cy="${mt+h+4}" r="3" fill="${b.segno}"/>`:""}`).join("")}
+  for(const s of o.serie||[]){if(!s.punti.length)continue;const d=s.punti.map((p,i)=>(i?"L":"M")+X(p[0]).toFixed(1)+" "+Y(p[1]).toFixed(1)).join("");
+    if(s.area)g+=`<path d="${d}L${X(s.punti.at(-1)[0])} ${mt+h}L${X(s.punti[0][0])} ${mt+h}Z" fill="${s.colore}" opacity=".12"/>`;
+    g+=`<path d="${d}" fill="none" stroke="${s.colore}" stroke-width="${s.larg||2.5}" ${s.tratt?'stroke-dasharray="6 5"':""} stroke-linejoin="round" stroke-linecap="round"/>`;
+    if(s.etich){const p=s.punti.at(-1);g+=`<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="4" fill="${s.colore}"/><text x="${Math.min(X(p[0])+6,W-mr-2)}" y="${Y(p[1])-8}" text-anchor="${X(p[0])>W-110?"end":"start"}" font-size="12" font-weight="700" fill="${s.colore}">${ae(s.etich)}</text>`}}
+  if(o.ora!=null)g+=`<line x1="${X(o.ora)}" x2="${X(o.ora)}" y1="${mt}" y2="${mt+h}" stroke="currentColor" stroke-opacity=".35" stroke-dasharray="2 4"/>`;
+  el.innerHTML=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${ae(o.titolo||"grafico")}">${g}</svg>`;
+}
+function legenda(v){return `<div class="leg">${v.map(([n,c,t])=>`<span><i style="background:${c};${t?"height:0;border-top:3px dashed "+c:""}"></i>${ae(n)}</span>`).join("")}</div>`}
+function barreImpilate(el,righe,nomi,colori,fmt){ // righe: [{etich, valori:{nome:val}, tot}]
+  const max=Math.max(1,...righe.map(r=>r.tot));
+  el.innerHTML=`<div class="impilate">${righe.map(r=>`<div class="imp"><span>${ae(r.etich)}</span><span class="t">${nomi.map((n,i)=>r.valori[n]?`<i style="width:${r.valori[n]/max*100}%;background:${colori[i]}" title="${ae(n+": "+fmt(r.valori[n]))}"></i>`:"").join("")}</span><span class="v">${ae(fmt(r.tot))}</span></div>`).join("")}</div>`;
+}
+const GIORNI=["","Lun","Mar","Mer","Gio","Ven","Sab","Dom"];
+function calore(el,dati,contaGiorni){
+  const ore=[...new Set(dati.map(d=>d.ora))].sort((a,b)=>a-b);if(!ore.length){el.innerHTML="<p>Nessun dato.</p>";return}
+  const lo=ore[0],hi=ore.at(-1),m={};for(const d of dati)m[d.dow+"-"+d.ora]=(+d.t)/Math.max(1,contaGiorni[d.dow]||1);
+  const max=Math.max(...Object.values(m));
+  let h=`<div class="calore" style="grid-template-columns:44px repeat(${hi-lo+1},minmax(0,1fr))"><span></span>`;
+  for(let o=lo;o<=hi;o++)h+=`<span class="ch">${o}</span>`;
+  for(let g=1;g<=7;g++){h+=`<span class="cg">${GIORNI[g]}</span>`;for(let o=lo;o<=hi;o++){const v=m[g+"-"+o]||0,a=max?v/max:0;h+=`<span class="cc" style="background:rgba(0,83,51,${(a*.92+(v?.06:0)).toFixed(2)});color:${a>.55?"#fff":"inherit"}" title="${GIORNI[g]} ${o}:00 · media ${eur(v)}">${v>=1?Math.round(v):""}</span>`}}
+  el.innerHTML=h+`</div><p class="nota-d">Incasso medio per giorno della settimana e ora (euro). Più è scuro, più vendete.</p>`;
+}
+// ---------- METEO (Open-Meteo, gratuito) ----------
+let meteoCache=null,meteoOra=0;
+async function meteo(){
+  if(meteoCache&&Date.now()-meteoOra<30*60e3)return meteoCache;
+  const u="https://api.open-meteo.com/v1/forecast?latitude=40.8467&longitude=14.2311&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max&timezone=Europe%2FRome&past_days=92&forecast_days=8";
+  const r=await fetch(u);if(!r.ok)throw new Error("meteo");const j=await r.json(),d=j.daily,m={};
+  d.time.forEach((t,i)=>{m[t]={code:d.weather_code[i],max:d.temperature_2m_max[i],min:d.temperature_2m_min[i],mm:d.precipitation_sum[i],prob:d.precipitation_probability_max[i]}});
+  meteoCache=m;meteoOra=Date.now();return m;
+}
+function tipoMeteo(c){if(c==null)return["?","n.d."];if(c<=1)return["sole","Sereno"];if(c===2)return["poco","Poco nuvoloso"];if(c===3)return["nuvole","Nuvoloso"];if(c===45||c===48)return["nebbia","Nebbia"];if(c>=95)return["temporale","Temporale"];if((c>=71&&c<=77)||c===85||c===86)return["neve","Neve"];if(c>=51)return["pioggia","Pioggia"];return["nuvole","Nuvoloso"]}
+function iconaMeteo(t){
+  const sole=(cx,cy,r)=>`<circle cx="${cx}" cy="${cy}" r="${r}" fill="#f2b705"/>`+[0,45,90,135,180,225,270,315].map(a=>{const c=Math.cos(a*Math.PI/180),s=Math.sin(a*Math.PI/180);return `<line x1="${cx+(r+3)*c}" y1="${cy+(r+3)*s}" x2="${cx+(r+6)*c}" y2="${cy+(r+6)*s}" stroke="#f2b705" stroke-width="2.5" stroke-linecap="round"/>`}).join("");
+  const nu='<path d="M14 34h20a7 7 0 0 0 0-14 10 10 0 0 0-19-2 6 6 0 0 0-1 16z" fill="#c9ccc0"/>';
+  const goc='<g stroke="#2b7bb9" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="38" x2="16" y2="44"/><line x1="25" y1="38" x2="23" y2="44"/><line x1="32" y1="38" x2="30" y2="44"/></g>';
+  const c={sole:sole(24,24,8),poco:sole(17,16,6)+nu,nuvole:nu,pioggia:nu+goc,temporale:nu+'<path d="M24 36l-4 7h5l-3 6 8-9h-5l3-4z" fill="#f2b705"/>',neve:nu+'<g fill="#8bb"><circle cx="18" cy="41" r="2"/><circle cx="25" cy="43" r="2"/><circle cx="32" cy="41" r="2"/></g>',nebbia:'<g stroke="#9aa" stroke-width="3" stroke-linecap="round"><line x1="8" y1="20" x2="40" y2="20"/><line x1="12" y1="28" x2="36" y2="28"/><line x1="8" y1="36" x2="40" y2="36"/></g>'}[t]||nu;
+  return `<svg viewBox="0 0 48 48" width="40" height="40" aria-hidden="true">${c}</svg>`}
+// media degli ultimi n giorni uguali (stesso giorno della settimana) prima di g
+function mediaTipo(perGiorno,g,n){const v=[];for(let k=1;k<=n;k++){const x=perGiorno[addG(g,-7*k)];if(x!=null)v.push(x)}return v.length?v.reduce((a,b)=>a+b,0)/v.length:null}
+function effettoPioggia(perGiorno,met){
+  const piov=[],asci=[];for(const [g,m] of Object.entries(met)){if(g>=oggi()||perGiorno[g]==null||m.mm==null)continue;const t=mediaTipo(perGiorno,g,4);if(!t)continue;(m.mm>=1?piov:asci).push(perGiorno[g]/t)}
+  const med=a=>a.reduce((x,y)=>x+y,0)/a.length;
+  if(piov.length<3||asci.length<5)return{fattore:null,np:piov.length};
+  return{fattore:Math.max(.3,Math.min(1.3,med(piov)/med(asci))),np:piov.length};
+}
+// ---------- PANORAMICA ----------
+let dGiorno="",giroOggi=0,nSett=4;
+try{nSett=+localStorage.getItem("pist-nsett")||4}catch(e){}
 const pct=(a,b)=>b>0?Math.round((a-b)/b*100):null;
 const cmp=(a,b,lab)=>{const v=pct(a,b);return v==null?`<span class="cmp">${lab}: —</span>`:`<span class="cmp ${v>=0?"su":"giu"}">${v>=0?"▲ +":"▼ "}${v}% ${lab}</span>`};
+const nomeG=g=>nomeGiorno(g).split(" ")[0].toLowerCase();
+const plur=g=>{const n=nomeG(g);return n==="domenica"?"domeniche":n==="sabato"?"sabati":n.replace(/ì$/,"ì")};
 async function disegnaOggi(){
-  const g=++giroOggi,o=dGiorno||oggi(),sett=addG(o,-7);
-  if(!$("dCorpo").dataset.oggi)$("dCorpo").innerHTML="<p>Carico i dati di oggi…</p>";
-  let d,s;
-  try{[d,s]=await Promise.all([rpc("cassa_riepilogo",{p_pwd:pwdD,p_dal:o,p_al:o}),rpc("cassa_riepilogo",{p_pwd:pwdD,p_dal:sett,p_al:sett})])}
+  const g=++giroOggi,o=dGiorno||oggi(),sett=addG(o,-7),eOggi=o===oggi();
+  if(!$("dCorpo").dataset.oggi)$("dCorpo").innerHTML="<p>Carico i dati…</p>";
+  let d,s,cu,serie,met=null;
+  try{[d,s,cu,serie]=await Promise.all([rpc("cassa_riepilogo",{p_pwd:pwdD,p_dal:o,p_al:o}),rpc("cassa_riepilogo",{p_pwd:pwdD,p_dal:sett,p_al:sett}),
+      rpc("cassa_curva",{p_pwd:pwdD,p_giorno:o,p_settimane:nSett}),rpc("cassa_giorni",{p_pwd:pwdD,p_dal:addG(oggi(),-91),p_al:oggi()})])}
   catch(err){if(g===giroOggi)$("dCorpo").innerHTML="<p>Non riesco a leggere i dati della cassa.</p>";return}
+  try{met=await meteo()}catch(e){met=null}
   if(g!==giroOggi||vistaD!=="oggi")return;
   $("dCorpo").dataset.oggi="1";
+  const perGiorno={};for(const x of serie)perGiorno[x.g]=+x.tot;
   const t=d.totali||{},ts=s.totali||{};
   const tot=(+t.scontrini||0)+(+t.preconti||0),totS=(+ts.scontrini||0)+(+ts.preconti||0);
   const med=t.n_scontrini?(+t.scontrini)/t.n_scontrini:0,medS=ts.n_scontrini?(+ts.scontrini)/ts.n_scontrini:0;
-  const oreS={};for(const x of s.ore||[])oreS[x.ora]=+x.totale;
-  const ore=(d.ore||[]).map(x=>({n:String(x.ora).padStart(2,"0")+":00",v:+x.totale,o:x.n,s:oreS[x.ora]||0}));
+  // curva: cumulata a quarti d'ora
+  const quarti={};for(const x of cu.quarti){(quarti[x.g]??={})[x.q]=(+x.t)}
+  const passati=cu.giorni.slice(1).filter(x=>quarti[x]);
+  const tuttiQ=cu.quarti.map(x=>x.q),q0=Math.min(40,...tuttiQ),q1=Math.max(88,...tuttiQ)+1;
+  const cum=m=>{const r=[];let c=0;for(let q=q0;q<=q1;q++){c+=(m&&m[q])||0;r.push([q,c])}return r};
+  const cOggi=cum(quarti[o]),cTipo=passati.length?cum(null).map(([q],i)=>[q,passati.reduce((a,x)=>a+cum(quarti[x])[i][1],0)/passati.length]):[];
+  const now=new Date(),qNow=now.getHours()*4+Math.floor(now.getMinutes()/15);
+  let proiez=[],valProiez=null;
+  if(eOggi&&cTipo.length){const i=Math.max(0,Math.min(cTipo.length-1,qNow-q0)),fin=cTipo.at(-1)[1],tNow=cTipo[i][1],oNow=cOggi[i][1];
+    const r=tNow>0?Math.max(.5,Math.min(2,oNow/tNow)):1;valProiez=oNow+(fin-tNow)*r;
+    proiez=cTipo.slice(i).map(([q,v])=>[q,oNow+(v-tNow)*r]);}
+  const serieOggi=eOggi?cOggi.filter(([q])=>q<=qNow):cOggi;
+  let totC=totS,nC=+ts.n_scontrini||0,sC=+ts.scontrini||0,lab="vs "+nomeG(sett)+" scorso";
+  if(eOggi){totC=0;nC=0;sC=0;for(const x of cu.quarti)if(x.g===sett&&x.q<=qNow){totC+=+x.t;nC+=+(x.n||0);sC+=+(x.s||0)}lab+=" alla stessa ora"}
+  const medC=nC?sC/nC:0;
+  const etTipo=`media degli ultimi ${passati.length} ${plur(o)}`;
+  const rp=righe.filter(p=>p.ritiro===o),nuove=righe.filter(p=>p.prenotato===o);
+  const daInc=rp.filter(p=>!p.ritirato).reduce((a,p)=>a+(resta(p)||0),0);
+  const ore=(d.ore||[]).map(x=>({n:String(x.ora).padStart(2,"0")+":00",v:+x.totale,o:x.n}));
+  const oreS={};for(const x of s.ore||[])oreS[x.ora]=+x.totale;ore.forEach(x=>x.s=oreS[+x.n.slice(0,2)]||0);
   const pr=(d.prodotti||[]).map(x=>({n:x.nome,v:+x.qta,e:+x.importo,m:x.magazzino}));
   const pg=(d.pagamenti||[]).map(x=>({n:x.forma,v:+x.importo,o:x.n}));
   const qf=v=>Number.isInteger(v)?v:v.toLocaleString("it-IT",{maximumFractionDigits:2});
-  const rp=righe.filter(p=>p.ritiro===o),nuove=righe.filter(p=>p.prenotato===o);
-  const daInc=rp.filter(p=>!p.ritirato).reduce((a,p)=>a+(resta(p)||0),0);
-  const lab="vs "+nomeGiorno(sett).split(" ")[0].toLowerCase()+" scorso";
   $("dAgg").textContent=d.aggiornato?"Cassa aggiornata alle "+d.aggiornato.slice(11):"";
+  // meteo e stime 7 giorni
+  let meteoHtml="";
+  if(met){const ef=effettoPioggia(perGiorno,met),giorni=[];for(let k=0;k<7;k++)giorni.push(addG(oggi(),k));
+    const card=giorni.map(gg=>{const m=met[gg]||{},[tp,desc]=tipoMeteo(m.code),typ=mediaTipo(perGiorno,gg,nSett),pr=(m.prob??0)/100;
+      const stima=typ==null?null:typ*(ef.fattore?1-pr*(1-ef.fattore):1),pren=righe.filter(p=>p.ritiro===gg&&!p.ritirato);
+      return {gg,m,tp,desc,stima,pren}});
+    const maxS=Math.max(1,...card.map(c=>c.stima||0));
+    meteoHtml=`<div class="blocco"><h3>Meteo e previsione dei prossimi 7 giorni</h3><div class="meteo">${card.map(c=>`<div class="mg${c.m.prob>=60?" pioggia":""}">
+        <b>${c.gg===oggi()?"Oggi":ae(nomeGiorno(c.gg).split(" ").slice(0,2).join(" "))}</b>${iconaMeteo(c.tp)}<span>${ae(c.desc)}</span>
+        <span class="tm">${c.m.max!=null?Math.round(c.m.max)+"° / "+Math.round(c.m.min)+"°":""}</span>
+        <span class="pp">Pioggia ${c.m.prob??"–"}%${c.m.mm?" · "+c.m.mm+" mm":""}</span>
+        <span class="st"><i style="height:${c.stima?c.stima/maxS*100:0}%"></i></span>
+        <span class="sv">${c.stima!=null?"stima "+eur(c.stima):"stima n.d."}</span>
+        ${c.pren.length?`<span class="pr">${c.pren.length} prenotaz. · ${eur(c.pren.reduce((a,p)=>a+(+p.totale||0),0))}</span>`:""}</div>`).join("")}</div>
+      <p class="nota-d">Stima = media degli ultimi ${nSett} giorni uguali${ef.fattore?`, corretta per la pioggia: nei ${ef.np} giorni di pioggia degli ultimi 3 mesi avete venduto in media il ${Math.round((1-ef.fattore)*100)}% ${ef.fattore<1?"in meno":"in più"} del solito.`:`. L'effetto pioggia si attiva quando ci sono almeno 3 giorni di pioggia nello storico (ora ${ef.np}).`} Le prenotazioni sono indicate a parte. Meteo: Open-Meteo, Napoli Vomero.</p></div>`;}
+  else meteoHtml=`<div class="blocco"><h3>Meteo</h3><p>Previsioni meteo non disponibili in questo momento.</p></div>`;
   $("dCorpo").innerHTML=`<div class="kpi">
-      <div><b>${eur(tot)}</b><small>vendite ${o===oggi()?"di oggi":"del "+esc(gm(o))}</small>${cmp(tot,totS,lab)}</div>
-      <div><b>${t.n_scontrini||0}</b><small>scontrini</small>${cmp(t.n_scontrini||0,ts.n_scontrini||0,lab)}</div>
-      <div><b>${eur(med)}</b><small>scontrino medio</small>${cmp(med,medS,lab)}</div>
+      <div><b>${eur(tot)}</b><small>vendite ${eOggi?"di oggi":"del "+ae(gm(o))}</small>${cmp(tot,totC,lab)}</div>
+      ${eOggi&&valProiez!=null?`<div class="proi"><b>${eur(valProiez)}</b><small>proiezione a fine giornata</small><span class="cmp">su ${ae(etTipo)}</span></div>`:""}
+      <div><b>${t.n_scontrini||0}</b><small>scontrini</small>${cmp(t.n_scontrini||0,nC,lab)}</div>
+      <div><b>${eur(med)}</b><small>scontrino medio</small>${cmp(med,medC,lab)}</div>
       <div><b>${eur(+t.preconti||0)}</b><small>con fattura · preconti (${t.n_preconti||0})</small></div></div>
+    <div class="blocco"><div class="tit"><h3>Curva della giornata</h3><span class="sel" id="selSett">Confronta con: ${[3,4].map(n=>`<button type="button" data-n="${n}" aria-pressed="${n===nSett}">ultime ${n} settimane</button>`).join("")}</span></div>
+      ${legenda([[eOggi?"Oggi":"Giorno scelto",COL.verde],[etTipo[0].toUpperCase()+etTipo.slice(1),COL.grigio,1]].concat(proiez.length?[["Proiezione",COL.arancio,1]]:[]))}
+      <div class="graf" id="gCurva"></div>
+      <p class="nota-d">Incasso progressivo durante la giornata. ${passati.length?`La linea tratteggiata grigia è la ${ae(etTipo)} (${passati.map(x=>ae(gm(x))).join(", ")}).${proiez.length?` La proiezione arancione applica il ritmo di oggi alla ${ae(etTipo)}.`:""}`:"Non ci sono ancora giorni uguali precedenti per il confronto."}</p></div>
+    ${meteoHtml}
     <div class="blocco"><h3>Prenotazioni del giorno</h3><div class="pren-oggi">
       <div><b>${rp.length}</b>ritiri previsti</div><div><b>${rp.filter(p=>p.preparato||p.ritirato).length}</b>preparati</div>
       <div><b>${rp.filter(p=>p.ritirato).length}</b>già ritirati</div><div><b>${eur(daInc)}</b>da incassare ai ritiri</div>
       <div><b>${nuove.length}</b>nuove registrate · ${eur(nuove.reduce((a,p)=>a+(+p.totale||0),0))}</div></div></div>
     <div class="blocco"><h3>Fasce orarie</h3>${ore.length?barre(ore,Math.max(...ore.map(x=>x.v)),r=>`${eur(r.v)} <small>· ${r.o} doc.${r.s?" · sett. scorsa "+eur(r.s):""}</small>`):"<p>Ancora nessuna vendita.</p>"}</div>
-    <div class="blocco"><h3>Prodotti venduti</h3>${pr.length?barre(pr,Math.max(...pr.map(x=>x.e)),r=>`${qf(r.v)} pz <small>· ${eur(r.e)}${r.m?"":" · a reparto"}</small>`,"e"):"<p>Ancora nessuna vendita.</p>"}</div>
+    <div class="blocco"><h3>Prodotti venduti</h3>${pr.length?barre(pr,Math.max(...pr.map(x=>x.e)),r=>`${qf(r.v)} pz <small>· ${eur(r.e)}</small>`,"e"):"<p>Ancora nessuna vendita.</p>"}</div>
     <div class="blocco"><h3>Incassi per forma di pagamento</h3>${pg.length?barre(pg,Math.max(...pg.map(x=>x.v)),r=>`${eur(r.v)} <small>· ${r.o} pag.</small>`):"<p>Nessun pagamento.</p>"}</div>
-    <p class="nota-d">Confronto con lo stesso giorno della settimana scorsa (${esc(gm(sett))}). I dati della cassa arrivano dal ponte ogni 5 minuti.</p>`;
+    <p class="nota-d">Confronti con lo stesso giorno della settimana scorsa (${ae(gm(sett))}). I dati della cassa arrivano dal ponte ogni 5 minuti.</p>`;
+  const qLab=q=>String(Math.floor(q/4)).padStart(2,"0")+":"+String(q%4*15).padStart(2,"0");
+  const xt=[];for(let q=Math.ceil(q0/4)*4;q<=q1;q+=4)xt.push([q,qLab(q)]);
+  monta($("gCurva"),el=>linee(el,{titolo:"Curva della giornata",xmin:q0,xmax:q1,xtick:xt,ora:eOggi?qNow:null,serie:[
+    {nome:"tipo",colore:COL.grigio,punti:cTipo,tratt:1,larg:2},
+    {nome:"oggi",colore:COL.verde,punti:serieOggi,area:1,etich:serieOggi.length?eur(serieOggi.at(-1)[1]):""},
+    ...(proiez.length?[{nome:"proiezione",colore:COL.arancio,punti:proiez,tratt:1,etich:"≈ "+eur(valProiez)}]:[])]}));
+  $("selSett").onclick=e=>{const b=e.target.closest("button[data-n]");if(!b)return;nSett=+b.dataset.n;try{localStorage.setItem("pist-nsett",nSett)}catch(x){}disegnaOggi()};
 }
-// ---------- CASSA (dati HyperRetail) ----------
+// ---------- VENDITE CASSA ----------
 let pwdD="",giroCassa=0;
+const lunedi=g=>{const [y,m,d]=g.split("-").map(Number),x=new Date(y,m-1,d),k=(x.getDay()+6)%7;return addG(g,-k)};
 async function disegnaCassa(a,b){
-  const g=++giroCassa;
-  if(a<"2000-01-01")a="2000-01-01";if(b>"2100-12-31")b="2100-12-31";
+  const gc=++giroCassa;
+  if(a<"2000-01-01")a="2000-01-01";if(b>oggi())b=oggi();
   if(!$("dCorpo").dataset.cassa)$("dCorpo").innerHTML="<p>Carico i dati della cassa…</p>";
-  let d;
-  try{d=await rpc("cassa_riepilogo",{p_pwd:pwdD,p_dal:a,p_al:b})}
-  catch(err){if(g===giroCassa)$("dCorpo").innerHTML="<p>Non riesco a leggere i dati della cassa. Controlla che il ponte sia installato.</p>";return}
-  if(g!==giroCassa||vistaD!=="cassa")return;
+  let ser,an,ri,met=null;
+  try{ser=await rpc("cassa_giorni",{p_pwd:pwdD,p_dal:a==="2000-01-01"?a:addG(a,-Math.max(7,dGiorni(a,b))),p_al:b});
+    if(a==="2000-01-01"&&ser.length)a=ser[0].g;
+    [an,ri]=await Promise.all([rpc("cassa_analisi",{p_pwd:pwdD,p_dal:a,p_al:b}),rpc("cassa_riepilogo",{p_pwd:pwdD,p_dal:a,p_al:b})]);}
+  catch(err){if(gc===giroCassa)$("dCorpo").innerHTML="<p>Non riesco a leggere i dati della cassa. Hai eseguito l'aggiornamento SQL delle analisi?</p>";return}
+  try{met=await meteo()}catch(e){}
+  if(gc!==giroCassa||vistaD!=="cassa")return;
   $("dCorpo").dataset.cassa="1";
-  const t=d.totali||{},tot=(+t.scontrini||0)+(+t.preconti||0);
-  const pr=(d.prodotti||[]).map(x=>({n:x.nome,v:+x.qta,e:+x.importo,m:x.magazzino}));
-  const gi=(d.giorni||[]).map(x=>({n:gm(x.giorno),v:(+x.scontrini)+(+x.preconti),s:+x.scontrini,p:+x.preconti,o:x.n}));
-  const ore=(d.ore||[]).map(x=>({n:String(x.ora).padStart(2,"0")+":00",v:+x.totale,o:x.n}));
-  const pg=(d.pagamenti||[]).map(x=>({n:x.forma,v:+x.importo,o:x.n}));
-  const qf=v=>Number.isInteger(v)?v:v.toLocaleString("it-IT",{maximumFractionDigits:2});
+  $("dAgg").textContent=ri.aggiornato?"Cassa aggiornata alle "+ri.aggiornato.slice(11):"";
+  const mappa={};for(const x of ser)mappa[x.g]=x;
+  const giorni=[];for(let g=a;g<=b;g=addG(g,1))giorni.push(g);
+  const v=g=>mappa[g]?+mappa[g].tot:0,lung=giorni.length,prec=[];for(let k=lung;k>=1;k--)prec.push(addG(a,-k));
+  const somma=(lista,f)=>lista.reduce((s,g)=>s+(mappa[g]?f(mappa[g]):0),0);
+  const T=somma(giorni,x=>+x.tot),T0=somma(prec,x=>+x.tot),NS=somma(giorni,x=>+x.ns),NS0=somma(prec,x=>+x.ns),S=somma(giorni,x=>+x.s),S0=somma(prec,x=>+x.s);
+  const PZ=somma(giorni,x=>+x.pz),haPrec=prec.some(g=>mappa[g]),lab="vs periodo prec.";
+  const C=(x,y)=>haPrec?cmp(x,y,lab):"";
+  // settimane
+  const sett={};for(const g of giorni){const l=lunedi(g),x=mappa[g];const w=sett[l]??={l,tot:0,ns:0,s:0,pz:0,cont:0,carte:0,gg:0,prev:0};w.prev+=v(addG(g,-7));if(x){w.tot+=+x.tot;w.ns+=+x.ns;w.s+=+x.s;w.pz+=+x.pz;w.cont+=+x.cont;w.carte+=+x.carte}w.gg++}
+  const W=Object.values(sett).sort((x,y)=>x.l.localeCompare(y.l));
+  // reparti per settimana
+  const repN=[...new Set(an.reparti.map(r=>r.rep))].sort((x,y)=>(COLREP[y]?1:0)-(COLREP[x]?1:0)||x.localeCompare(y));
+  const repW={};for(const r of an.reparti){const l=lunedi(r.g);(repW[l]??={})[r.rep]=((repW[l]||{})[r.rep]||0)+(+r.t)}
+  // prodotti crescita/calo
+  const pr=an.prodotti.map(p=>({n:p.nome,q:+p.q||0,q0:+p.q0||0,t:+p.t||0,t0:+p.t0||0}));
+  const cresc=pr.filter(p=>p.q0>=3||p.q>=3).map(p=>({...p,d:p.q-p.q0,pc:p.q0?Math.round((p.q-p.q0)/p.q0*100):null}));
+  const su=[...cresc].sort((x,y)=>y.d-x.d).filter(p=>p.d>0).slice(0,5),giu=[...cresc].sort((x,y)=>x.d-y.d).filter(p=>p.d<0).slice(0,5);
+  const contaDow={};for(const g of giorni){const k=((new Date(g+"T12:00").getDay()+6)%7)+1;contaDow[k]=(contaDow[k]||0)+1}
+  const qf=x=>Number.isInteger(x)?x:x.toLocaleString("it-IT",{maximumFractionDigits:2});
+  const prodLista=(ri.prodotti||[]).map(x=>({n:x.nome,v:+x.qta,e:+x.importo}));
+  const pg=(ri.pagamenti||[]).map(x=>({n:x.forma,v:+x.importo,o:x.n}));
   $("dCorpo").innerHTML=`<div class="kpi">
-      <div><b>${eur(tot)}</b><small>vendite totali</small></div>
-      <div><b>${eur(+t.scontrini||0)}</b><small>con scontrino (${t.n_scontrini||0})</small></div>
-      <div><b>${eur(+t.preconti||0)}</b><small>con fattura · preconti (${t.n_preconti||0})</small></div>
-      <div><b>${eur(t.n_scontrini?(+t.scontrini)/t.n_scontrini:0)}</b><small>scontrino medio</small></div>
-      <div><b>${eur(t.giorni?tot/t.giorni:0)}</b><small>media al giorno</small></div></div>
-    <div class="blocco"><h3>Incassi per forma di pagamento</h3>${pg.length?barre(pg,Math.max(...pg.map(x=>x.v)),r=>`${eur(r.v)} <small>· ${r.o} pag.</small>`):"<p>Nessun pagamento nel periodo.</p>"}</div>
-    <div class="blocco"><h3>Prodotti venduti in cassa</h3>${pr.length?barre(pr,Math.max(...pr.map(x=>x.e)),r=>`${qf(r.v)} pz <small>· ${eur(r.e)}${r.m?"":" · a reparto"}</small>`,"e"):"<p>Nessuna vendita nel periodo.</p>"}
-      <p class="nota-d">"A reparto" = importo battuto sul reparto senza scegliere il prodotto: conta negli incassi ma non nei pezzi.</p></div>
-    <div class="blocco"><h3>Vendite per giorno</h3>${gi.length?barre(gi,Math.max(...gi.map(x=>x.v)),r=>`${eur(r.v)} <small>· ${r.o} doc.${r.p?" · fatt. "+eur(r.p):""}</small>`):"<p>Nessuna vendita nel periodo.</p>"}</div>
-    <div class="blocco"><h3>Fasce orarie</h3>${ore.length?barre(ore,Math.max(...ore.map(x=>x.v)),r=>`${eur(r.v)} <small>· ${r.o} doc.</small>`):"<p>Nessuna vendita nel periodo.</p>"}</div>
-    <p class="nota-d">Dati letti da HyperRetail dal ponte della cassa${d.aggiornato?" · ultimo aggiornamento "+esc(d.aggiornato):""}. "Con scontrino" deve combaciare con la chiusura fiscale; le chiusure e gli annulli sono esclusi.</p>`;
+      <div><b>${eur(T)}</b><small>vendite nel periodo</small>${C(T,T0)}</div>
+      <div><b>${eur(T/Math.max(1,giorni.filter(g=>mappa[g]).length))}</b><small>media al giorno di apertura</small></div>
+      <div><b>${NS}</b><small>scontrini</small>${C(NS,NS0)}</div>
+      <div><b>${eur(NS?S/NS:0)}</b><small>scontrino medio</small>${C(NS?S/NS:0,NS0?S0/NS0:0)}</div>
+      <div><b>${NS?(PZ/NS).toLocaleString("it-IT",{maximumFractionDigits:2}):"–"}</b><small>pezzi per scontrino</small></div></div>
+    <div class="blocco"><h3>Andamento giornaliero</h3>${legenda([["Vendite del giorno",COL.verde],["Media mobile 7 giorni",COL.arancio]].concat(met?[["Giorno di pioggia",COL.blu]]:[]))}<div class="graf" id="gGiorni"></div>
+      <p class="nota-d">La media mobile toglie gli alti e bassi del weekend e mostra la tendenza vera.</p></div>
+    <div class="blocco"><h3>Settimana su settimana</h3><p class="nota-d" style="margin-top:0">Ogni settimana confrontata con gli stessi giorni della settimana prima (anche quella in corso).</p><div class="sett">${W.map((w,i)=>{const p=pct(w.tot,w.prev);return `<div class="sw"><span>sett. ${ae(gm(w.l))}${w.gg<7?` <small>(${w.gg} gg)</small>`:""}</span><span class="t"><i style="width:${w.tot/Math.max(1,...W.map(x=>x.tot))*100}%"></i></span><b>${eur(w.tot)}</b><span class="cmp ${p==null?"":p>=0?"su":"giu"}">${p==null?"":(p>=0?"▲ +":"▼ ")+p+"%"}</span></div>`}).join("")}</div></div>
+    <div class="blocco"><h3>Quando vendete di più</h3><div id="gCalore"></div></div>
+    <div class="blocco"><h3>Andamento per reparto</h3>${legenda(repN.map((n,i)=>[n,coloreRep(n,i)]))}<div id="gRep"></div>
+      <p class="nota-d">Per settimana. Le battute fatte solo sul reparto (senza prodotto) sono comprese nel loro reparto e nei prodotti compaiono come "Vendita generica".</p></div>
+    <div class="blocco"><h3>Prodotti in crescita e in calo</h3><p class="nota-d" style="margin-top:0">Pezzi venduti rispetto ai ${lung} giorni precedenti.</p><div class="dueC">
+      <div><h4 class="su">In crescita</h4>${su.length?su.map(p=>`<div class="var"><span>${ae(p.n)}</span><b class="su">+${qf(p.d)} pz${p.pc!=null?` (+${p.pc}%)`:""}</b></div>`).join(""):"<p>Nessuno.</p>"}</div>
+      <div><h4 class="giu">In calo</h4>${giu.length?giu.map(p=>`<div class="var"><span>${ae(p.n)}</span><b class="giu">${qf(p.d)} pz${p.pc!=null?` (${p.pc}%)`:""}</b></div>`).join(""):"<p>Nessuno.</p>"}</div></div></div>
+    <div class="blocco dueC"><div><h3>Scontrino medio</h3><div class="graf" id="gMedio"></div></div><div><h3>Pezzi per scontrino</h3><div class="graf" id="gPezzi"></div></div></div>
+    <div class="blocco"><h3>Contanti e carta</h3>${legenda([["Contanti",COL.verde2],["Carta e bancomat",COL.arancio]])}<div id="gPag"></div></div>
+    <div class="blocco"><h3>Prodotti venduti nel periodo</h3>${prodLista.length?barre(prodLista,Math.max(...prodLista.map(x=>x.e)),r=>`${qf(r.v)} pz <small>· ${eur(r.e)}</small>`,"e"):"<p>Nessuna vendita.</p>"}</div>
+    <div class="blocco"><h3>Incassi per forma di pagamento</h3>${pg.length?barre(pg,Math.max(...pg.map(x=>x.v)),r=>`${eur(r.v)} <small>· ${r.o} pag.</small>`):"<p>Nessun pagamento.</p>"}</div>
+    <p class="nota-d">Dati di HyperRetail letti dal ponte. "Con scontrino" e preconti insieme; chiusure e annulli esclusi.</p>`;
+  const idx=g=>giorni.indexOf(g),xt=giorni.map((g,i)=>[i,gm(g)]);
+  const mm=giorni.map((g,i)=>{const w=[];for(let k=0;k<7;k++){const x=addG(g,-k);if(mappa[x])w.push(+mappa[x].tot)}return [i,w.length?w.reduce((s,y)=>s+y,0)/w.length:0]}).filter(([i])=>giorni[i]>=addG(a,0));
+  monta($("gGiorni"),el=>linee(el,{titolo:"Andamento giornaliero",xmin:0,xmax:Math.max(1,lung-1),xtick:xt,barre:giorni.map((g,i)=>({x:i,y:v(g),colore:COL.verde,op:.75,tip:gm(g)+": "+eur(v(g)),segno:met&&met[g]&&met[g].mm>=1?COL.blu:null})),serie:[{colore:COL.arancio,punti:mm,larg:2.5}]}));
+  calore($("gCalore"),an.calore,contaDow);
+  barreImpilate($("gRep"),W.map(w=>({etich:"sett. "+gm(w.l),valori:repW[w.l]||{},tot:Object.values(repW[w.l]||{}).reduce((s,y)=>s+y,0)})),repN,repN.map((n,i)=>coloreRep(n,i)),eur);
+  const wx=W.map((w,i)=>[i,gm(w.l)]);
+  monta($("gMedio"),el=>linee(el,{altezza:190,titolo:"Scontrino medio",xmin:0,xmax:Math.max(1,W.length-1),xtick:wx,yfmt:x=>"€ "+x.toFixed(x<10?1:0),serie:[{colore:COL.verde,punti:W.map((w,i)=>[i,w.ns?w.s/w.ns:0]),area:1}]}));
+  monta($("gPezzi"),el=>linee(el,{altezza:190,titolo:"Pezzi per scontrino",xmin:0,xmax:Math.max(1,W.length-1),xtick:wx,yfmt:x=>x.toFixed(1),serie:[{colore:COL.arancio,punti:W.map((w,i)=>[i,w.ns?w.pz/w.ns:0]),area:1}]}));
+  $("gPag").innerHTML=`<div class="impilate">${W.map(w=>{const tt=w.cont+w.carte||1;return `<div class="imp"><span>sett. ${ae(gm(w.l))}</span><span class="t"><i style="width:${w.cont/tt*100}%;background:${COL.verde2}"></i><i style="width:${w.carte/tt*100}%;background:${COL.arancio}"></i></span><span class="v">${Math.round(w.cont/tt*100)}% contanti</span></div>`}).join("")}</div>`;
 }
+const dGiorni=(a,b)=>Math.round((new Date(b+"T12:00")-new Date(a+"T12:00"))/864e5)+1;
 const CFG=window.CONFIG||{};
 let pin="";try{pin=localStorage.getItem("pist-pin")||""}catch(e){}
 async function rpc(fn,args={}){
