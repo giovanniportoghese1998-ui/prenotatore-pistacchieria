@@ -192,6 +192,11 @@ main{padding:12px 0 60px}
 .blocco{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:16px;margin-top:14px}
 .blocco h3{font-size:22px;font-weight:800;margin-bottom:10px}
 .barre{display:grid;gap:8px}
+.colonne{display:flex;align-items:flex-end;gap:2px;height:170px;padding-top:18px;min-width:0;max-width:100%}
+.colonne .cl{flex:1 1 0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;min-width:0}
+.colonne .cl i{display:block;width:100%;background:var(--or);border-radius:6px 6px 2px 2px;min-height:2px}
+.colonne .cl.cfest i{background:#ffb066}.colonne .cl.oggi i{background:#005333}
+.colonne .cl b{font-size:11px;font-weight:600;margin-bottom:2px}.colonne .cl small{font-size:10px;color:var(--mute);margin-top:3px;white-space:nowrap;height:13px}
 .barra{display:grid;grid-template-columns:minmax(0,180px) minmax(0,1fr) auto;gap:10px;align-items:center;font-size:15px}
 .barra .t{height:14px;background:var(--soft);border-radius:999px;overflow:hidden}
 .barra .t i{display:block;height:100%;background:var(--or);border-radius:999px}
@@ -323,7 +328,7 @@ main{padding:12px 0 60px}
 <div id="dash" role="dialog" aria-modal="true" aria-label="Dashboard">
   <div class="testa"><div class="wrap"><div><h2>Dashboard</h2><small id="dAgg" style="opacity:.75"></small></div><span style="display:flex;gap:8px"><button type="button" class="rot" id="apriImp" aria-label="Impostazioni" title="Impostazioni"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button><button type="button" id="chiudiDash">← Home</button></span></div></div>
   <div class="wrap" style="padding-bottom:40px">
-    <div class="dtabs" id="dTabs" style="flex-wrap:wrap"><button type="button" data-v="oggi" aria-pressed="true">Panoramica</button><button type="button" data-v="cassa" aria-pressed="false">Vendite cassa</button><button type="button" data-v="vendite" aria-pressed="false">Prenotazioni</button><button type="button" data-v="forn" aria-pressed="false">Ordine fornitore</button></div>
+    <div class="dtabs" id="dTabs" style="flex-wrap:wrap"><button type="button" data-v="oggi" aria-pressed="true">Panoramica</button><button type="button" data-v="cassa" aria-pressed="false">Vendite cassa</button><button type="button" data-v="vendite" aria-pressed="false">Prenotazioni</button><button type="button" data-v="registrate" aria-pressed="false">Prenotazioni registrate</button><button type="button" data-v="forn" aria-pressed="false">Ordine fornitore</button></div>
     <div class="periodi" id="dPer"></div>
     <div id="dCorpo"></div>
   </div>
@@ -729,13 +734,13 @@ function rangeD(){const o=oggi();
 function pannelloPer(){
   if(vistaD==="oggi"){const o=dGiorno||oggi();
     $("dPer").innerHTML=`<button type="button" data-p="g0" aria-pressed="${o===oggi()}">Oggi</button><button type="button" data-p="g1" aria-pressed="${o===addG(oggi(),-1)}">Ieri</button><label>Giorno <input type="date" id="dGiorno" value="${esc(o)}"></label>`;return}
-  const opz=vistaD==="cassa"?[["30","Ultimi 30 giorni"],["90","Ultimi 90 giorni"],["mese","Questo mese"],["tutto","Tutto"]]:vistaD!=="forn"?[["oggi","Oggi"],["7","Ultimi 7 giorni"],["mese","Questo mese"],["tutto","Tutto"]]:[["oggi","Oggi"],["domani","Domani"],["7","Prossimi 7 giorni"],["tutto","Tutti i futuri"]];
+  const opz=vistaD==="registrate"?[["oggi","Oggi"],["7","Ultimi 7 giorni"],["30","Ultimi 30 giorni"],["mese","Questo mese"],["tutto","Tutto"]]:vistaD==="cassa"?[["30","Ultimi 30 giorni"],["90","Ultimi 90 giorni"],["mese","Questo mese"],["tutto","Tutto"]]:vistaD!=="forn"?[["oggi","Oggi"],["7","Ultimi 7 giorni"],["mese","Questo mese"],["tutto","Tutto"]]:[["oggi","Oggi"],["domani","Domani"],["7","Prossimi 7 giorni"],["tutto","Tutti i futuri"]];
   $("dPer").innerHTML=opz.map(([k,t])=>`<button type="button" data-p="${k}" aria-pressed="${perD===k}">${t}</button>`).join("")+
    `<label>Dal <input type="date" id="dDal" value="${esc(dDal)}"></label><label>Al <input type="date" id="dAl" value="${esc(dAl)}"></label>`;
 }
 $("dPer").addEventListener("click",e=>{const b=e.target.closest("button[data-p]");if(!b)return;if(b.dataset.p==="g0"||b.dataset.p==="g1"){dGiorno=b.dataset.p==="g0"?"":addG(oggi(),-1);delete $("dCorpo").dataset.oggi;return disegnaDash()}perD=b.dataset.p;dDal=dAl="";disegnaDash()});
 $("dPer").addEventListener("change",e=>{if(e.target.id==="dGiorno"){dGiorno=e.target.value===oggi()?"":e.target.value;delete $("dCorpo").dataset.oggi;return disegnaDash()}if(e.target.id==="dDal")dDal=e.target.value;if(e.target.id==="dAl")dAl=e.target.value;perD="custom";disegnaDash()});
-$("dTabs").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;vistaD=b.dataset.v;delete $("dCorpo").dataset.cassa;delete $("dCorpo").dataset.oggi;perD=vistaD==="forn"?"7":vistaD==="cassa"?"30":"mese";dDal=dAl="";for(const x of $("dTabs").children)x.setAttribute("aria-pressed",x===b);disegnaDash()});
+$("dTabs").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;vistaD=b.dataset.v;delete $("dCorpo").dataset.cassa;delete $("dCorpo").dataset.oggi;perD=vistaD==="forn"?"7":vistaD==="cassa"||vistaD==="registrate"?"30":"mese";dDal=dAl="";for(const x of $("dTabs").children)x.setAttribute("aria-pressed",x===b);disegnaDash()});
 function barre(rows,max,fmt,k="v"){return `<div class="barre">${rows.map(r=>`<div class="barra"><span>${esc(r.n)}</span><span class="t"><i style="width:${max?Math.max(2,r[k]/max*100):0}%"></i></span><span class="v">${fmt(r)}</span></div>`).join("")}</div>`}
 function disegnaDash(){
   pannelloPer();
@@ -743,6 +748,7 @@ function disegnaDash(){
   if(vistaD==="forn"&&perD==="tutto")a=oggi();
   if(vistaD==="cassa")return disegnaCassa(a,b);
   if(vistaD==="oggi")return disegnaOggi();
+  if(vistaD==="registrate")return disegnaRegistrate(a,b);
   const ord=righe.filter(p=>p.ritiro&&p.ritiro>=a&&p.ritiro<=b);
   if(vistaD==="vendite"){
     const conPrezzo=ord.filter(p=>p.totale!=null);
@@ -790,6 +796,47 @@ function disegnaDash(){
         <div class="piede">Stampato il ${new Date().toLocaleString("it-IT",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})}</div></section>`;
       setTimeout(()=>{try{window.print()}catch(e){}},50)};
   }
+}
+// ---------- PRENOTAZIONI REGISTRATE (per giorno in cui sono state prese) ----------
+function disegnaRegistrate(a,b){
+  const o=oggi(),dataReg=p=>p.prenotato||(p.creato?new Date(p.creato).toLocaleDateString("sv-SE",{timeZone:"Europe/Rome"}):null);
+  const tutte=righe.map(p=>({...p,reg:dataReg(p)})).filter(p=>p.reg);
+  if(b>o)b=o;if(perD==="tutto")a=tutte.reduce((m,p)=>p.reg<m?p.reg:m,o);
+  const v=tutte.filter(p=>p.reg>=a&&p.reg<=b),giorni=[];for(let g=a;g<=b&&giorni.length<400;g=addG(g,1))giorni.push(g);
+  const nG=Math.max(1,giorni.length),valore=v.reduce((s,p)=>s+(+p.totale||0),0),pezzi=v.reduce((s,p)=>s+(p.items||[]).reduce((t,i)=>t+i.qta,0),0);
+  const perG={};v.forEach(p=>{perG[p.reg]=(perG[p.reg]||0)+1});const maxG=Math.max(1,...giorni.map(g=>perG[g]||0));
+  const oggiN=tutte.filter(p=>p.reg===o).length;
+  const gg=(d1,d2)=>Math.round((new Date(d2+"T12:00")-new Date(d1+"T12:00"))/864e5);
+  const ant=v.filter(p=>p.ritiro).map(p=>gg(p.reg,p.ritiro));const antM=ant.length?ant.reduce((s,x)=>s+x,0)/ant.length:0;
+  const fasce=[["Stesso giorno",x=>x<=0],["Il giorno prima",x=>x===1],["2–3 giorni prima",x=>x>=2&&x<=3],["4–7 giorni prima",x=>x>=4&&x<=7],["Più di una settimana",x=>x>7]].map(([n,f])=>({n,v:ant.filter(f).length}));
+  const paga={nessuno:0,acconto:0,tutto:0};v.forEach(p=>{const t=+p.totale||0,i=+p.incassato||0;paga[i<=0?"nessuno":t&&i>=t?"tutto":"acconto"]++});
+  // giorno della settimana: media per giorno (contando anche i giorni a zero)
+  const NOMI=["Lunedì","Martedì","Mercoledì","Giovedì","Venerdì","Sabato","Domenica"],dow=g=>(new Date(g+"T12:00").getDay()+6)%7;
+  const cnt=Array(7).fill(0),tot=Array(7).fill(0);giorni.forEach(g=>{cnt[dow(g)]++;tot[dow(g)]+=perG[g]||0});
+  const sett=NOMI.map((n,i)=>({n,v:cnt[i]?tot[i]/cnt[i]:0,t:tot[i]})).filter((x,i)=>cnt[i]);
+  // ora (solo prenotazioni inserite nel sistema il giorno stesso, non quelle ricopiate dalla carta)
+  const ore={};v.filter(p=>p.creato&&new Date(p.creato).toLocaleDateString("sv-SE",{timeZone:"Europe/Rome"})===p.reg).forEach(p=>{const h=+new Date(p.creato).toLocaleString("it-IT",{hour:"2-digit",hour12:false,timeZone:"Europe/Rome"});ore[h]=(ore[h]||0)+1});
+  const oreR=Object.keys(ore).map(Number).sort((x,y)=>x-y).map(h=>({n:String(h).padStart(2,"0")+":00",v:ore[h]}));
+  const prod={};v.forEach(p=>(p.items||[]).forEach(i=>{const x=prod[i.nome]??={n:i.nome,v:0,e:0};x.v+=i.qta;x.e+=i.qta*i.prezzo}));const pr=Object.values(prod).sort((x,y)=>y.v-x.v);
+  const ritPer={};v.filter(p=>p.ritiro).forEach(p=>{ritPer[p.ritiro]=(ritPer[p.ritiro]||0)+1});const ritR=Object.entries(ritPer).sort((x,y)=>y[1]-x[1]).slice(0,7).map(([d,n])=>({n:nomeGiorno(d),v:n}));
+  const etich=giorni.length<=14?g=>nomeGiorno(g).split(" ")[0].slice(0,3)+" "+g.slice(8):g=>g.slice(8)+"/"+g.slice(5,7);
+  const pctP=k=>v.length?Math.round(paga[k]/v.length*100)+"%":"—";
+  $("dCorpo").innerHTML=`<div class="kpi">
+      <div><b>${v.length}</b><small>prenotazioni registrate nel periodo</small></div>
+      <div><b>${qn(v.length/nG)}</b><small>in media al giorno (${nG} ${nG===1?"giorno":"giorni"})</small></div>
+      <div><b>${oggiN}</b><small>registrate oggi</small></div>
+      <div><b>${eur(valore)}</b><small>valore prenotato · ${pezzi} pezzi</small></div>
+      <div><b>${eur(v.length?valore/v.length:0)}</b><small>valore medio a prenotazione</small></div>
+      <div><b>${ant.length?qn(antM):"—"}</b><small>giorni di anticipo in media sul ritiro</small></div>
+      <div><b>${pctP("tutto")}</b><small>pagate tutte subito · acconto ${pctP("acconto")}</small></div>
+      <div><b>${pctP("nessuno")}</b><small>da pagare al ritiro</small></div></div>
+    <div class="blocco"><h3>Prenotazioni registrate giorno per giorno</h3>${v.length?`<div class="colonne">${(()=>{const step=giorni.length>12?Math.ceil(giorni.length/(innerWidth<700?6:12)):1;return giorni.map((g,i)=>{const n=perG[g]||0,sp=speciale(g),lab=(giorni.length-1-i)%step===0;return `<div class="cl${g===o?" oggi":sp?" cfest":""}" title="${esc(nomeGiorno(g))}: ${n}"><b>${n&&(step===1||n===maxG||lab)?n:""}</b><i style="height:calc((100% - 32px) * ${(n/maxG).toFixed(3)})"></i><small>${lab?esc(etich(g)):""}</small></div>`}).join("")})()}</div>`:"<p>Nessuna prenotazione registrata nel periodo.</p>"}</div>
+    <div class="blocco"><h3>Media per giorno della settimana</h3>${sett.length?barre(sett,Math.max(...sett.map(x=>x.v)),r=>`${qn(r.v)} al giorno <small>· ${r.t} in tutto</small>`):"<p>—</p>"}</div>
+    <div class="blocco"><h3>Con quanto anticipo prenotano</h3>${ant.length?barre(fasce,Math.max(...fasce.map(x=>x.v)),r=>`${r.v} <small>· ${Math.round(r.v/ant.length*100)}%</small>`):"<p>—</p>"}</div>
+    ${oreR.length?`<div class="blocco"><h3>A che ora vengono registrate</h3>${barre(oreR,Math.max(...oreR.map(x=>x.v)),r=>`${r.v}`)}</div>`:""}
+    <div class="blocco"><h3>Prodotti prenotati nel periodo</h3>${pr.length?barre(pr,pr[0].v,r=>`${r.v} pz <small>· ${eur(r.e)}</small>`):"<p>Nessun prodotto.</p>"}</div>
+    ${ritR.length?`<div class="blocco"><h3>Giorni di ritiro più richiesti (da queste prenotazioni)</h3>${barre(ritR,ritR[0].v,r=>`${r.v} ordini`)}</div>`:""}
+    <p class="nota-d">Si conta il giorno in cui la prenotazione è stata registrata, non il ritiro. Le prenotazioni eliminate non compaiono. L'ora è disponibile solo per quelle inserite nel sistema il giorno stesso (non per quelle ricopiate dai fogli di carta).</p>`;
 }
 $("dAnnulla").addEventListener("click",()=>{$("dashPwd").classList.remove("aperto");vai("home")});
 $("chiudiDash").addEventListener("click",()=>vai("home"));
