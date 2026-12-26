@@ -373,13 +373,13 @@ main{padding:12px 0 60px}
   </div>
 </div>
 <style>
-#fc,#mag{position:fixed;inset:0;z-index:35;background:var(--bg);overflow-y:auto;display:none;align-content:start}
-#mag.aperto,#fc.aperto{display:grid}
-#mag .testa,#fc .testa{background:linear-gradient(160deg,#ff9a3d,#ff7a1a 55%,#f05a0a);color:#fff;padding:16px 0;position:sticky;top:0;z-index:2}
-#mag .testa .wrap,#fc .testa .wrap{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
-#mag .testa h2,#fc .testa h2{font-size:28px;font-weight:900}
-#mag .testa button,#fc .testa button{background:#fff;color:#c2410c;font-weight:600}
-#mag .testa button.chiaro,#fc .testa button.chiaro{background:rgba(255,255,255,.22);color:#fff}
+#ep,#fc,#mag{position:fixed;inset:0;z-index:35;background:var(--bg);overflow-y:auto;display:none;align-content:start}
+#mag.aperto,#fc.aperto,#ep.aperto{display:grid}
+#mag .testa,#fc .testa,#ep .testa{background:linear-gradient(160deg,#ff9a3d,#ff7a1a 55%,#f05a0a);color:#fff;padding:16px 0;position:sticky;top:0;z-index:2}
+#mag .testa .wrap,#fc .testa .wrap,#ep .testa .wrap{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+#mag .testa h2,#fc .testa h2,#ep .testa h2{font-size:28px;font-weight:900}
+#mag .testa button,#fc .testa button,#ep .testa button{background:#fff;color:#c2410c;font-weight:600}
+#mag .testa button.chiaro,#fc .testa button.chiaro,#ep .testa button.chiaro{background:rgba(255,255,255,.22);color:#fff}
 .mbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0 6px}
 .mbar input{flex:1 1 220px;min-height:44px;border:1px solid var(--line);border-radius:999px;padding:0 16px;background:var(--card)}
 .mbar .dtabs{margin:0}
@@ -404,7 +404,7 @@ details.catd>.mrighe{padding:0 0 12px}
 .rgN{display:flex!important;gap:10px;align-items:center;text-align:left;background:transparent!important;color:var(--ink)!important;padding:4px!important;min-height:44px;font:inherit;width:100%}
 .rgN .pt{width:12px;height:12px;border-radius:50%;flex:none;background:#2e9e5b}
 .rg.off .rgN .pt{background:transparent;border:2px solid #cdbfb2}.rg.basso .pt{background:#f59e0b}.rg.fin .pt{background:#d92d20}
-.rgN b{display:block;font:600 16px/1.25 Poppins,sans-serif}.rgN small{display:block;color:var(--mute);font-size:12px;font-weight:400}
+.rgN b{display:block;font:600 16px/1.25 Poppins,sans-serif}.rgN small b{display:inline;font:inherit;font-weight:700}.rgN small{display:block;color:var(--mute);font-size:12px;font-weight:400}
 .rgQ{text-align:right;font-size:13px;color:var(--mute);line-height:1.2}.rgQ b{display:block;font:900 22px/1.1 Fraunces,Georgia,serif;color:var(--ink)}
 .rg.fin .rgQ b{color:#b42318}.rg.basso .rgQ b{color:#9a4a00}
 .rgA{display:flex;gap:6px;justify-content:flex-end}
@@ -466,7 +466,7 @@ details.catd>.mrighe{padding:0 0 12px}
 .mcalc{background:var(--soft);border-radius:14px;padding:10px 12px;font-size:14px}
 </style>
 <div id="mag" role="dialog" aria-modal="true" aria-label="Magazzino">
-  <div class="testa"><div class="wrap"><div><h2>Magazzino</h2><small id="mAgg" style="opacity:.8"></small></div><span style="display:flex;gap:8px"><button type="button" class="chiaro" id="mDist">Distinte base</button><button type="button" class="chiaro" id="mMail" title="Avvisi via mail">✉ Avvisi</button><button type="button" class="chiaro" id="mNuovo">+ Articolo</button><button type="button" id="chiudiMag">← Home</button></span></div></div>
+  <div class="testa"><div class="wrap"><div><h2>Magazzino</h2><small id="mAgg" style="opacity:.8"></small></div><span style="display:flex;gap:8px"><button type="button" class="chiaro" id="mDist">Distinte base</button><button type="button" class="chiaro" id="mEp">Ricette ePack</button><button type="button" class="chiaro" id="mMail" title="Avvisi via mail">✉ Avvisi</button><button type="button" class="chiaro" id="mNuovo">+ Articolo</button><button type="button" id="chiudiMag">← Home</button></span></div></div>
   <div class="wrap" style="padding-bottom:40px">
     <div class="kpi" id="mKpi" style="margin-top:16px"></div>
     <div class="mbar"><button type="button" id="mOrd" style="background:var(--soft);color:var(--ink)">Categorie e ordine</button><select id="mTipo" aria-label="Tipo di articolo" style="min-height:44px;border:1px solid var(--line);border-radius:999px;background:var(--card);padding:0 12px;font:inherit"><option value="">Tutti i tipi</option><option value="ingrediente">Ingredienti</option><option value="packaging">Packaging</option><option value="consumo">Consumo generale</option></select><input id="mCerca" type="search" placeholder="Cerca un articolo" aria-label="Cerca un articolo"><div class="dtabs" id="mFil"></div></div>
@@ -475,12 +475,23 @@ details.catd>.mrighe{padding:0 0 12px}
   </div>
 </div>
 <div id="fc" class="vistaR" role="dialog" aria-modal="true" aria-label="Distinte base">
-  <div class="testa"><div class="wrap"><div><h2>Distinte base</h2><small id="fAgg" style="opacity:.8"></small></div><span style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="chiaro" id="fMag">Magazzino</button><button type="button" id="chiudiFc">← Home</button></span></div></div>
+  <div class="testa"><div class="wrap"><div><h2>Distinte base</h2><small id="fAgg" style="opacity:.8"></small></div><span style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="chiaro" id="fMag">Magazzino</button><button type="button" class="chiaro" id="fEp">Ricette ePack</button><button type="button" id="chiudiFc">← Home</button></span></div></div>
   <div class="wrap" style="padding-bottom:40px">
     <div class="kpi" id="fKpi" style="margin-top:16px"></div>
     <div class="mbar"><button type="button" id="fCatB" style="background:var(--soft);color:var(--ink)">Categorie</button><input id="fCerca" type="search" placeholder="Cerca un prodotto della cassa" aria-label="Cerca un prodotto della cassa"><div class="dtabs" id="fFil" style="flex-wrap:wrap"></div></div>
     <div class="apch"><button type="button" data-ap="fc" data-v="1">Apri tutte</button><button type="button" data-ap="fc" data-v="0">Chiudi tutte</button></div><div id="fLista"></div><datalist id="fcCats"></datalist>
     <p class="nota-d">Per ogni prodotto della cassa scegli gli articoli di magazzino usati per un pezzo e la quantità (pezzi o grammi). Ogni vendita li scarica dal magazzino. Food cost = costo degli ingredienti più lo scarto %, diviso il prezzo senza IVA. Dopo aver creato o cambiato le distinte, conviene una riconta degli articoli contati.</p>
+  </div>
+</div>
+<div id="ep" role="dialog" aria-modal="true" aria-label="Ricette ePack">
+  <div class="testa"><div class="wrap"><div><h2>Ricette ePack</h2><small id="eAgg" style="opacity:.8"></small></div><span style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="chiaro" id="eMag">Magazzino</button><button type="button" id="chiudiEp">← Home</button></span></div></div>
+  <div class="wrap" style="padding-bottom:40px">
+    <div class="dtabs" id="eTabs" style="margin-top:16px"><button type="button" data-t="ricette" aria-pressed="true">Ricette</button><button type="button" data-t="registro" aria-pressed="false">Registro letture</button></div>
+    <div class="kpi" id="eKpi" style="margin-top:12px"></div>
+    <div id="eRicBar"><div class="mbar"><button type="button" id="eNuova" style="background:var(--soft);color:var(--ink)">+ Nuova ricetta</button><button type="button" id="eCarica" style="background:var(--soft);color:var(--ink)">Carica report a mano</button><input id="eCerca" type="search" placeholder="Cerca un gusto" aria-label="Cerca un gusto"><div class="dtabs" id="eFil" style="flex-wrap:wrap"></div></div>
+      <div class="apch"><button type="button" data-ap="ep" data-v="1">Apri tutte</button><button type="button" data-ap="ep" data-v="0">Chiudi tutte</button></div></div>
+    <div id="eLista"></div>
+    <p class="nota-d">Ogni riga del report di ePack (un gusto mantecato o una preparazione) scarica dal magazzino gli articoli della sua ricetta, moltiplicati per il numero tra asterischi (*1*). I gusti senza ricetta non scaricano niente: restano «in attesa» e li scarichi quando crei la ricetta. Per ricotta, cassatine e gli altri prodotti già scaricati dalle vendite in cassa scegli «Ignora», così non vengono tolti due volte.</p>
   </div>
 </div>
 <div id="magDlg" role="dialog" aria-modal="true" aria-labelledby="mgTit">
@@ -970,18 +981,19 @@ $("formDash").addEventListener("submit",async e=>{e.preventDefault();$("dErr").t
 document.querySelectorAll(".logoW").forEach(e=>{e.innerHTML=$("logoWT").innerHTML});
 function vai(v){location.hash=v==="home"?"#home":"#"+v}
 let pwdZona="",ultimoTocco=Date.now();
-const zona=h=>h==="dashboard"?"dash":(h==="magazzino"||h==="distinte")?"gest":"";
+const zona=h=>h==="dashboard"?"dash":(h==="magazzino"||h==="distinte"||h==="ricette")?"gest":"";
 function bloccaRiservato(){pwdD="";pwdZona="";cfgD=null;magA=[];fcA=[];
-  ["impost","magDlg"].forEach(i=>$(i).classList.remove("aperto"));["dash","mag","fc"].forEach(i=>$(i).classList.remove("aperto"));$("dCorpo").innerHTML="";$("mLista").innerHTML="";$("fLista").innerHTML=""}
+  ["impost","magDlg"].forEach(i=>$(i).classList.remove("aperto"));["dash","mag","fc","ep"].forEach(i=>$(i).classList.remove("aperto"));epA=[];epReg=[];$("dCorpo").innerHTML="";$("mLista").innerHTML="";$("fLista").innerHTML=""}
 ["pointerdown","keydown"].forEach(ev=>addEventListener(ev,()=>{ultimoTocco=Date.now()},true));
 setInterval(()=>{if(pwdD&&Date.now()-ultimoTocco>10*60*1000){bloccaRiservato();vai("home");mostraVista()}},20000);
 function mostraVista(){
   const h=(location.hash||"#home").slice(1);
   if(pwdD&&zona(h)!==pwdZona)bloccaRiservato();   // uscendo dall'area riservata la password va rimessa
-  $("home").classList.toggle("aperto",h==="home"||!["prenotazioni","dashboard","magazzino","distinte"].includes(h));
+  $("home").classList.toggle("aperto",h==="home"||!["prenotazioni","dashboard","magazzino","distinte","ricette"].includes(h));
+  $("ep").classList.toggle("aperto",h==="ricette"&&!!pwdD);if(h==="ricette"&&pwdD)caricaEp();
   $("mag").classList.toggle("aperto",h==="magazzino"&&!!pwdD);if(h==="magazzino"&&pwdD)caricaMag();
   $("fc").classList.toggle("aperto",h==="distinte"&&!!pwdD);if(h==="distinte"&&pwdD)caricaFc();
-  if(h==="dashboard"||h==="magazzino"||h==="distinte"){
+  if(h==="dashboard"||h==="magazzino"||h==="distinte"||h==="ricette"){
     if(h!=="dashboard"&&pwdD){$("dash").classList.remove("aperto");$("dashPwd").classList.remove("aperto")}
     else if(pwdD){$("dash").classList.add("aperto");disegnaDash()}
     else{$("dash").classList.remove("aperto");$("dPwd").value="";$("dErr").textContent="";$("dashPwd").classList.add("aperto");setTimeout(()=>$("dPwd").focus(),50)}
@@ -1001,6 +1013,7 @@ function aggiornaHome(){
   $("hPrenN").textContent=righe.length?`${og.length} ritiri oggi · ${og.filter(p=>!p.preparato).length} da preparare`:"";
 }
 // ---------- MAGAZZINO (articoli che comprate) ----------
+let epFile=null,magEp={};
 let magA=[],magCat=[],magFil="contati",magAz=null,magAperti=new Set(),magOrd=null;
 try{const f=localStorage.getItem("pist-magfil");if(f&&f!=="nascosti")magFil=f}catch(e){}
 const MFIL=[["contati","Contati"],["scorta","Sotto scorta"],["tutti","Tutti"]];
@@ -1025,12 +1038,13 @@ async function prendiArticoli(){const r=await rpc("mag_elenco",{p_pwd:pwdD});
 async function caricaMag(){
   $("mAgg").textContent="Carico…";
   try{await prendiArticoli();
+    magEp={};try{const r=await rpc("epack_elenco",{p_pwd:pwdD});for(const p of r.prodotti||[])if(p.stato==="ricetta")for(const x of p.righe)(magEp[x.articolo]=magEp[x.articolo]||[]).push(p.nome)}catch(e){}
     $("mAgg").textContent="Aggiornato alle "+new Date().toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit"})+" · la cassa si aggiorna ogni 5 minuti";
     if(magFil==="contati"&&!magA.some(a=>a.tracciato))magFil="tutti";disegnaMag()}
   catch(e){$("mAgg").textContent="";$("mLista").innerHTML=`<p>${/function|does not exist/.test(e.message||"")?"Manca un aggiornamento SQL del magazzino: eseguilo in Supabase.":"Errore di collegamento. Riprova."}</p>`}
 }
-const catAperte={mag:new Set(),fc:new Set()};
-try{for(const k of ["mag","fc"])catAperte[k]=new Set(JSON.parse(localStorage.getItem("pist-cat-"+k)||"[]"))}catch(e){}
+const catAperte={mag:new Set(),fc:new Set(),ep:new Set()};
+try{for(const k of ["mag","fc","ep"])catAperte[k]=new Set(JSON.parse(localStorage.getItem("pist-cat-"+k)||"[]"))}catch(e){}
 const salvaAperte=k=>{try{localStorage.setItem("pist-cat-"+k,JSON.stringify([...catAperte[k]]))}catch(e){}};
 function gruppi(amb,cats,gr,riga,tutteAperte,extra){return cats.map(c=>`<details class="catd" data-amb="${amb}" data-c="${esc(c)}"${tutteAperte||catAperte[amb].has(c)?" open":""}><summary>${esc(c)}<small>${gr[c].length}</small>${extra?extra(gr[c]):""}</summary><div class="mrighe">${gr[c].map(riga).join("")}</div></details>`).join("")}
 document.addEventListener("toggle",e=>{const d=e.target;if(!d.matches?.("details.catd"))return;const k=d.dataset.amb,c=d.dataset.c;d.open?catAperte[k].add(c):catAperte[k].delete(c);salvaAperte(k)},true);
@@ -1054,10 +1068,11 @@ function rigaArt(a){
   const st=statoArt(a),L=LISTINO.find(x=>x.id===a.listino),u=a.unita||"pz",k=chiaveArt(a),ap=magAperti.has(k),us=a.usato_in||[];
   const cf=a.confezione&&a.confezione!==1?`${esc(confN(a))} da ${qn(a.confezione)} ${esc(u)}`:"";
   const sub=[a.tipo&&a.tipo!=="ingrediente"?TIPI[a.tipo]:"",cf,a.prezzo_acquisto!=null?eur(a.prezzo_acquisto)+(a.confezione&&a.confezione!==1?" a "+esc(confN(a)):""):"",
-    us.length?"usato in "+us.length+(us.length===1?" prodotto":" prodotti"):a.tipo==="consumo"?"":"non usato in nessuna distinta",L?"prenotazioni: "+esc(L.nome):"",st==="fin"?"esaurito":st==="basso"?"sotto scorta":""].filter(Boolean).join(" · ");
+    us.length?"usato in "+us.length+(us.length===1?" prodotto":" prodotti"):"",magEp[a.id]?"ricette ePack: "+magEp[a.id].length:"",!us.length&&!magEp[a.id]&&a.tipo!=="consumo"?"non usato in nessuna distinta":"",L?"prenotazioni: "+esc(L.nome):"",st==="fin"?"esaurito":st==="basso"?"sotto scorta":""].filter(Boolean).join(" · ");
   let h=`<div class="rg ${a.tracciato?"on":"off"} ${st}" data-id="${a.id}"><button type="button" class="rgN" data-a="apri" aria-expanded="${ap}"><span class="pt"></span><span><b>${esc(nomeArt(a))}</b><small>${sub}</small></span></button>`;
   const media=a.media_giorno>0?`consumo medio <b>${qn(a.media_giorno)} ${esc(u)} al giorno</b>${inConf(a,a.media_giorno*7).replace("(≈","· a settimana ≈").replace(")","")} (ultimi 14 giorni${a.tipo==="consumo"?", dai prelievi":", vendite e prelievi"})`:us.length?"nessuna vendita negli ultimi 14 giorni":"";
-  const usati=a.tipo==="consumo"&&!us.length?"<br>Consumo generale: si aggiorna con prelievi e riconte.":us.length?`<br>Scaricato da: ${us.map(x=>`${esc(bello(x.nome))} <small>(${qn(x.quantita)} ${esc(u)})</small>`).join(", ")}`:"<br>Non è in nessuna distinta: le vendite non lo scaricano. Puoi aggiungerlo in Distinte base.";
+  const usaEp=magEp[a.id]?`<br>Scaricato dalle mantecazioni ePack: ${magEp[a.id].map(n=>esc(bello(n))).join(", ")}`:"";
+  const usati=usaEp+(magEp[a.id]&&!us.length?"":(a.tipo==="consumo"&&!us.length?"<br>Consumo generale: si aggiorna con prelievi e riconte.":us.length?`<br>Scaricato da: ${us.map(x=>`${esc(bello(x.nome))} <small>(${qn(x.quantita)} ${esc(u)})</small>`).join(", ")}`:"<br>Non è in nessuna distinta: le vendite non lo scaricano. Puoi aggiungerlo in Distinte base."));
   if(a.tracciato){
     const gg=a.media_giorno>0&&a.disponibili>0?` · bastano circa <b>${Math.floor(a.disponibili/a.media_giorno)} giorni</b>`:"";
     h+=`<div class="rgQ"><b>${qn(a.in_negozio)}</b>${esc(u)}${a.confezione&&a.confezione!==1&&a.in_negozio!=null?` · ${qn(a.in_negozio/a.confezione)} ${esc(confN(a))}`:" in negozio"}</div>
@@ -1145,6 +1160,22 @@ function apriMag(az,a){
     c=`<p style="margin:0">Scrivi sopra il nome per rinominare, frecce per l'ordine, ✕ per eliminare (gli ${isM?"articoli":"prodotti"} che contiene li sposti in un'altra categoria).${isM?" Tocca «articoli» per ordinare anche quelli dentro una categoria.":""}</p>
       <div class="ordL" id="mgOrd"></div>
       <div class="ordNuova"><input id="mgCatN" type="text" maxlength="40" placeholder="Nuova categoria" aria-label="Nome nuova categoria" autocapitalize="words"><button type="button" id="mgCatAgg" style="background:var(--soft);color:var(--ink)">+ Aggiungi</button></div>`}
+  else if(az==="epr"){const nuovo=!!a.nuovo;t=nuovo?"Nuova ricetta ePack":bello(a.nome);ok="Salva";
+    epRig=(a.righe||[]).map(r=>({articolo:Number(r.articolo),quantita:Number(r.quantita)}));const altre=epA.filter(x=>x.nome!==a.nome&&x.righe?.length);
+    c=`${nuovo?`<label>Nome del gusto, scritto come in ePack<input id="epNome" type="text" maxlength="120" placeholder="es. KINDERINO" style="text-transform:uppercase"></label>
+      <label>Categoria<select id="epCat"><option>GELATERIA</option><option>PREPARAZIONI</option></select></label>`:`<p class="nota-d" style="margin:0">${esc(bello(a.categoria||""))}${a.ultimo_visto?` · ultima volta nel report ${esc(dataOra(a.ultimo_visto))}`:""}</p>`}
+      <div class="tipo" id="epSt" style="justify-self:start"><button type="button" data-st="ricetta" aria-pressed="${a.stato!=="ignora"}">Scarica con questa ricetta</button><button type="button" data-st="ignora" aria-pressed="${a.stato==="ignora"}">Ignora</button></div>
+      <div id="epRicBox"${a.stato==="ignora"?" hidden":""}><div class="sez">Articoli scaricati per ogni mantecazione</div>
+        <div class="fcr" id="epRighe"></div><select id="epAgg" aria-label="Aggiungi un articolo" style="margin-top:6px"></select>
+        ${altre.length?`<select id="epCopia" aria-label="Copia da un'altra ricetta" style="margin-top:6px"><option value="">Copia gli articoli da un'altra ricetta…</option>${altre.map(x=>`<option value="${esc(x.nome)}">${esc(bello(x.nome))}</option>`).join("")}</select>`:""}</div>
+      <p class="nota-d" id="epIgnNota" style="margin:0"${a.stato==="ignora"?"":" hidden"}>Quando questo nome compare nel report non viene scaricato niente (es. prodotti già scaricati dalle vendite in cassa).</p>
+      ${a.in_attesa?`<label style="display:flex;gap:10px;align-items:center"><input type="checkbox" id="epApp" checked style="width:22px;height:22px;accent-color:var(--or)"> Applica anche alle <b>${a.in_attesa}</b> mantecazioni già arrivate e in attesa</label>`:""}`}
+  else if(az==="epl"){t="Lettura del "+dataOra(a.quando);ok="";c="<p>Carico…</p>";
+    rpc("epack_lettura",{p_pwd:pwdD,p_id:a.id}).then(rr=>{if(magAz?.az!=="epl")return;const S={scaricata:"Scaricata",in_attesa:"In attesa di ricetta",ignorata:"Ignorata"};
+      $("mgCorpo").innerHTML=`<p class="nota-d" style="margin:0">${a.info?.periodo?`Report ${esc(a.info.periodo)} · `:""}${a.fonte==="mail"?"letto dalla mail":"caricato a mano"}${a.info?.file?` · ${esc(a.info.file)}`:""}</p><div class="sto">${(rr||[]).map(x=>`<div class="${x.stato==="scaricata"?"":"evs"}"><span>${esc(dataOra(x.quando))} · <b>${esc(bello(x.nome))}</b>${Number(x.pezzi)!==1?` ×${qn(x.pezzi)}`:""}<small style="display:block;color:var(--mute)">${x.firma?esc(x.firma)+" · ":""}lotto ${esc(x.lotto||"—")}${x.dlc?` · scad. ${esc(x.dlc)}`:""}${x.stato==="scaricata"?"<br>"+x.scarico.map(s=>`−${qn(s.qta)} ${esc(s.unita||"")} ${esc(s.nome)}`).join(" · "):""}</small></span><b style="white-space:nowrap">${S[x.stato]||x.stato}</b></div>`).join("")||"<p>Nessuna riga.</p>"}</div>`}).catch(()=>{$("mgCorpo").innerHTML="<p>Errore di collegamento.</p>"})}
+  else if(az==="epup"){t="Carica un report ePack";ok="";epFile=null;
+    c=`<p style="margin:0">Riserva per quando la lettura automatica della mail non ha funzionato. Carica lo ZIP del report (o il CSV): le righe già lette vengono saltate, quindi non si scarica niente due volte.</p>
+      <label class="epfile"><input type="file" id="epFile" accept=".zip,.csv,text/csv,application/zip"><b>Scegli il file del report</b><small>Rapporto_ricorrente_….zip</small></label><div id="epEsito" class="mcalc" hidden></div>`}
   else if(az==="mail"){t="Avvisi via mail";
     c=`<p style="margin:0">Quando un articolo contato scende sotto la soglia di avviso (la imposti in Modifica), ti arriva una mail. Una sola volta: il prossimo avviso per quell'articolo arriva dopo un carico o una riconta sopra la soglia. Il controllo gira ogni 10 minuti.</p>
       <label>Indirizzo a cui mandare gli avvisi<input id="mgMail" type="email" inputmode="email" maxlength="120" autocomplete="off" placeholder="nome@esempio.it"></label>
@@ -1168,7 +1199,8 @@ function apriMag(az,a){
   $("mgOk").hidden=!ok;$("mgOk").textContent=ok;$("mgAnnulla").textContent=ok?"Annulla":"Chiudi";
   $("mgOk").style.background=az==="spegni"?"var(--red)":"";
   $("magDlg").classList.add("aperto");
-  if(az==="cat")disegnaOrd();if(az==="dist"){disegnaFcRighe()}calcMag();
+  if(az==="cat")disegnaOrd();if(az==="dist"){disegnaFcRighe()}if(az==="epr")disegnaEpRig();calcMag();
+  if(az==="epr"&&a.nuovo)setTimeout(()=>$("epNome")?.focus(),60);
   if(["accendi","conta","carico","scarto","prelievo","nuovo"].includes(az))setTimeout(()=>{const f=az==="nuovo"?$("mgNome"):$("mgQ");if(f)f.focus()},60);
 }
 function disegnaOrd(){const o=magOrd,el=$("mgOrd");if(!o||!el)return;const isM=o.amb==="mag",art=k=>magA.find(x=>chiaveArt(x)===k);
@@ -1183,8 +1215,19 @@ function calcMag(){if(!magAz)return;const {az,a}=magAz;
   if(az==="accendi"){el.innerHTML=`Partenza: <b>${qn(qu)} ${u}</b>${inConf(a,qu)}`;return}
   const nuovo=az==="conta"?qu:az==="carico"?(a.in_negozio||0)+qu:(a.in_negozio||0)-qu;/* scarto e prelievo tolgono */
   el.innerHTML=`${unitaScelta()==="conf"?`${qn(q)} ${esc(confN(a))} = ${qn(qu)} ${u} · `:""}Dopo: <b>${qn(nuovo)} ${u}</b>${inConf(a,nuovo)}`}
-$("mgCorpo").addEventListener("input",e=>{if(e.target.dataset?.cn!=null&&magOrd){magOrd.cat[+e.target.dataset.cn].nome=e.target.value;return}const x=e.target.dataset?.fq;if(x!=null){fcRig[+x].quantita=num(e.target.value);const r=e.target.closest(".fcrow");if(r){const ar=magA.find(y=>y.id===fcRig[+x].articolo),cu=costoUnit(ar);r.querySelector(".fcc").textContent=cu!=null&&fcRig[+x].quantita?eur4(cu*fcRig[+x].quantita):"—"}}calcMag()});
+$("mgCorpo").addEventListener("input",e=>{if(e.target.dataset?.eq!=null){epRig[+e.target.dataset.eq].quantita=num(e.target.value);return}if(e.target.dataset?.cn!=null&&magOrd){magOrd.cat[+e.target.dataset.cn].nome=e.target.value;return}const x=e.target.dataset?.fq;if(x!=null){fcRig[+x].quantita=num(e.target.value);const r=e.target.closest(".fcrow");if(r){const ar=magA.find(y=>y.id===fcRig[+x].articolo),cu=costoUnit(ar);r.querySelector(".fcc").textContent=cu!=null&&fcRig[+x].quantita?eur4(cu*fcRig[+x].quantita):"—"}}calcMag()});
 $("mgCorpo").addEventListener("change",async e=>{
+  if(e.target.id==="epAgg"){const v=e.target.value;e.target.value="";if(v&&!epRig.some(r=>String(r.articolo)===v)){epRig.push({articolo:+v,quantita:null});disegnaEpRig();setTimeout(()=>$("epRighe").querySelector(`[data-eq="${epRig.length-1}"]`)?.focus(),30)}return}
+  if(e.target.id==="epCopia"){const x=epA.find(y=>y.nome===e.target.value);e.target.value="";if(!x)return;if(epRig.length&&!confirm("Sostituire gli articoli attuali con quelli di "+bello(x.nome)+"?"))return;epRig=x.righe.map(r=>({articolo:Number(r.articolo),quantita:Number(r.quantita)}));disegnaEpRig();return}
+  if(e.target.id==="epFile"&&e.target.files[0]){const el=$("epEsito");el.hidden=false;el.textContent="Leggo il file…";
+    try{const f=e.target.files[0];let testi=/\.zip$/i.test(f.name)||f.type.includes("zip")?await leggiZip(await f.arrayBuffer()):[{nome:f.name,testo:await f.text()}];
+      const rap=testi.find(x=>/rapporto\.txt$/i.test(x.nome)),per=rap?((rap.testo.match(/dal\s+(\d{2}-\d{2}-\d{4})\s+A\s+(\d{2}-\d{2}-\d{4})/i)||[]).slice(1).join(" - ")):"";
+      const csvs=testi.filter(x=>/\.csv$/i.test(x.nome)),scelti=csvs.filter(x=>/tracciabil/i.test(x.nome)).length?csvs.filter(x=>/tracciabil/i.test(x.nome)):csvs;
+      if(!scelti.length)throw new Error("Nel file non c'è il CSV di tracciabilità.");let righe=[];for(const x of scelti)righe=righe.concat(righeEpack(x.testo));
+      if(!righe.length){el.textContent="Il report non contiene righe.";return}
+      const r=await rpc("epack_importa",{p_pwd:pwdD,p_info:{periodo:per,file:f.name,origine:"manuale"},p_righe:righe});
+      el.innerHTML=`<b>${r.righe} righe lette</b> · ${r.scaricate} scaricate · ${r.gia} già lette prima${r.in_attesa?` · ${r.in_attesa} in attesa di ricetta`:""}${r.ignorate?` · ${r.ignorate} ignorate`:""}${(r.senza_ricetta||[]).length?`<br>Senza ricetta: ${r.senza_ricetta.map(x=>esc(bello(x))).join(", ")}`:""}`;caricaEp()}
+    catch(x){el.innerHTML=`<span style="color:var(--red)">${esc(x.message&&!/fetch|network|function/i.test(x.message)?x.message:"Errore di collegamento o database non aggiornato.")}</span>`}return}
   if(e.target.id==="fcAgg"){const v=e.target.value;e.target.value="";if(v==="__nuovo"){$("fcNuovo").hidden=false;$("fcNN").focus();return}
     if(v&&!fcRig.some(r=>String(r.articolo)===v)){fcRig.push({articolo:+v,quantita:null});disegnaFcRighe();setTimeout(()=>$("fcRighe").querySelector(`[data-fq="${fcRig.length-1}"]`)?.focus(),30)}return}
   if(e.target.id==="fcCopia"){const x=fcA.find(y=>String(y.hr)===e.target.value);e.target.value="";if(!x)return;
@@ -1204,6 +1247,8 @@ $("mgCorpo").addEventListener("click",async e=>{
     disegnaOrd();return}
   if(e.target.id==="mgCatAgg"&&magOrd){const n=$("mgCatN").value.trim();if(!n)return;if(magOrd.cat.some(x=>x.nome.toLowerCase()===n.toLowerCase())){$("mgErr").textContent="Esiste già.";return}
     magOrd.cat.push({nome:n,vecchio:null});magOrd.prod[n]=magOrd.prod[n]||[];$("mgCatN").value="";$("mgErr").textContent="";disegnaOrd();return}
+  const ed=e.target.closest("button[data-edel]");if(ed){epRig.splice(+ed.dataset.edel,1);disegnaEpRig();return}
+  const es=e.target.closest("#epSt button");if(es){for(const b of $("epSt").children)b.setAttribute("aria-pressed",b===es);const ig=es.dataset.st==="ignora";$("epRicBox").hidden=ig;$("epIgnNota").hidden=!ig;return}
   const fd=e.target.closest("button[data-fdel]");if(fd){fcRig.splice(+fd.dataset.fdel,1);disegnaFcRighe();return}
   if(e.target.id==="fcNNo"){$("fcNuovo").hidden=true;return}
   if(e.target.id==="fcNOk"){const nome=$("fcNN").value.trim();if(!nome){$("mgErr").textContent="Scrivi il nome del nuovo articolo.";return}
@@ -1242,12 +1287,83 @@ $("formMag").addEventListener("submit",async e=>{e.preventDefault();if(!magAz)re
       await rpc("cat_salva",{p_pwd:pwdD,p_ambito:o.amb,p:{categorie:o.cat.map(x=>({nome:x.nome.trim(),vecchio:x.vecchio})),elimina:o.elimina,...(prod?{prodotti:prod}:{})}});
       o.cat.forEach(x=>{if(x.vecchio&&x.vecchio!==x.nome.trim()&&catAperte[o.amb].delete(x.vecchio))catAperte[o.amb].add(x.nome.trim())});salvaAperte(o.amb);
       chiudiMag();if(o.amb==="fc"){await caricaFc()}else await caricaMag();return}
+    else if(az==="epr"){const st=$("epSt").querySelector("[aria-pressed=true]").dataset.st,nome=a.nuovo?$("epNome").value.trim().toUpperCase():a.nome;
+      if(!nome)return err("Scrivi il nome del gusto come compare in ePack.");if(a.nuovo&&epA.some(x=>x.nome===nome))return err("Esiste già: cercalo nell'elenco.");
+      if(st==="ricetta"){if(!epRig.length)return err("Aggiungi almeno un articolo (es. la bag).");if(epRig.some(r=>!(r.quantita>0)))return err("Scrivi la quantità di ogni articolo (più di zero).")}
+      const r=await rpc("epack_salva",{p_pwd:pwdD,p:{nome,categoria:a.nuovo?$("epCat").value:a.categoria,stato:st,righe:st==="ricetta"?epRig:[],applica_attesa:!!$("epApp")?.checked}});
+      chiudiMag();await caricaEp();if(r.applicate)$("eAgg").textContent=st==="ignora"?`${bello(nome)}: ${r.applicate} righe in attesa segnate come ignorate.`:`${bello(nome)}: scaricate ${r.applicate} mantecazioni in attesa.`;return}
     else if(az==="mail"){await rpc("mag_mail_salva",{p_pwd:pwdD,p_mail:$("mgMail").value});chiudiMag();return}
     else if(az==="dist"){if(fcRig.some(r=>!(r.quantita>0)))return err("Scrivi la quantità di ogni ingrediente (più di zero).");
       await rpc("fc_salva",{p_pwd:pwdD,p:{hr:a.hr,righe:fcRig,scarto_perc:num($("fcSc").value)??5,categoria:$("fcCatP").value.trim()}});chiudiMag();await caricaFc();return}
     chiudiMag();await caricaMag();
   }catch(x){err(errMsg(x))}
 });
+// ---------- RICETTE ePack e REGISTRO ----------
+let epA=[],epUltima=null,epReg=[],epTab="ricette",epFil="dafare",epRig=[];
+const EPFIL=[["dafare","Senza ricetta"],["fatte","Con ricetta"],["ignora","Ignorati"],["tutti","Tutti"]];
+async function leggiZip(buf){const dv=new DataView(buf),u8=new Uint8Array(buf);let e=-1;
+  for(let i=buf.byteLength-22;i>=Math.max(0,buf.byteLength-65557);i--)if(dv.getUint32(i,true)===0x06054b50){e=i;break}
+  if(e<0)throw new Error("Il file non è uno ZIP valido.");const n=dv.getUint16(e+10,true);let o=dv.getUint32(e+16,true);const out=[];
+  for(let k=0;k<n;k++){if(dv.getUint32(o,true)!==0x02014b50)break;const met=dv.getUint16(o+10,true),csz=dv.getUint32(o+20,true),fl=dv.getUint16(o+28,true),xl=dv.getUint16(o+30,true),cl=dv.getUint16(o+32,true),lo=dv.getUint32(o+42,true);
+    const nome=new TextDecoder().decode(u8.subarray(o+46,o+46+fl));o+=46+fl+xl+cl;if(!/\.(csv|txt)$/i.test(nome))continue;
+    const ln=dv.getUint16(lo+26,true),lx=dv.getUint16(lo+28,true),dat=u8.subarray(lo+30+ln+lx,lo+30+ln+lx+csz);let testo;
+    if(met===0)testo=new TextDecoder().decode(dat);else if(met===8){if(typeof DecompressionStream==="undefined")throw new Error("Questo browser non apre gli ZIP: carica il CSV estratto.");
+      testo=await new Response(new Blob([dat]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).text()}else continue;out.push({nome,testo})}return out}
+function leggiCsv(t){t=t.replace(/^\uFEFF/,"");const righe=[];let r=[],f="",q=false;
+  for(let i=0;i<t.length;i++){const ch=t[i];if(q){if(ch==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=ch}
+    else if(ch==='"')q=true;else if(ch===";"){r.push(f);f=""}else if(ch==="\n"||ch==="\r"){if(ch==="\r"&&t[i+1]==="\n")i++;r.push(f);f="";if(r.some(x=>x.trim()))righe.push(r);r=[]}else f+=ch}
+  r.push(f);if(r.some(x=>x.trim()))righe.push(r);return righe}
+// stessa lettura del ponte della cassa (stessa chiave: niente doppioni tra mail e caricamento a mano)
+function righeEpack(testo){const r=leggiCsv(testo);if(!r.length)return [];const h=r[0].map(x=>x.trim().toLowerCase());
+  const col=(...n)=>h.findIndex(c=>n.some(x=>c===x||c.startsWith(x))),iP=col("prodotto"),iC=col("categoria"),iD=col("data"),iL=col("numero di lotto"),iF=col("firma"),iFo=col("foto");
+  if(iP<0||iD<0)throw new Error("Nel file non trovo le colonne Prodotto e Data: è il report di Tracciabilità?");
+  return r.slice(1).map(c=>{const g=i=>i>=0&&i<c.length?(c[i]||"").trim():"",nome=g(iP),m=g(iD).match(/(\d{1,2})-(\d{1,2})-(\d{4}),?\s*(\d{1,2}):(\d{2})(?::(\d{2}))?/);if(!nome||!m)return null;
+    const [_,d,mo,y,hh,mi,ss]=m,locale=`${y}-${mo.padStart(2,"0")}-${d.padStart(2,"0")}T${hh.padStart(2,"0")}:${mi}:${ss||"00"}`;
+    const lt=g(iL),lotto=lt.split("(")[0].trim(),pz=lt.match(/\*(\d+(?:[.,]\d+)?)\*/),dlc=(lt.match(/DLC:\s*([^)]+)/)||[])[1];
+    return {chiave:`${nome.toUpperCase()}|${locale}|${lotto}`,nome,categoria:g(iC),locale,lotto,dlc:dlc?dlc.trim():"",pezzi:pz?Number(pz[1].replace(",",".")):1,firma:g(iF),foto:g(iFo).split(",").filter(x=>x.trim()).length}}).filter(Boolean)}
+async function caricaEp(){$("eAgg").textContent="Carico…";
+  try{const [r]=await Promise.all([rpc("epack_elenco",{p_pwd:pwdD}),prendiArticoli()]);epA=r.prodotti||[];epUltima=r.ultima;
+    epA.forEach(p=>{p.in_attesa=+p.in_attesa||0;p.scaricate_30=+p.scaricate_30||0});
+    if(epTab==="registro")epReg=(await rpc("epack_registro",{p_pwd:pwdD}))||[];
+    const u=epUltima;$("eAgg").innerHTML=u?`Ultima lettura: ${esc(dataOra(u.quando))} · ${u.fonte==="mail"?"dalla mail":"caricata a mano"}${u.errore?` · <b>errore</b>`:` · ${u.scaricate} scaricate`}`:"Nessun report letto finora";disegnaEp()}
+  catch(e){$("eAgg").textContent="";$("eLista").innerHTML=`<p>${/function|does not exist/.test(e.message||"")?"Manca l'aggiornamento del database: esegui aggiornamento-epack.sql in Supabase.":"Errore di collegamento. Riprova."}</p>`}}
+const riassuntoRic=p=>p.righe.map(r=>{const a=magA.find(x=>x.id===Number(r.articolo));return `${qn(r.quantita)} ${esc(a?.unita||"")} ${esc(a?.nome||"?")}`}).join(" · ");
+function disegnaEp(){
+  for(const b of $("eTabs").children)b.setAttribute("aria-pressed",b.dataset.t===epTab);
+  $("eRicBar").hidden=epTab!=="ricette";
+  if(epTab==="registro")return disegnaReg();
+  const fatte=epA.filter(p=>p.stato==="ricetta"),nuovi=epA.filter(p=>p.stato==="nuovo"),ign=epA.filter(p=>p.stato==="ignora"),att=epA.reduce((s,p)=>s+p.in_attesa,0);
+  $("eKpi").innerHTML=`<div><b>${fatte.length}</b><small>con ricetta</small></div><div><b>${nuovi.length}</b><small>senza ricetta</small></div><div><b>${att}</b><small>mantecazioni in attesa di ricetta</small></div><div><b>${ign.length}</b><small>ignorati</small></div>`;
+  $("eFil").innerHTML=EPFIL.map(([k,t])=>`<button type="button" data-f="${k}" aria-pressed="${k===epFil}">${t}</button>`).join("");
+  const q=$("eCerca").value.trim().toLowerCase();
+  let v=epA.filter(p=>!q||p.nome.toLowerCase().includes(q));if(!q)v=v.filter(p=>epFil==="tutti"?true:epFil==="dafare"?p.stato==="nuovo":epFil==="fatte"?p.stato==="ricetta":p.stato==="ignora");
+  const riga=p=>{const st=p.stato==="ricetta"?"on":p.stato==="ignora"?"off":"basso";
+    const sub=p.stato==="ricetta"?riassuntoRic(p):p.stato==="ignora"?"Ignorato: non scarica niente":"Senza ricetta"+(p.in_attesa?` · <b>${p.in_attesa} in attesa</b>`:"");
+    return `<div class="rg ${st}" data-n="${esc(p.nome)}"><button type="button" class="rgN" data-a="epr"><span class="pt"></span><span><b>${esc(bello(p.nome))}</b><small>${sub}${p.ultimo_visto?`<br>ultima volta nel report: ${esc(dataOra(p.ultimo_visto))}${p.scaricate_30?` · ${p.scaricate_30} scaricate in 30 giorni`:""}`:""}</small></span></button>
+      <div class="rgQ">${p.in_attesa&&p.stato!=="ignora"?`<b>${p.in_attesa}</b>in attesa`:""}</div><span></span><div class="rgA"><button type="button" class="${p.stato==="nuovo"?"pri":""}" data-a="epr">${p.stato==="nuovo"?"Crea ricetta":"Modifica"}</button></div></div>`};
+  const gr={};v.forEach(p=>{const c=bello(p.categoria||"Altro");(gr[c]=gr[c]||[]).push(p)});
+  $("eLista").innerHTML=v.length?gruppi("ep",Object.keys(gr).sort(),gr,riga,!!q||epFil==="dafare",xs=>{const n=xs.filter(p=>p.stato==="nuovo").length;return n?`<span class="cb basso">${n} senza ricetta</span>`:""})
+    :`<p>${!epA.length?"Ancora nessun report letto. I gusti e le preparazioni compariranno qui da soli quando arriva il primo report (o caricalo a mano).":epFil==="dafare"?"Tutti i gusti hanno la loro ricetta.":"Nessuno."}</p>`}
+function disegnaReg(){$("eKpi").innerHTML="";
+  $("eLista").innerHTML=epReg.length?`<div class="mrighe" style="margin-top:12px">${epReg.map(l=>{const sr=l.senza_ricetta||[];
+    return `<div class="rg ${l.errore?"fin":l.in_attesa?"basso":"on"}" data-l="${l.id}"><button type="button" class="rgN" data-a="epl"><span class="pt"></span><span><b>${esc(dataOra(l.quando))} · ${l.fonte==="mail"?"✉ dalla mail":"⬆ caricato a mano"}</b><small>${l.info?.periodo?`report ${esc(l.info.periodo)} · `:""}${l.errore?`<b style="color:var(--red)">${esc(l.errore)}</b>`:`${l.righe_tot} righe · <b>${l.scaricate} scaricate</b>${l.gia?` · ${l.gia} già lette prima`:""}${l.in_attesa?` · ${l.in_attesa} in attesa`:""}${l.ignorate?` · ${l.ignorate} ignorate`:""}${sr.length?`<br>Senza ricetta: ${sr.map(x=>esc(bello(x))).join(", ")}`:""}`}</small></span></button>
+      <span></span><span></span><div class="rgA">${l.errore||!l.nuove?"":`<button type="button" data-a="epl">Dettaglio</button>`}</div></div>`}).join("")}</div>`
+    :"<p>Nessuna lettura ancora. Quando il ponte della cassa legge la prima mail di ePack (o carichi un report a mano) la trovi qui.</p>"}
+$("eTabs").addEventListener("click",async e=>{const b=e.target.closest("button[data-t]");if(!b)return;epTab=b.dataset.t;if(epTab==="registro"){$("eLista").innerHTML="<p>Carico…</p>";disegnaEp();try{epReg=(await rpc("epack_registro",{p_pwd:pwdD}))||[]}catch(x){epReg=[]}}disegnaEp()});
+$("eFil").addEventListener("click",e=>{const b=e.target.closest("button[data-f]");if(!b)return;epFil=b.dataset.f;disegnaEp()});
+$("eCerca").addEventListener("input",disegnaEp);
+$("eLista").addEventListener("click",e=>{const b=e.target.closest("button[data-a]");if(!b)return;const r=b.closest(".rg");
+  if(b.dataset.a==="epr"){const p=epA.find(x=>x.nome===r.dataset.n);if(p)apriMag("epr",p)}
+  if(b.dataset.a==="epl"){const l=epReg.find(x=>String(x.id)===r.dataset.l);if(l&&!l.errore&&l.nuove)apriMag("epl",l)}});
+$("eNuova").addEventListener("click",()=>apriMag("epr",{nome:"",categoria:"GELATERIA",stato:"nuovo",righe:[],in_attesa:0,nuovo:true}));
+$("eCarica").addEventListener("click",()=>apriMag("epup",null));
+$("chiudiEp").addEventListener("click",()=>vai("home"));
+$("eMag").addEventListener("click",()=>vai("magazzino"));
+function disegnaEpRig(){const el=$("epRighe");if(!el)return;
+  el.innerHTML=epRig.length?epRig.map((r,i)=>{const ar=magA.find(x=>x.id===r.articolo);return `<div class="fcrow"><span>${esc(ar?.nome||"?")}${ar?.categoria&&ar.categoria!=="Altro"?`<small>${esc(ar.categoria)}${ar.tracciato?"":" · non contato"}</small>`:""}</span><input type="text" data-num="1" inputmode="decimal" autocomplete="off" data-eq="${i}" value="${r.quantita==null?"":String(r.quantita).replace(".",",")}" aria-label="Quantità di ${esc(ar?.nome||"")}" placeholder="0"><em>${esc(ar?.unita||"")}</em><span class="fcc"></span><button type="button" data-edel="${i}" aria-label="Togli ${esc(ar?.nome||"")}">✕</button></div>`}).join("")
+    :`<p class="nota-d" style="margin:0">Nessun articolo. Aggiungili dal menu qui sotto (es. la bag, il variegato, il crumble).</p>`;
+  const usati=new Set(epRig.map(r=>r.articolo)),gr={};magA.filter(x=>!usati.has(x.id)).forEach(x=>{(gr[x.categoria||"Altro"]=gr[x.categoria||"Altro"]||[]).push(x)});
+  $("epAgg").innerHTML=`<option value="">+ Aggiungi un articolo di magazzino…</option>`+ordinaCat(Object.keys(gr)).map(c=>`<optgroup label="${esc(c)}">${ordinaArt(gr[c]).map(x=>`<option value="${x.id}">${esc(x.nome)} (${esc(x.unita)})</option>`).join("")}</optgroup>`).join("")}
 // ---------- DISTINTE BASE E FOOD COST ----------
 let fcA=[],fcCat=[],fcRig=[],fcFil="vendute";
 const ordinaCatFc=cs=>cs.sort((x,y)=>{const i=fcCat.indexOf(x),j=fcCat.indexOf(y);return (i<0)-(j<0)||(i<0?(x==="Altro")-(y==="Altro")||x.localeCompare(y):i-j)});
@@ -1295,6 +1411,8 @@ $("fFil").addEventListener("click",e=>{const b=e.target.closest("button[data-f]"
 $("fCerca").addEventListener("input",disegnaFc);
 $("chiudiFc").addEventListener("click",()=>vai("home"));
 $("fMag").addEventListener("click",()=>vai("magazzino"));
+$("fEp").addEventListener("click",()=>vai("ricette"));
+$("mEp").addEventListener("click",()=>vai("ricette"));
 $("fCatB").addEventListener("click",()=>apriMag("cat",{amb:"fc"}));
 // disponibili nel modulo prenotazioni (basta il PIN)
 let magDisp=null;
