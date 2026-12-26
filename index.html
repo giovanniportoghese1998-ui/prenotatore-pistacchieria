@@ -430,6 +430,12 @@ details.catd>.mrighe{padding:0 0 12px}
 .rgQ b.fc.ok{color:#1d7a46}.rgQ b.fc.medio{color:#9a4a00}.rgQ b.fc.alto{color:#b42318}
 .fcrg .rgN small{line-height:1.35}
 @media(max-width:640px){.fcrow{grid-template-columns:minmax(0,1fr) 80px 28px auto}.fcrow .fcc{display:none}}
+.epg{display:grid;gap:8px}.epr{background:var(--soft);border-radius:14px;padding:10px 12px;display:grid;gap:8px}
+.epr h4{margin:0;font:700 15px/1.3 Poppins,sans-serif}.epr h4 small{font-weight:400;color:var(--mute)}
+.epr .riga{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:8px}.epr .riga label{font-size:13px}
+.epr input{min-height:42px}.epfile{display:grid;place-items:center;gap:8px;border:2px dashed var(--line);border-radius:18px;padding:24px;text-align:center;cursor:pointer}
+.epfile input{display:none}.epfile b{font-size:17px}
+@media(max-width:560px){.epr .riga{grid-template-columns:1fr}}
 .mlista{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:10px;margin-top:8px}
 .art{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:14px 16px;display:grid;gap:10px;align-content:start}
 .art.off{background:transparent}
@@ -466,7 +472,7 @@ details.catd>.mrighe{padding:0 0 12px}
 .mcalc{background:var(--soft);border-radius:14px;padding:10px 12px;font-size:14px}
 </style>
 <div id="mag" role="dialog" aria-modal="true" aria-label="Magazzino">
-  <div class="testa"><div class="wrap"><div><h2>Magazzino</h2><small id="mAgg" style="opacity:.8"></small></div><span style="display:flex;gap:8px"><button type="button" class="chiaro" id="mDist">Distinte base</button><button type="button" class="chiaro" id="mMail" title="Avvisi via mail">✉ Avvisi</button><button type="button" class="chiaro" id="mNuovo">+ Articolo</button><button type="button" id="chiudiMag">← Home</button></span></div></div>
+  <div class="testa"><div class="wrap"><div><h2>Magazzino</h2><small id="mAgg" style="opacity:.8"></small></div><span style="display:flex;gap:8px"><button type="button" class="chiaro" id="mDist">Distinte base</button><button type="button" class="chiaro" id="mEpack">Importa ePack</button><button type="button" class="chiaro" id="mMail" title="Avvisi via mail">✉ Avvisi</button><button type="button" class="chiaro" id="mNuovo">+ Articolo</button><button type="button" id="chiudiMag">← Home</button></span></div></div>
   <div class="wrap" style="padding-bottom:40px">
     <div class="kpi" id="mKpi" style="margin-top:16px"></div>
     <div class="mbar"><button type="button" id="mOrd" style="background:var(--soft);color:var(--ink)">Categorie e ordine</button><select id="mTipo" aria-label="Tipo di articolo" style="min-height:44px;border:1px solid var(--line);border-radius:999px;background:var(--card);padding:0 12px;font:inherit"><option value="">Tutti i tipi</option><option value="ingrediente">Ingredienti</option><option value="packaging">Packaging</option><option value="consumo">Consumo generale</option></select><input id="mCerca" type="search" placeholder="Cerca un articolo" aria-label="Cerca un articolo"><div class="dtabs" id="mFil"></div></div>
@@ -1080,6 +1086,7 @@ $("mTipo").value=magTipo;$("mTipo").addEventListener("change",()=>{magTipo=$("mT
 $("chiudiMag").addEventListener("click",()=>vai("home"));
 $("mNuovo").addEventListener("click",()=>apriMag("nuovo",null));
 $("mMail").addEventListener("click",()=>apriMag("mail",null));
+$("mEpack").addEventListener("click",()=>apriMag("epack",null));
 $("mOrd").addEventListener("click",()=>apriMag("cat",{amb:"mag"}));
 $("mDist").addEventListener("click",()=>vai("distinte"));
 $("mgAnnulla").addEventListener("click",()=>chiudiMag());
@@ -1145,6 +1152,9 @@ function apriMag(az,a){
     c=`<p style="margin:0">Scrivi sopra il nome per rinominare, frecce per l'ordine, ✕ per eliminare (gli ${isM?"articoli":"prodotti"} che contiene li sposti in un'altra categoria).${isM?" Tocca «articoli» per ordinare anche quelli dentro una categoria.":""}</p>
       <div class="ordL" id="mgOrd"></div>
       <div class="ordNuova"><input id="mgCatN" type="text" maxlength="40" placeholder="Nuova categoria" aria-label="Nome nuova categoria" autocapitalize="words"><button type="button" id="mgCatAgg" style="background:var(--soft);color:var(--ink)">+ Aggiungi</button></div>`}
+  else if(az==="epack"){t="Importa da ePack";ok="";epackDati=null;
+    c=`<p style="margin:0">Carica il report di <b>Tracciabilità</b> che ePack ti manda ogni notte (il file ZIP così com'è, oppure il CSV). Ogni riga diventa un <b>prelievo</b> dall'articolo associato. Le righe già importate vengono saltate: puoi ricaricare lo stesso file senza doppioni.</p>
+      <label class="epfile"><input type="file" id="epFile" accept=".zip,.csv,text/csv,application/zip"><b>Scegli il file del report</b><small>Rapporto_ricorrente_….zip</small></label><div id="epCorpo"></div>`}
   else if(az==="mail"){t="Avvisi via mail";
     c=`<p style="margin:0">Quando un articolo contato scende sotto la soglia di avviso (la imposti in Modifica), ti arriva una mail. Una sola volta: il prossimo avviso per quell'articolo arriva dopo un carico o una riconta sopra la soglia. Il controllo gira ogni 10 minuti.</p>
       <label>Indirizzo a cui mandare gli avvisi<input id="mgMail" type="email" inputmode="email" maxlength="120" autocomplete="off" placeholder="nome@esempio.it"></label>
@@ -1175,6 +1185,52 @@ function disegnaOrd(){const o=magOrd,el=$("mgOrd");if(!o||!el)return;const isM=o
   el.innerHTML=o.cat.map((c,i)=>{const n=(o.prod[c.vecchio]||[]).length;return `<div class="ordC${o.aperte.has(c.vecchio)?" aperta":""}"><div class="ordR"><input type="text" value="${esc(c.nome)}" data-cn="${i}" maxlength="40" aria-label="Nome categoria"><small style="color:var(--mute)">${n}</small>${isM&&n>1?`<button type="button" class="apri" data-o="apri" data-c="${i}">articoli</button>`:""}<button type="button" data-o="cs" data-c="${i}" aria-label="Sposta su" ${i?"":"disabled"}>↑</button><button type="button" data-o="cg" data-c="${i}" aria-label="Sposta giù" ${i<o.cat.length-1?"":"disabled"}>↓</button><button type="button" class="del" data-o="del" data-c="${i}" aria-label="Elimina categoria">✕</button></div>
     ${o.spost[c.vecchio]!=null?`<div class="ordSp">Sposta i ${n} ${isM?"articoli":"prodotti"} in <select data-sp="${i}">${o.cat.filter(x=>x!==c).map(x=>`<option${x.nome===o.spost[c.vecchio]?" selected":""}>${esc(x.nome)}</option>`).join("")}<option${o.spost[c.vecchio]==="Altro"?" selected":""}>Altro</option></select><button type="button" data-o="delok" data-c="${i}" style="background:var(--red);color:#fff;width:auto;padding:0 10px">Elimina</button><button type="button" data-o="delno" data-c="${i}" style="width:auto;padding:0 10px">No</button></div>`:""}
     ${isM?`<div class="ordP">${(o.prod[c.vecchio]||[]).map((k,j)=>`<div class="ordR"><span>${esc(nomeArt(art(k)))}</span><button type="button" data-o="ps" data-c="${i}" data-p="${j}" aria-label="Sposta su" ${j?"":"disabled"}>↑</button><button type="button" data-o="pg" data-c="${i}" data-p="${j}" aria-label="Sposta giù" ${j<o.prod[c.vecchio].length-1?"":"disabled"}>↓</button></div>`).join("")}</div>`:""}</div>`}).join("")||`<p class="nota-d">Nessuna categoria.</p>`}
+// ---------- IMPORTAZIONE ePack ----------
+let epackDati=null;
+async function leggiZip(buf){const dv=new DataView(buf),u8=new Uint8Array(buf);let e=-1;
+  for(let i=buf.byteLength-22;i>=Math.max(0,buf.byteLength-65557);i--)if(dv.getUint32(i,true)===0x06054b50){e=i;break}
+  if(e<0)throw new Error("ZIP non valido");const n=dv.getUint16(e+10,true);let o=dv.getUint32(e+16,true);const out=[];
+  for(let k=0;k<n;k++){if(dv.getUint32(o,true)!==0x02014b50)break;const met=dv.getUint16(o+10,true),csz=dv.getUint32(o+20,true),fl=dv.getUint16(o+28,true),xl=dv.getUint16(o+30,true),cl=dv.getUint16(o+32,true),lo=dv.getUint32(o+42,true);
+    const nome=new TextDecoder().decode(u8.subarray(o+46,o+46+fl));o+=46+fl+xl+cl;
+    if(!/\.csv$/i.test(nome))continue;const ln=dv.getUint16(lo+26,true),lx=dv.getUint16(lo+28,true),dat=u8.subarray(lo+30+ln+lx,lo+30+ln+lx+csz);
+    let testo;if(met===0)testo=new TextDecoder().decode(dat);else if(met===8){if(typeof DecompressionStream==="undefined")throw new Error("Questo browser non apre gli ZIP: carica il CSV estratto");
+      testo=await new Response(new Blob([dat]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).text()}else continue;
+    out.push({nome,testo})}return out}
+function leggiCsv(t){t=t.replace(/^\uFEFF/,"");const righe=[];let r=[],f="",q=false;
+  for(let i=0;i<t.length;i++){const ch=t[i];if(q){if(ch==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=ch}
+    else if(ch==='"')q=true;else if(ch===";"){r.push(f);f=""}else if(ch==="\n"||ch==="\r"){if(ch==="\r"&&t[i+1]==="\n")i++;r.push(f);f="";if(r.some(x=>x.trim()))righe.push(r);r=[]}else f+=ch}
+  r.push(f);if(r.some(x=>x.trim()))righe.push(r);return righe}
+function offsetRoma(y,m,d,h,mi){const dt=new Date(Date.UTC(y,m-1,d,h,mi));const p=new Intl.DateTimeFormat("en-US",{timeZone:"Europe/Rome",timeZoneName:"shortOffset"}).formatToParts(dt).find(x=>x.type==="timeZoneName")?.value||"GMT+1";
+  const mm=p.match(/GMT([+-])(\d+)(?::(\d+))?/);if(!mm)return "+01:00";return mm[1]+String(mm[2]).padStart(2,"0")+":"+(mm[3]||"00")}
+function righeEpack(testo){const r=leggiCsv(testo);if(!r.length)return [];const h=r[0].map(x=>x.trim().toLowerCase());
+  const ix=n=>h.findIndex(x=>x===n),iP=ix("prodotto"),iC=ix("categoria"),iD=ix("data"),iL=h.findIndex(x=>x.startsWith("numero di lotto")),iF=ix("firma");
+  if(iP<0||iD<0)throw new Error("Nel file non trovo le colonne Prodotto e Data: è il report di Tracciabilità?");
+  return r.slice(1).map(c=>{const nome=(c[iP]||"").trim(),dt=(c[iD]||"").trim(),m=dt.match(/(\d{1,2})-(\d{1,2})-(\d{4}),?\s*(\d{1,2}):(\d{2})(?::(\d{2}))?/);if(!nome||!m)return null;
+    const [_,d,mo,y,hh,mi,ss]=m,loc=`${y}-${mo.padStart(2,"0")}-${d.padStart(2,"0")}T${hh.padStart(2,"0")}:${mi}:${ss||"00"}`;
+    const lt=(iL>=0?c[iL]:"")||"",lotto=lt.split("(")[0].trim(),pz=lt.match(/\*(\d+(?:[.,]\d+)?)\*/),dlc=(lt.match(/DLC:\s*([^)]+)/)||[])[1];
+    return {chiave:`${nome}|${loc}|${lotto}`,nome,categoria:iC>=0?(c[iC]||"").trim():"",quando:loc+offsetRoma(+y,+mo,+d,+hh,+mi),loc,lotto:lotto+(dlc?` (scad. ${dlc.trim()})`:""),pezzi:pz?Number(pz[1].replace(",",".")):1,firma:iF>=0?(c[iF]||"").trim():""}}).filter(Boolean)}
+async function caricaEpack(file){const el=$("epCorpo");el.innerHTML="<p>Leggo il file…</p>";$("mgOk").hidden=true;
+  try{let testi=[];if(/\.zip$/i.test(file.name)||file.type.includes("zip"))testi=(await leggiZip(await file.arrayBuffer())).filter(x=>/tracciabilit/i.test(x.nome)||true);else testi=[{nome:file.name,testo:await file.text()}];
+    if(!testi.length)throw new Error("Nello ZIP non c'è nessun file CSV.");
+    let righe=[];for(const x of testi){try{righe=righe.concat(righeEpack(x.testo))}catch(e){if(testi.length===1)throw e}}
+    if(!righe.length){el.innerHTML="<p>Il report non contiene righe (nessuna produzione in quel periodo).</p>";return}
+    const r=await rpc("epack_anteprima",{p_pwd:pwdD,p_righe:righe.map(x=>({chiave:x.chiave,nome:x.nome}))});const gia=new Set(r.gia||[]);
+    const gr={};righe.forEach(x=>{const g=gr[x.nome]??={nome:x.nome,categoria:x.categoria,nuove:0,vecchie:0,pezzi:0,giorni:new Set()};if(gia.has(x.chiave))g.vecchie++;else{g.nuove++;g.pezzi+=x.pezzi;g.giorni.add(x.loc.slice(0,10))}});
+    epackDati={righe,gia,gruppi:Object.values(gr).sort((a,b)=>b.nuove-a.nuove||a.nome.localeCompare(b.nome)),mappa:r.mappa||{},ultima:r.ultima};
+    const dal=righe.reduce((m,x)=>x.loc<m?x.loc:m,"9999"),al=righe.reduce((m,x)=>x.loc>m?x.loc:m,"");
+    const opz=sel=>`<option value="">— scegli l'articolo di magazzino —</option><option value="__ignora"${sel==="__ignora"?" selected":""}>Non scaricare (ignora questo prodotto)</option>`+ordinaCat([...new Set(magA.map(a=>a.categoria||"Altro"))]).map(c=>`<optgroup label="${esc(c)}">${ordinaArt(magA.filter(a=>(a.categoria||"Altro")===c)).map(a=>`<option value="${a.id}"${String(sel)===String(a.id)?" selected":""}>${esc(a.nome)} (${esc(a.unita)})${a.tracciato?"":" · non contato"}</option>`).join("")}</optgroup>`).join("");
+    el.innerHTML=`<p class="nota-d" style="margin:0">${righe.length} righe dal ${esc(gm(dal.slice(0,10)))} al ${esc(gm(al.slice(0,10)))}${r.ultima?` · ultima riga già importata: ${esc(dataOra(r.ultima))}`:""}</p>
+      <div class="epg">${epackDati.gruppi.map((g,i)=>{const m=epackDati.mappa[g.nome]||{},sel=m.ignora?"__ignora":m.articolo??"";const ar=magA.find(a=>String(a.id)===String(sel));
+        return `<div class="epr" data-g="${i}"><h4>${esc(bello(g.nome))} <small>${esc(bello(g.categoria))} · ${g.nuove?`<b>${g.nuove} da importare</b> (${qn(g.pezzi)} pz)`:"niente di nuovo"}${g.vecchie?` · ${g.vecchie} già importate`:""}</small></h4>
+          <div class="riga"><label>Scarica da<select data-ea="${i}">${opz(sel)}</select></label><label>1 pezzo ePack = <span data-eu="${i}">${esc(ar?.unita||"unità")}</span><input type="text" data-num="1" inputmode="decimal" data-ef="${i}" value="${String(m.fattore??(ar?.confezione||1)).replace(".",",")}" autocomplete="off"></label></div></div>`}).join("")}</div>
+      <div class="mcalc" id="epTot"></div>`;
+    $("mgOk").hidden=false;$("mgOk").textContent="Importa";calcEpack()}
+  catch(e){el.innerHTML=`<p style="color:var(--red)">${esc(e.message&&!/fetch|network/i.test(e.message)?e.message:"Errore di collegamento. Riprova.")}</p>`}}
+function mappaEpack(){const m={};document.querySelectorAll("#epCorpo .epr").forEach(d=>{const i=+d.dataset.g,g=epackDati.gruppi[i],v=d.querySelector("select").value,f=num(d.querySelector("[data-ef]").value);
+  m[g.nome]=v==="__ignora"?{ignora:true,articolo:null,fattore:f||1}:v?{ignora:false,articolo:+v,fattore:f||1}:null});return m}
+function calcEpack(){const el=$("epTot");if(!el||!epackDati)return;const m=mappaEpack();let righe=[],manca=[];
+  for(const g of epackDati.gruppi){if(!g.nuove)continue;const x=m[g.nome];if(!x){manca.push(bello(g.nome));continue}if(x.ignora)continue;const ar=magA.find(a=>a.id===x.articolo);righe.push(`${esc(ar?.nome||"?")}: −${qn(g.pezzi*x.fattore)} ${esc(ar?.unita||"")}`)}
+  el.innerHTML=righe.length?`Verranno registrati come prelievi:<br><b>${righe.join("<br>")}</b>`:"Niente da importare.";if(manca.length)el.innerHTML+=`<br><span style="color:var(--red)">Scegli l'articolo (o «Non scaricare») per: ${manca.map(esc).join(", ")}</span>`}
 function calcMag(){if(!magAz)return;const {az,a}=magAz;
   const ce=$("mgCost");if(ce){const cq=num($("mgCQ")?.value),pr=num($("mgPr")?.value),un=$("mgU")?.value||"pz";ce.hidden=pr==null;if(pr!=null)ce.innerHTML=`Costo per ${esc(un)}: <b>${eur4(pr/(cq||1))}</b>${cq?` (${eur(pr)} ÷ ${qn(cq)} ${esc(un)})`:""}`}
   if(az==="dist")return calcFc();
@@ -1183,8 +1239,11 @@ function calcMag(){if(!magAz)return;const {az,a}=magAz;
   if(az==="accendi"){el.innerHTML=`Partenza: <b>${qn(qu)} ${u}</b>${inConf(a,qu)}`;return}
   const nuovo=az==="conta"?qu:az==="carico"?(a.in_negozio||0)+qu:(a.in_negozio||0)-qu;/* scarto e prelievo tolgono */
   el.innerHTML=`${unitaScelta()==="conf"?`${qn(q)} ${esc(confN(a))} = ${qn(qu)} ${u} · `:""}Dopo: <b>${qn(nuovo)} ${u}</b>${inConf(a,nuovo)}`}
-$("mgCorpo").addEventListener("input",e=>{if(e.target.dataset?.cn!=null&&magOrd){magOrd.cat[+e.target.dataset.cn].nome=e.target.value;return}const x=e.target.dataset?.fq;if(x!=null){fcRig[+x].quantita=num(e.target.value);const r=e.target.closest(".fcrow");if(r){const ar=magA.find(y=>y.id===fcRig[+x].articolo),cu=costoUnit(ar);r.querySelector(".fcc").textContent=cu!=null&&fcRig[+x].quantita?eur4(cu*fcRig[+x].quantita):"—"}}calcMag()});
+$("mgCorpo").addEventListener("input",e=>{if(e.target.dataset?.ef!=null){calcEpack();return}if(e.target.dataset?.cn!=null&&magOrd){magOrd.cat[+e.target.dataset.cn].nome=e.target.value;return}const x=e.target.dataset?.fq;if(x!=null){fcRig[+x].quantita=num(e.target.value);const r=e.target.closest(".fcrow");if(r){const ar=magA.find(y=>y.id===fcRig[+x].articolo),cu=costoUnit(ar);r.querySelector(".fcc").textContent=cu!=null&&fcRig[+x].quantita?eur4(cu*fcRig[+x].quantita):"—"}}calcMag()});
 $("mgCorpo").addEventListener("change",async e=>{
+  if(e.target.id==="epFile"&&e.target.files[0]){caricaEpack(e.target.files[0]);return}
+  if(e.target.dataset?.ea!=null&&epackDati){const i=e.target.dataset.ea,ar=magA.find(a=>String(a.id)===e.target.value),f=document.querySelector(`[data-ef="${i}"]`),g=epackDati.gruppi[+i],sv=epackDati.mappa[g.nome];
+    document.querySelector(`[data-eu="${i}"]`).textContent=ar?.unita||"unità";if(ar&&!(sv&&String(sv.articolo)===String(ar.id)))f.value=String(ar.confezione||1).replace(".",",");calcEpack();return}
   if(e.target.id==="fcAgg"){const v=e.target.value;e.target.value="";if(v==="__nuovo"){$("fcNuovo").hidden=false;$("fcNN").focus();return}
     if(v&&!fcRig.some(r=>String(r.articolo)===v)){fcRig.push({articolo:+v,quantita:null});disegnaFcRighe();setTimeout(()=>$("fcRighe").querySelector(`[data-fq="${fcRig.length-1}"]`)?.focus(),30)}return}
   if(e.target.id==="fcCopia"){const x=fcA.find(y=>String(y.hr)===e.target.value);e.target.value="";if(!x)return;
@@ -1242,6 +1301,12 @@ $("formMag").addEventListener("submit",async e=>{e.preventDefault();if(!magAz)re
       await rpc("cat_salva",{p_pwd:pwdD,p_ambito:o.amb,p:{categorie:o.cat.map(x=>({nome:x.nome.trim(),vecchio:x.vecchio})),elimina:o.elimina,...(prod?{prodotti:prod}:{})}});
       o.cat.forEach(x=>{if(x.vecchio&&x.vecchio!==x.nome.trim()&&catAperte[o.amb].delete(x.vecchio))catAperte[o.amb].add(x.nome.trim())});salvaAperte(o.amb);
       chiudiMag();if(o.amb==="fc"){await caricaFc()}else await caricaMag();return}
+    else if(az==="epack"){if(!epackDati)return;const m=mappaEpack(),manca=epackDati.gruppi.filter(g=>g.nuove&&!m[g.nome]);
+      if(manca.length)return err("Scegli l'articolo da scaricare (o «Non scaricare») per: "+manca.map(g=>bello(g.nome)).join(", "));
+      if(Object.values(m).some(x=>x&&!(x.fattore>0)))return err("Il valore «1 pezzo ePack =» deve essere più di zero.");
+      const mp={};for(const [k,v] of Object.entries(m))if(v)mp[k]=v;
+      const r=await rpc("epack_importa",{p_pwd:pwdD,p_mappa:mp,p_righe:epackDati.righe.filter(x=>!epackDati.gia.has(x.chiave)).map(({chiave,nome,quando,lotto,pezzi,firma})=>({chiave,nome,quando,lotto,pezzi,firma}))});
+      chiudiMag();await caricaMag();$("mAgg").textContent=`ePack: ${r.importate} righe importate${r.gia_presenti?`, ${r.gia_presenti} già presenti`:""}${r.non_associate?`, ${r.non_associate} non scaricate`:""}.`;return}
     else if(az==="mail"){await rpc("mag_mail_salva",{p_pwd:pwdD,p_mail:$("mgMail").value});chiudiMag();return}
     else if(az==="dist"){if(fcRig.some(r=>!(r.quantita>0)))return err("Scrivi la quantità di ogni ingrediente (più di zero).");
       await rpc("fc_salva",{p_pwd:pwdD,p:{hr:a.hr,righe:fcRig,scarto_perc:num($("fcSc").value)??5,categoria:$("fcCatP").value.trim()}});chiudiMag();await caricaFc();return}
